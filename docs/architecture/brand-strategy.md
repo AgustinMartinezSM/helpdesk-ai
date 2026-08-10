@@ -788,7 +788,10 @@ than copywriting.
 **The scope was settled by the project owner at the start of Sprint 10.1, and
 this paragraph records the answer rather than the question.** **es-AR is the
 product's primary language.** en-US remains a planned supported language, and
-**complete internationalization is Sprint 10.9** — so 10.1 made the system
+**internationalization runs across Sprints 10.9 and 10.10** — the machinery
+and the authenticated product in 10.9, this public corpus in 10.10, split that
+way once it was measured at 8,610 words and because translating brand voice
+mechanically is how brand voice is lost — so 10.1 made the system
 structurally safe to localize and translated only Helpi, which is the voice in
 its most concentrated form, one file, and spec-guarded. The rest of the product
 stays English until the machinery exists to keep two languages in step;

@@ -16,7 +16,13 @@ export interface UserProfile {
   /** Person-level fields (D1): null until the person sets them. */
   readonly preferredName: string | null;
   readonly phone: string | null;
-  /** Interface language preference, e.g. 'es-AR'. Free text until i18n (10.9). */
+  /**
+   * Interface language preference, e.g. 'es-AR'. Written and read through
+   * GET/PATCH /users/me since Sprint 9.6 and consumed by NOBODY until Sprint
+   * 10.9, which makes it the signed-in source of truth for the interface's
+   * language. Still free text: the closed set lives in apps/web, because the
+   * set of languages the interface ships is a presentation fact.
+   */
   readonly language: string | null;
   readonly timezone: string | null;
   /** When the user registered, as stated by the event. */
