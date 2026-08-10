@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen, within } from '@testing-library/react';
-import HowItWorksPage from '../src/app/(public)/how-it-works/page';
+import HowItWorksPage from '../src/app/[lang]/(public)/how-it-works/page';
 
 describe('How it works — plain language first', () => {
   it('defines what a ticket is before using the word as jargon', () => {
@@ -159,7 +159,7 @@ describe('How it works — engineering stays a link, not the page', () => {
     const cta = screen.getByRole('link', {
       name: /Explore the engineering/,
     });
-    expect(cta.getAttribute('href')).toBe('/engineering');
+    expect(cta.getAttribute('href')).toBe('/es/engineering');
     // The deep technical vocabulary now lives on /engineering.
     const body = document.body.textContent ?? '';
     expect(body).not.toMatch(/ticket\.created\.v1|DTO|httpOnly/);

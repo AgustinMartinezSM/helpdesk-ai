@@ -7,7 +7,7 @@ import {
   within,
 } from '@testing-library/react';
 import { AuthProvider } from '../src/components/auth-context';
-import OrganizationPage from '../src/app/(app)/organization/page';
+import OrganizationPage from '../src/app/[lang]/(app)/organization/page';
 import { AppShell } from '../src/components/app-shell';
 
 const BASE_SESSION = {

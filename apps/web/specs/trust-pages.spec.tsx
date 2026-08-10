@@ -1,8 +1,8 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import AboutPage from '../src/app/(public)/about/page';
-import EngineeringPage from '../src/app/(public)/engineering/page';
-import SecurityPage from '../src/app/(public)/security/page';
+import AboutPage from '../src/app/[lang]/(public)/about/page';
+import EngineeringPage from '../src/app/[lang]/(public)/engineering/page';
+import SecurityPage from '../src/app/[lang]/(public)/security/page';
 
 describe('Security page', () => {
   it('describes the real posture and lists what is not claimed', () => {

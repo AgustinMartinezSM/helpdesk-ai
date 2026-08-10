@@ -7,7 +7,7 @@ import {
   within,
 } from '@testing-library/react';
 import { AuthProvider } from '../src/components/auth-context';
-import PeoplePage from '../src/app/(app)/people/page';
+import PeoplePage from '../src/app/[lang]/(app)/people/page';
 
 const BASE_SESSION = {
   accessToken: 'jwt',

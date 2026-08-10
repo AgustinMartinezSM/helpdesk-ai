@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { AuthProvider } from '../src/components/auth-context';
-import OrganizationPage from '../src/app/(app)/organization/page';
+import OrganizationPage from '../src/app/[lang]/(app)/organization/page';
 
 /**
  * The organization's own name and ownership (Sprint 10.5, ADR 0024).

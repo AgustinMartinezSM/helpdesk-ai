@@ -432,7 +432,7 @@ describe('section bands are separable where they actually meet', () => {
    */
   function tonesOf(page: string): string[] {
     const source = readFileSync(
-      join(SRC, 'app', '(public)', page, 'page.tsx'),
+      join(SRC, 'app', '[lang]', '(public)', page, 'page.tsx'),
       'utf8',
     );
     return source

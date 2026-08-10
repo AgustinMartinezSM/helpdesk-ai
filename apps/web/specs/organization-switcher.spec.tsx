@@ -2,7 +2,7 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { AuthProvider } from '../src/components/auth-context';
 import { AppShell } from '../src/components/app-shell';
-import NewOrganizationPage from '../src/app/(app)/organization/new/page';
+import NewOrganizationPage from '../src/app/[lang]/(app)/organization/new/page';
 
 /**
  * Choosing which organization you are working in (Sprint 10.6, ADR 0025).

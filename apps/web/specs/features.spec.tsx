@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen, within } from '@testing-library/react';
-import FeaturesPage from '../src/app/(public)/features/page';
+import FeaturesPage from '../src/app/[lang]/(public)/features/page';
 import { CAPABILITY_AREAS } from '../src/lib/product-status';
 
 function cardFor(name: string): HTMLElement {

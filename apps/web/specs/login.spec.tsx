@@ -1,10 +1,14 @@
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { AuthProvider } from '../src/components/auth-context';
-import LoginPage from '../src/app/(public)/login/page';
+import LoginPage from '../src/app/[lang]/(public)/login/page';
 
 const push = jest.fn();
 jest.mock('next/navigation', () => ({
+  // Locale-prefixed, because that is what the router sends once the locale
+  // is a path segment (Sprint 10.9). Returning a bare path here would let a
+  // component that forgot to strip it pass in a spec and break in a browser.
+  usePathname: () => '/es',
   useRouter: () => ({ push }),
 }));
 
@@ -58,7 +62,7 @@ describe('LoginPage', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/account'));
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/es/account'));
   });
 
   it('posts the shared-workstation flag only when the checkbox is ticked', async () => {
@@ -82,7 +86,7 @@ describe('LoginPage', () => {
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/account'));
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/es/account'));
     const loginCall = (global.fetch as jest.Mock).mock.calls.find(([url]) =>
       String(url).endsWith('/session/login'),
     );

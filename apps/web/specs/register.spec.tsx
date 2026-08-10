@@ -1,12 +1,16 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { AuthProvider } from '../src/components/auth-context';
-import RegisterPage from '../src/app/(public)/register/page';
+import RegisterPage from '../src/app/[lang]/(public)/register/page';
 
 const push = jest.fn();
 let searchParams = new URLSearchParams();
 
 jest.mock('next/navigation', () => ({
+  // Locale-prefixed, because that is what the router sends once the locale
+  // is a path segment (Sprint 10.9). Returning a bare path here would let a
+  // component that forgot to strip it pass in a spec and break in a browser.
+  usePathname: () => '/es',
   useRouter: () => ({ push }),
   useSearchParams: () => searchParams,
 }));
@@ -96,7 +100,7 @@ describe('RegisterPage', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/tickets'));
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/es/tickets'));
     const order = calls
       .map((call) => call.url)
       .filter((url) => /register|login/.test(url));
@@ -129,7 +133,7 @@ describe('RegisterPage', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/join'));
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/es/join'));
   });
 
   it('keeps a failed sign-in recoverable after the account was created', async () => {

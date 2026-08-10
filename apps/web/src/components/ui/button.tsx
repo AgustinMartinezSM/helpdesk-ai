@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { LocaleLink } from '../locale-link';
 import type { ButtonHTMLAttributes, ComponentProps } from 'react';
 import styles from './button.module.css';
 
@@ -49,7 +49,7 @@ export function Button({
   );
 }
 
-export interface ButtonLinkProps extends ComponentProps<typeof Link> {
+export interface ButtonLinkProps extends ComponentProps<typeof LocaleLink> {
   variant?: ButtonVariant;
   size?: ButtonSize;
 }
@@ -62,7 +62,7 @@ export function ButtonLink({
   ...rest
 }: ButtonLinkProps) {
   return (
-    <Link
+    <LocaleLink
       className={buttonClasses(variant, size, className as string | undefined)}
       {...rest}
     />

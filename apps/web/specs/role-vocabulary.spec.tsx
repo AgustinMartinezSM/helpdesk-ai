@@ -5,10 +5,14 @@ import { AuthProvider } from '../src/components/auth-context';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { globalRoleLabel, roleLabel } from '../src/lib/people';
-import PeoplePage from '../src/app/(app)/people/page';
-import TicketsPage from '../src/app/(app)/tickets/page';
+import PeoplePage from '../src/app/[lang]/(app)/people/page';
+import TicketsPage from '../src/app/[lang]/(app)/tickets/page';
 
 jest.mock('next/navigation', () => ({
+  // Locale-prefixed, because that is what the router sends once the locale
+  // is a path segment (Sprint 10.9). Returning a bare path here would let a
+  // component that forgot to strip it pass in a spec and break in a browser.
+  usePathname: () => '/es',
   useRouter: () => ({ push: jest.fn() }),
   useParams: () => ({ id: 't1' }),
 }));
@@ -284,7 +288,7 @@ describe('a stored role key never reaches the interface', () => {
     const offenders: string[] = [];
     for (const path of tsxFiles(SRC)) {
       const relative = path.slice(SRC.length + 1).replace(/\\/g, '/');
-      if (!relative.startsWith('app/(app)/')) continue;
+      if (!relative.startsWith('app/[lang]/(app)/')) continue;
       const text = readFileSync(path, 'utf8');
       for (const [match] of text.matchAll(
         />\s*\{\s*(?:\w+\.)?(?:role|roleTemplate)\s*\}\s*</g,

@@ -1,10 +1,14 @@
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { AuthProvider } from '../src/components/auth-context';
-import NewTicketPage from '../src/app/(app)/tickets/new/page';
+import NewTicketPage from '../src/app/[lang]/(app)/tickets/new/page';
 
 const push = jest.fn();
 jest.mock('next/navigation', () => ({
+  // Locale-prefixed, because that is what the router sends once the locale
+  // is a path segment (Sprint 10.9). Returning a bare path here would let a
+  // component that forgot to strip it pass in a spec and break in a browser.
+  usePathname: () => '/es',
   useRouter: () => ({ push }),
 }));
 
@@ -100,7 +104,7 @@ describe('NewTicketPage location context', () => {
     fillRequiredFields();
     fireEvent.click(screen.getByRole('button', { name: 'Create ticket' }));
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/tickets/t1'));
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/es/tickets/t1'));
 
     const createCall = (global.fetch as jest.Mock).mock.calls.find(
       ([url, init]) =>

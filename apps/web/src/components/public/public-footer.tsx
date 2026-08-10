@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { LocaleLink } from '../locale-link';
 import { PUBLIC_NAV_LINKS, siteConfig } from '../../lib/site-config';
 import { Mark } from '../brand/mark';
 import { HelpiRestore } from '../helpi';
@@ -46,29 +46,33 @@ export function PublicFooter() {
             {PUBLIC_NAV_LINKS.filter((link) =>
               ['/', '/how-it-works', '/features'].includes(link.href),
             ).map((link) => (
-              <Link key={link.href} href={link.href} className={styles.link}>
+              <LocaleLink
+                key={link.href}
+                href={link.href}
+                className={styles.link}
+              >
                 {link.label}
-              </Link>
+              </LocaleLink>
             ))}
-            <Link href="/login" className={styles.link}>
+            <LocaleLink href="/login" className={styles.link}>
               Sign in
-            </Link>
+            </LocaleLink>
           </nav>
 
           <nav className={styles.column} aria-label="Trust">
             <p className={styles.columnTitle}>Trust</p>
-            <Link href="/security" className={styles.link}>
+            <LocaleLink href="/security" className={styles.link}>
               Security
-            </Link>
-            <Link href="/engineering" className={styles.link}>
+            </LocaleLink>
+            <LocaleLink href="/engineering" className={styles.link}>
               Engineering
-            </Link>
-            <Link href="/about" className={styles.link}>
+            </LocaleLink>
+            <LocaleLink href="/about" className={styles.link}>
               About
-            </Link>
-            <Link href="/contact" className={styles.link}>
+            </LocaleLink>
+            <LocaleLink href="/contact" className={styles.link}>
               Contact
-            </Link>
+            </LocaleLink>
             {/* Only renders once Helpi has been dismissed. */}
             <HelpiRestore />
           </nav>

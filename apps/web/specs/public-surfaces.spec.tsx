@@ -1,8 +1,8 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import LandingPage from '../src/app/(public)/page';
-import FeaturesPage from '../src/app/(public)/features/page';
-import HowItWorksPage from '../src/app/(public)/how-it-works/page';
+import LandingPage from '../src/app/[lang]/(public)/page';
+import FeaturesPage from '../src/app/[lang]/(public)/features/page';
+import HowItWorksPage from '../src/app/[lang]/(public)/how-it-works/page';
 import { Section } from '../src/components/public/section';
 
 describe('Section tones', () => {

@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { LocaleLink } from './locale-link';
+import { useBarePathname } from './locale-link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { HELPI_DISCLAIMER, hintFor, type HelpiHint } from '../lib/helpi-hints';
 import { ArrowRightIcon, CompassIcon, XIcon } from './ui/icons';
@@ -53,7 +53,7 @@ export interface HelpiProps {
  * conversation, because Helpi is written guidance rather than AI.
  */
 export function Helpi({ side = 'right' }: HelpiProps = {}) {
-  const pathname = usePathname();
+  const pathname = useBarePathname();
   // Nothing renders until mounted: the dismissal flag lives in
   // localStorage, which the server cannot know, and guessing would either
   // flash the panel or hide it wrongly.
@@ -199,10 +199,10 @@ export function Helpi({ side = 'right' }: HelpiProps = {}) {
           <p className={styles.message}>{hint.message}</p>
 
           {hint.action ? (
-            <Link href={hint.action.href} className={styles.action}>
+            <LocaleLink href={hint.action.href} className={styles.action}>
               {hint.action.label}
               <ArrowRightIcon size={14} />
-            </Link>
+            </LocaleLink>
           ) : null}
 
           <div className={styles.panelFoot}>

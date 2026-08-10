@@ -183,7 +183,7 @@ describe('PublicNav', () => {
     const signIn = await screen.findAllByRole('link', { name: 'Sign in' });
     expect(signIn.length).toBeGreaterThan(0);
     for (const link of signIn) {
-      expect(link.getAttribute('href')).toBe('/login');
+      expect(link.getAttribute('href')).toBe('/es/login');
     }
     // No CTA promising a demo that does not exist.
     expect(
@@ -196,7 +196,7 @@ describe('PublicNav', () => {
     renderNav();
 
     const openApp = await screen.findAllByRole('link', { name: 'Open app' });
-    expect(openApp[0].getAttribute('href')).toBe('/tickets');
+    expect(openApp[0].getAttribute('href')).toBe('/es/tickets');
     expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull();
   });
 });

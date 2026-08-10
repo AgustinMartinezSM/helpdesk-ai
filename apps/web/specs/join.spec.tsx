@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { AuthProvider } from '../src/components/auth-context';
-import JoinPage from '../src/app/(app)/join/page';
+import JoinPage from '../src/app/[lang]/(app)/join/page';
 
 /** The redeemer's normal state: signed in, belonging nowhere yet. */
 const TENANTLESS_SESSION = {
@@ -72,7 +72,8 @@ describe('JoinPage', () => {
       await screen.findByText('Sign in to use your invitation'),
     ).toBeTruthy();
     const create = screen.getByRole('link', { name: 'Create an account' });
-    expect(create.getAttribute('href')).toBe('/register?next=join');
+    // Locale-prefixed, and the query string survives it (Sprint 10.9).
+    expect(create.getAttribute('href')).toBe('/es/register?next=join');
   });
 
   it('shows who is inviting and to what before spending the code', async () => {

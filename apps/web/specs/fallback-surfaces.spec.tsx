@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import NotFound from '../src/app/not-found';
-import GlobalError from '../src/app/error';
+import NotFound from '../src/app/[lang]/not-found';
+import GlobalError from '../src/app/[lang]/error';
 
 /**
  * The 404 and the crash screen. Until Sprint 10.2 neither existed, so a

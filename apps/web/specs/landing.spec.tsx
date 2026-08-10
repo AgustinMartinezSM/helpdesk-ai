@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen, within } from '@testing-library/react';
-import LandingPage from '../src/app/(public)/page';
+import LandingPage from '../src/app/[lang]/(public)/page';
 import { CAPABILITY_AREAS, PROJECT_STATUS } from '../src/lib/product-status';
 
 describe('Landing page', () => {

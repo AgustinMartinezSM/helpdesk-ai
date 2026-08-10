@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { AuthProvider } from '../src/components/auth-context';
-import PeoplePage from '../src/app/(app)/people/page';
+import PeoplePage from '../src/app/[lang]/(app)/people/page';
 import {
   buildErrorReport,
   importFailureMessage,
@@ -9,6 +9,10 @@ import {
 } from '../src/lib/people';
 
 jest.mock('next/navigation', () => ({
+  // Locale-prefixed, because that is what the router sends once the locale
+  // is a path segment (Sprint 10.9). Returning a bare path here would let a
+  // component that forgot to strip it pass in a spec and break in a browser.
+  usePathname: () => '/es',
   useRouter: () => ({ push: jest.fn() }),
 }));
 

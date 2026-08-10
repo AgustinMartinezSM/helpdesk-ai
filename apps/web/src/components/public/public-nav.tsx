@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
+import { LocaleLink } from '../locale-link';
 import { Mark } from '../brand/mark';
-import { usePathname } from 'next/navigation';
+import { useBarePathname } from '../locale-link';
 import {
   useEffect,
   useRef,
@@ -52,7 +52,7 @@ function NavActions({ mobile = false }: { mobile?: boolean }) {
 }
 
 export function PublicNav() {
-  const pathname = usePathname();
+  const pathname = useBarePathname();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -135,18 +135,18 @@ export function PublicNav() {
     <div ref={rootRef} onKeyDown={handleKeyDown}>
       <header className={styles.header}>
         <div className={styles.inner}>
-          <Link href="/" className={styles.wordmark}>
+          <LocaleLink href="/" className={styles.wordmark}>
             <Mark size={26} />
             <span className={styles.wordmarkText}>
               HelpDesk&nbsp;<span>AI</span>
             </span>
-          </Link>
+          </LocaleLink>
 
           {/* Hidden by CSS below the desktop breakpoint; marked inert while
               the panel is open so it never joins the focus cycle. */}
           <nav className={styles.desktopNav} aria-label="Main" inert={open}>
             {PUBLIC_NAV_LINKS.map((link) => (
-              <Link
+              <LocaleLink
                 key={link.href}
                 href={link.href}
                 className={
@@ -157,7 +157,7 @@ export function PublicNav() {
                 aria-current={pathname === link.href ? 'page' : undefined}
               >
                 {link.label}
-              </Link>
+              </LocaleLink>
             ))}
           </nav>
 
@@ -194,7 +194,7 @@ export function PublicNav() {
         >
           <nav className={styles.mobileNav} aria-label="Main menu">
             {PUBLIC_NAV_LINKS.map((link) => (
-              <Link
+              <LocaleLink
                 key={link.href}
                 href={link.href}
                 className={
@@ -208,7 +208,7 @@ export function PublicNav() {
                 onClick={closeAndRefocus}
               >
                 {link.label}
-              </Link>
+              </LocaleLink>
             ))}
           </nav>
           <div className={styles.mobileActions}>

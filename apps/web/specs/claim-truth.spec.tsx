@@ -57,8 +57,8 @@ describe('capability status is never written by hand', () => {
      * `product-status.ts` capability at all.
      */
     const allowed = new Set([
-      'app/(public)/features/page.tsx',
-      'app/(public)/security/page.tsx',
+      'app/[lang]/(public)/features/page.tsx',
+      'app/[lang]/(public)/security/page.tsx',
     ]);
 
     const offenders = FILES.filter(
@@ -91,7 +91,7 @@ describe('capability status is never written by hand', () => {
 
     const allowed = new Set([
       'lib/product-status.ts',
-      'app/(public)/features/page.tsx',
+      'app/[lang]/(public)/features/page.tsx',
     ]);
 
     const offenders = FILES.filter(
@@ -191,7 +191,7 @@ describe('the public site teaches the product its own shape', () => {
    * thing the brand calls its first differentiator was invisible.
    */
   const HOW_IT_WORKS = FILES.find(
-    (file) => file.relative === 'app/(public)/how-it-works/page.tsx',
+    (file) => file.relative === 'app/[lang]/(public)/how-it-works/page.tsx',
   );
 
   it('finds the page that teaches the vocabulary', () => {

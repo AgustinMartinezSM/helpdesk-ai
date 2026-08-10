@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { LocaleLink } from './locale-link';
 import { Mark } from './brand/mark';
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { useAuth } from './auth-context';
@@ -60,10 +60,14 @@ function SessionArea() {
       </summary>
       <div className={styles.dropdown}>
         <p className={styles.menuEmail}>{session.user.email}</p>
-        <Link href="/account" className={styles.menuItem} onClick={closeMenu}>
+        <LocaleLink
+          href="/account"
+          className={styles.menuItem}
+          onClick={closeMenu}
+        >
           <UserIcon size={14} />
           Account
-        </Link>
+        </LocaleLink>
         <button
           type="button"
           className={`${styles.menuItem} ${styles.signOut}`}
@@ -117,9 +121,13 @@ function AppNav() {
       {entries
         .filter((entry) => entry.visible)
         .map((entry) => (
-          <Link key={entry.href} href={entry.href} className={styles.navLink}>
+          <LocaleLink
+            key={entry.href}
+            href={entry.href}
+            className={styles.navLink}
+          >
             {entry.label}
-          </Link>
+          </LocaleLink>
         ))}
     </nav>
   );
@@ -136,12 +144,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <Link href="/" className={styles.wordmark}>
+          <LocaleLink href="/" className={styles.wordmark}>
             <Mark size={24} />
             <span className={styles.wordmarkText}>
               HelpDesk&nbsp;<span>AI</span>
             </span>
-          </Link>
+          </LocaleLink>
           <AppNav />
           <div className={styles.actions}>
             <OrganizationSwitcher />
