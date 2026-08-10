@@ -1,0 +1,45 @@
+import type { ProductDictionary } from './en-US';
+
+/**
+ * The product in es-AR, the primary language (Sprint 10.1's owner decision).
+ *
+ * TYPED, NOT DUCK-TYPED: annotating it `ProductDictionary` makes a missing key
+ * a compile error and an invented key an excess-property error, so the two
+ * languages cannot drift without the build saying so. That is the machinery
+ * `brand-strategy.md` meant when it said the product waits "until the
+ * machinery exists to keep two languages in step".
+ *
+ * VOSEO, NOT TUTEO — "iniciá", never "inicia". Helpi has spoken this way since
+ * Sprint 10.1 and its spec enforces it; a second voice in the same product
+ * would be worse than one language.
+ *
+ * THE VOCABULARY IS BORROWED, NOT INVENTED, and that is the part worth
+ * defending. Helpi is the only es-AR copy this product has ever shipped, and
+ * it says "pedido" for the everyday noun — "abrí un pedido nuevo", "encontrar
+ * un pedido más rápido", "historial del pedido" — while using "ticket" only in
+ * the one sentence that DEFINES it ("Un ticket es un pedido de ayuda que queda
+ * ordenado"). So the navigation says Pedidos. Translating it "Tickets" would
+ * have been the safe-looking choice and would have quietly given the product
+ * two words for its central noun.
+ */
+export const esAR: ProductDictionary = {
+  shell: {
+    mainNav: 'Principal',
+    tickets: 'Pedidos',
+    people: 'Personas',
+    organization: 'Organización',
+    accountMenu: 'Menú de la cuenta',
+    account: 'Cuenta',
+  },
+  account: {
+    title: 'Cuenta',
+    signOut: 'Cerrar sesión',
+    signedOutTitle: 'No iniciaste sesión',
+    signedOutBody: 'Iniciá sesión para ver los datos de tu cuenta.',
+    signIn: 'Iniciar sesión',
+    loading: 'Cargando la cuenta',
+  },
+  common: {
+    somethingWentWrong: 'Algo salió mal',
+  },
+};

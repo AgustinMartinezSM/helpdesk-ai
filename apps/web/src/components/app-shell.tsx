@@ -4,6 +4,7 @@ import { LocaleLink } from './locale-link';
 import { Mark } from './brand/mark';
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { useAuth } from './auth-context';
+import { useDictionary } from './dictionary-context';
 import { OrganizationSwitcher } from './organization-switcher';
 import { can, PERMISSIONS } from '../lib/permissions';
 import { ThemeToggle } from './theme-toggle';
@@ -13,6 +14,7 @@ import { Skeleton } from './ui/skeleton';
 import styles from './app-shell.module.css';
 
 function SessionArea() {
+  const dict = useDictionary();
   const { status, session, logout } = useAuth();
   const menuRef = useRef<HTMLDetailsElement>(null);
 
@@ -55,7 +57,7 @@ function SessionArea() {
 
   return (
     <details ref={menuRef} className={styles.menu} onKeyDown={closeOnEscape}>
-      <summary className={styles.avatar} aria-label="Account menu">
+      <summary className={styles.avatar} aria-label={dict.shell.accountMenu}>
         {session.user.email.charAt(0).toUpperCase()}
       </summary>
       <div className={styles.dropdown}>
@@ -66,7 +68,7 @@ function SessionArea() {
           onClick={closeMenu}
         >
           <UserIcon size={14} />
-          Account
+          {dict.shell.account}
         </LocaleLink>
         <button
           type="button"
@@ -94,20 +96,21 @@ function SessionArea() {
  */
 function AppNav() {
   const { session } = useAuth();
+  const dict = useDictionary();
   // An array from the third entry on: two hardcoded links were fine, three
   // is the point where adding a fourth should not mean editing markup.
   const entries = [
-    { href: '/tickets', label: 'Tickets', visible: true },
+    { href: '/tickets', label: dict.shell.tickets, visible: true },
     {
       href: '/people',
-      label: 'People',
+      label: dict.shell.people,
       visible:
         can(session, PERMISSIONS.PEOPLE_READ) ||
         can(session, PERMISSIONS.PEOPLE_INVITE),
     },
     {
       href: '/organization',
-      label: 'Organization',
+      label: dict.shell.organization,
       // Two keys, because the screen has two sections and a service desk
       // manager runs the support teams without administering branches.
       visible:
@@ -117,7 +120,7 @@ function AppNav() {
   ];
 
   return (
-    <nav className={styles.nav} aria-label="Main">
+    <nav className={styles.nav} aria-label={dict.shell.mainNav}>
       {entries
         .filter((entry) => entry.visible)
         .map((entry) => (

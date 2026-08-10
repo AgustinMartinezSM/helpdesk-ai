@@ -1,6 +1,7 @@
 'use client';
 
 import { useAuth } from '../../../../components/auth-context';
+import { useDictionary } from '../../../../components/dictionary-context';
 import { globalRoleLabel } from '../../../../lib/people';
 import { Button, ButtonLink } from '../../../../components/ui/button';
 import { Card } from '../../../../components/ui/card';
@@ -11,10 +12,15 @@ import styles from './page.module.css';
 
 export default function AccountPage() {
   const { status, session, logout } = useAuth();
+  const dict = useDictionary();
 
   if (status === 'loading') {
     return (
-      <div role="status" aria-label="Loading account" className={styles.wrap}>
+      <div
+        role="status"
+        aria-label={dict.account.loading}
+        className={styles.wrap}
+      >
         <Skeleton width="10rem" height="1.75rem" />
         <Skeleton height="7rem" />
       </div>
@@ -25,8 +31,8 @@ export default function AccountPage() {
     return (
       <EmptyState
         icon={<LockIcon size={22} />}
-        title="You are not signed in"
-        hint="Sign in to see your account details."
+        title={dict.account.signedOutTitle}
+        hint={dict.account.signedOutBody}
         action={<ButtonLink href="/login">Sign in</ButtonLink>}
       />
     );
@@ -34,7 +40,7 @@ export default function AccountPage() {
 
   return (
     <div className={styles.wrap}>
-      <h1 className={styles.title}>Account</h1>
+      <h1 className={styles.title}>{dict.account.title}</h1>
       <Card className={styles.card}>
         <div className={styles.profile}>
           <span className={styles.avatar} aria-hidden="true">
@@ -72,7 +78,7 @@ export default function AccountPage() {
         <div className={styles.footerRow}>
           <Button variant="danger" onClick={() => void logout()}>
             <LogOutIcon size={15} />
-            Sign out
+            {dict.account.signOut}
           </Button>
         </div>
       </Card>

@@ -1,36 +1,35 @@
-'use client';
-
-import { AppShell } from '../../../components/app-shell';
-import { useAuth } from '../../../components/auth-context';
-import { Helpi } from '../../../components/helpi';
+import { notFound } from 'next/navigation';
+import { DictionaryProvider } from '../../../components/dictionary-context';
+import { getProductDictionary } from '../../../lib/dictionaries';
+import { isLocaleSegment } from '../../../lib/locale';
+import { AppChrome } from './app-chrome';
 
 /**
- * Authenticated product surface — the Sprint 7.5 application shell.
+ * A SERVER component whose only job is to load the language and hand it down
+ * (Sprint 10.9). The shell it used to be is `AppChrome`, unchanged.
  *
- * **The `key` is not decoration.** Since Sprint 10.6 the active organization
- * can change without a navigation, and the screens underneath hold state that
- * belongs to the organization they loaded it from: the settings panel seeds
- * its name field once and would rename the NEW organization to the old one's
- * name, the branch and team panels hold open-row ids, and the People screen
- * holds an issued invitation code no endpoint can reissue. Keying the subtree
- * on the organization remounts all of it at once, which is the only version of
- * this that a new screen cannot forget to implement.
+ * The split exists because the dictionary has to be chosen where `params` is
+ * available — which is the server — while the eight screens that render it are
+ * client components. Loading it in the ROOT layout instead would have worked
+ * and would have put the product's copy into the marketing pages' payload too,
+ * since the root layout wraps both segments. Here it rides only with the
+ * authenticated app, which is the only place that reads it.
  */
-export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const { session } = useAuth();
+export default async function AppLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
+  if (!isLocaleSegment(lang)) {
+    notFound();
+  }
 
   return (
-    <>
-      <AppShell>
-        <div key={session?.organizationId ?? 'no-organization'}>{children}</div>
-      </AppShell>
-      {/*
-        Sibling of the shell, not a child: the shell's header carries a
-        backdrop-filter, and such an ancestor becomes the containing block
-        for position: fixed. Anchored left here because every primary
-        button in the app sits bottom-right.
-      */}
-      <Helpi side="left" />
-    </>
+    <DictionaryProvider dictionary={getProductDictionary(lang)}>
+      <AppChrome>{children}</AppChrome>
+    </DictionaryProvider>
   );
 }
