@@ -39,6 +39,33 @@ export const esAR: ProductDictionary = {
     signIn: 'Iniciar sesión',
     loading: 'Cargando la cuenta',
   },
+  login: {
+    title: 'Iniciar sesión',
+    // "Bienvenido" would gender the reader; the warmth survives without it.
+    subtitle: 'Qué bueno verte de nuevo: usá tu cuenta de trabajo.',
+    formLabel: 'formulario de ingreso',
+    email: 'Email',
+    password: 'Contraseña',
+    sharedWorkstation:
+      'Computadora compartida: cerrame la sesión antes y cuando se cierre el navegador',
+    submit: 'Iniciar sesión',
+    failed: 'No se pudo iniciar sesión',
+  },
+  register: {
+    title: 'Creá tu cuenta',
+    subtitle: 'La contraseña la elegís vos. Nadie más la ve.',
+    subtitleJoining:
+      'Primero creá una cuenta; después vas a poder usar tu código de invitación.',
+    formLabel: 'formulario de registro',
+    email: 'Email',
+    password: 'Contraseña',
+    passwordHint:
+      'Al menos {min} caracteres. Lo que importa es el largo: no hay reglas sobre qué caracteres usar.',
+    submit: 'Crear cuenta',
+    haveAccount: '¿Ya tenés una cuenta?',
+    signIn: 'Iniciar sesión',
+    failed: 'No se pudo crear la cuenta',
+  },
   common: {
     somethingWentWrong: 'Algo salió mal',
   },

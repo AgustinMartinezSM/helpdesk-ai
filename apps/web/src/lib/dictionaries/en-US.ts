@@ -34,6 +34,33 @@ export const enUS = {
     signIn: 'Sign in',
     loading: 'Loading account',
   },
+  login: {
+    title: 'Sign in',
+    subtitle: 'Welcome back — use your work account.',
+    formLabel: 'login form',
+    email: 'Email',
+    password: 'Password',
+    sharedWorkstation:
+      'Shared computer — sign me out sooner and when the browser closes',
+    submit: 'Sign in',
+    failed: 'Login failed',
+  },
+  register: {
+    title: 'Create your account',
+    subtitle: 'You choose your own password. Nobody else ever sees it.',
+    subtitleJoining:
+      'Create an account first — then you can use your invitation code.',
+    formLabel: 'register form',
+    email: 'Email',
+    password: 'Password',
+    /** `{min}` is the configured minimum length — see `format`. */
+    passwordHint:
+      'At least {min} characters. Length is what matters — there are no character rules.',
+    submit: 'Create account',
+    haveAccount: 'Already have an account?',
+    signIn: 'Sign in',
+    failed: 'Could not create the account',
+  },
   common: {
     /** Shown when a request fails and the server said nothing usable. */
     somethingWentWrong: 'Something went wrong',

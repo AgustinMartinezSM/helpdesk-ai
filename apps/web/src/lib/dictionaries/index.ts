@@ -40,3 +40,24 @@ const DICTIONARIES: Record<LocaleSegment, ProductDictionary> = {
 export function getProductDictionary(locale: LocaleSegment): ProductDictionary {
   return DICTIONARIES[locale];
 }
+
+/**
+ * Fills `{name}` placeholders in a dictionary string.
+ *
+ * Deliberately the smallest thing that works: no pluralisation, no number or
+ * date formatting, no nesting. Dates and numbers go through `lib/format.ts`,
+ * which takes the language tag, and inventing a second formatting path here
+ * would be how the two start disagreeing.
+ *
+ * A placeholder with no matching value is LEFT IN PLACE rather than blanked.
+ * `At least {min} characters` reads as an obvious bug; `At least  characters`
+ * reads as prose somebody wrote badly, and only one of those gets reported.
+ */
+export function format(
+  template: string,
+  values: Record<string, string | number>,
+): string {
+  return template.replace(/\{(\w+)\}/g, (whole, key: string) =>
+    key in values ? String(values[key]) : whole,
+  );
+}

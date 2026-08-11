@@ -1,19 +1,21 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { withLocale } from '../../../../lib/locale';
-import { useLocale } from '../../../../components/locale-link';
+import { useDictionary } from '../../../../../components/dictionary-context';
+import { withLocale } from '../../../../../lib/locale';
+import { useLocale } from '../../../../../components/locale-link';
 import { useState, type FormEvent } from 'react';
-import { useAuth } from '../../../../components/auth-context';
-import { Button } from '../../../../components/ui/button';
-import { Card } from '../../../../components/ui/card';
-import { FormError, Input } from '../../../../components/ui/field';
+import { useAuth } from '../../../../../components/auth-context';
+import { Button } from '../../../../../components/ui/button';
+import { Card } from '../../../../../components/ui/card';
+import { FormError, Input } from '../../../../../components/ui/field';
 import styles from './page.module.css';
 
 export default function LoginPage() {
   const { login } = useAuth();
   const router = useRouter();
   const locale = useLocale();
+  const dict = useDictionary();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [sharedWorkstation, setSharedWorkstation] = useState(false);
@@ -34,7 +36,7 @@ export default function LoginPage() {
       router.push(withLocale('/account', locale));
     } catch (loginError) {
       setError(
-        loginError instanceof Error ? loginError.message : 'Login failed',
+        loginError instanceof Error ? loginError.message : dict.login.failed,
       );
     } finally {
       setSubmitting(false);
@@ -44,16 +46,16 @@ export default function LoginPage() {
   return (
     <div className={styles.wrap}>
       <Card className={styles.card}>
-        <h1 className={styles.title}>Sign in</h1>
-        <p className={styles.subtitle}>Welcome back — use your work account.</p>
+        <h1 className={styles.title}>{dict.login.title}</h1>
+        <p className={styles.subtitle}>{dict.login.subtitle}</p>
         <form
           onSubmit={handleSubmit}
-          aria-label="login form"
+          aria-label={dict.login.formLabel}
           className={styles.form}
         >
           <Input
             id="email"
-            label="Email"
+            label={dict.login.email}
             type="email"
             autoComplete="email"
             required
@@ -62,7 +64,7 @@ export default function LoginPage() {
           />
           <Input
             id="password"
-            label="Password"
+            label={dict.login.password}
             type="password"
             autoComplete="current-password"
             required
@@ -78,15 +80,13 @@ export default function LoginPage() {
               checked={sharedWorkstation}
               onChange={(event) => setSharedWorkstation(event.target.checked)}
             />
-            <span>
-              Shared computer — sign me out sooner and when the browser closes
-            </span>
+            <span>{dict.login.sharedWorkstation}</span>
           </label>
 
           {error ? <FormError>{error}</FormError> : null}
 
           <Button type="submit" loading={submitting} className={styles.submit}>
-            Sign in
+            {dict.login.submit}
           </Button>
         </form>
       </Card>

@@ -55,16 +55,49 @@ describe('the two product dictionaries stay in step', () => {
     }
   });
 
+  /**
+   * Words that are genuinely the same in both languages. The list is the
+   * point: every entry is a claim somebody has to defend, and a bare
+   * allowlist would let an untranslated string hide in it.
+   *
+   * `Email` is the word Argentine workplaces use — Helpi already says "no lo
+   * mandamos por mail" — so translating it "Correo electrónico" would be more
+   * formal than the product's own voice, not more Spanish.
+   */
+  const SAME_IN_BOTH = ['login.email', 'register.email'];
+
   it('actually translates: no Spanish value is copied from the English', () => {
-    /**
-     * The failure this exists for is a key added to en-US and pasted into
-     * es-AR unchanged, which the compiler is perfectly happy with. Proper
-     * nouns would be the honest exception — the product's own name, a brand —
-     * and there are none in the dictionary today, so the rule is absolute
-     * until one arrives and this list gets its first entry.
-     */
-    const identical = Object.keys(EN).filter((key) => EN[key] === ES[key]);
+    // The failure this exists for is a key added to en-US and pasted into
+    // es-AR unchanged, which the compiler is perfectly happy with.
+    const identical = Object.keys(EN).filter(
+      (key) => EN[key] === ES[key] && !SAME_IN_BOTH.includes(key),
+    );
     expect(identical).toEqual([]);
+  });
+
+  it('keeps the shared-word list honest', () => {
+    // An entry that is no longer identical is a stale exemption, and a stale
+    // exemption is how the check above quietly stops covering a key.
+    for (const key of SAME_IN_BOTH) {
+      expect(`${key} is shared: ${EN[key] === ES[key]}`).toBe(
+        `${key} is shared: true`,
+      );
+    }
+  });
+
+  it('keeps every placeholder that the English declares', () => {
+    /**
+     * A `{min}` dropped in translation renders as prose missing a number,
+     * which reads like bad writing rather than a bug — and `format` leaves
+     * unknown placeholders in place precisely so the other direction is loud.
+     */
+    for (const key of Object.keys(EN)) {
+      const declared = (EN[key].match(/\{(\w+)\}/g) ?? []).sort();
+      const translated = (ES[key].match(/\{(\w+)\}/g) ?? []).sort();
+      expect(`${key}: ${translated.join(',')}`).toBe(
+        `${key}: ${declared.join(',')}`,
+      );
+    }
   });
 
   it('writes its Spanish in voseo rather than tuteo', () => {

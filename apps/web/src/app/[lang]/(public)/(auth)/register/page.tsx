@@ -1,15 +1,17 @@
 'use client';
 
-import { LocaleLink } from '../../../../components/locale-link';
-import { withLocale } from '../../../../lib/locale';
-import { useLocale } from '../../../../components/locale-link';
+import { LocaleLink } from '../../../../../components/locale-link';
+import { useDictionary } from '../../../../../components/dictionary-context';
+import { format } from '../../../../../lib/dictionaries';
+import { withLocale } from '../../../../../lib/locale';
+import { useLocale } from '../../../../../components/locale-link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState, type FormEvent } from 'react';
-import { useAuth } from '../../../../components/auth-context';
-import { Button } from '../../../../components/ui/button';
-import { Card } from '../../../../components/ui/card';
-import { FormError, Input } from '../../../../components/ui/field';
-import { registerRequest } from '../../../../lib/session';
+import { useAuth } from '../../../../../components/auth-context';
+import { Button } from '../../../../../components/ui/button';
+import { Card } from '../../../../../components/ui/card';
+import { FormError, Input } from '../../../../../components/ui/field';
+import { registerRequest } from '../../../../../lib/session';
 import styles from './page.module.css';
 
 /** Mirrors auth-service's rule. No composition requirements, by design. */
@@ -19,6 +21,7 @@ function RegisterForm() {
   const { login } = useAuth();
   const router = useRouter();
   const locale = useLocale();
+  const dict = useDictionary();
   const searchParams = useSearchParams();
   // A person who arrived from an invitation should land back on redemption
   // rather than on an empty account page. The code itself is NEVER in the
@@ -68,7 +71,7 @@ function RegisterForm() {
       setError(
         registerError instanceof Error
           ? registerError.message
-          : 'Could not create the account',
+          : dict.register.failed,
       );
     } finally {
       setSubmitting(false);
@@ -78,20 +81,18 @@ function RegisterForm() {
   return (
     <div className={styles.wrap}>
       <Card className={styles.card}>
-        <h1 className={styles.title}>Create your account</h1>
+        <h1 className={styles.title}>{dict.register.title}</h1>
         <p className={styles.subtitle}>
-          {joining
-            ? 'Create an account first — then you can use your invitation code.'
-            : 'You choose your own password. Nobody else ever sees it.'}
+          {joining ? dict.register.subtitleJoining : dict.register.subtitle}
         </p>
         <form
           onSubmit={handleSubmit}
-          aria-label="register form"
+          aria-label={dict.register.formLabel}
           className={styles.form}
         >
           <Input
             id="email"
-            label="Email"
+            label={dict.register.email}
             type="email"
             autoComplete="email"
             required
@@ -101,7 +102,7 @@ function RegisterForm() {
           />
           <Input
             id="password"
-            label="Password"
+            label={dict.register.password}
             type="password"
             autoComplete="new-password"
             required
@@ -110,18 +111,17 @@ function RegisterForm() {
             onChange={(event) => setPassword(event.target.value)}
           />
           <p className={styles.hint}>
-            At least {MIN_PASSWORD_LENGTH} characters. Length is what matters —
-            there are no character rules.
+            {format(dict.register.passwordHint, { min: MIN_PASSWORD_LENGTH })}
           </p>
           {error ? <FormError>{error}</FormError> : null}
           <Button type="submit" loading={submitting}>
-            Create account
+            {dict.register.submit}
           </Button>
         </form>
         <p className={styles.alt}>
-          Already have an account?{' '}
+          {dict.register.haveAccount}{' '}
           <LocaleLink href="/login" className={styles.link}>
-            Sign in
+            {dict.register.signIn}
           </LocaleLink>
         </p>
       </Card>

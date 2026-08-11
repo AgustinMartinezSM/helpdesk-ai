@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { AuthProvider } from '../src/components/auth-context';
-import LoginPage from '../src/app/[lang]/(public)/login/page';
+import LoginPage from '../src/app/[lang]/(public)/(auth)/login/page';
 
 const push = jest.fn();
 jest.mock('next/navigation', () => ({

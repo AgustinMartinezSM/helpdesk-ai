@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { AuthProvider } from '../src/components/auth-context';
-import RegisterPage from '../src/app/[lang]/(public)/register/page';
+import RegisterPage from '../src/app/[lang]/(public)/(auth)/register/page';
 
 const push = jest.fn();
 let searchParams = new URLSearchParams();
