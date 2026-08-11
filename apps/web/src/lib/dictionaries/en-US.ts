@@ -61,6 +61,46 @@ export const enUS = {
     signIn: 'Sign in',
     failed: 'Could not create the account',
   },
+  /**
+   * Keyed by the STORED status, so the wire keeps saying `in_progress` while
+   * the interface says whatever each language says. Same rule as
+   * `roleLabel`: the key is data, the label is presentation.
+   */
+  ticketStatus: {
+    open: 'Open',
+    in_progress: 'In progress',
+    resolved: 'Resolved',
+    closed: 'Closed',
+  },
+  ticketPriority: {
+    low: 'Low',
+    medium: 'Medium',
+    high: 'High',
+    urgent: 'Urgent',
+  },
+  tickets: {
+    title: 'Tickets',
+    loading: 'Loading tickets',
+    signedOutTitle: 'You are not signed in',
+    signedOutBody: 'Sign in to see and manage your support tickets.',
+    signIn: 'Sign in',
+    /** `{total}` is the number of tickets the server reported. */
+    total: '{total} total',
+    newTicket: 'New ticket',
+    filterByStatus: 'Filter by status',
+    allStatuses: 'All',
+    showTickets: 'Show tickets',
+    allTeams: 'All teams',
+    teamScopeNote:
+      'Showing this team’s tickets, plus any request you opened yourself.',
+    emptyTitle: 'No tickets yet',
+    emptyBody:
+      'When something needs attention, open a ticket and the team will pick it up.',
+    emptyAction: 'Create your first ticket',
+    noMatchTitle: 'No matching tickets',
+    noMatchBody: 'Try another status filter.',
+    statusChanged: 'Status changed to {status}',
+  },
   common: {
     /** Shown when a request fails and the server said nothing usable. */
     somethingWentWrong: 'Something went wrong',

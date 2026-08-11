@@ -15,7 +15,7 @@ import {
   type SummaryOutput,
 } from '../lib/ai';
 import { relativeTime } from '../lib/format';
-import { PRIORITY_LABELS } from './ui/status';
+import { useDictionary } from './dictionary-context';
 import type { TicketPriority } from '../lib/tickets';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
@@ -266,8 +266,9 @@ function ClassificationView({ output }: { output: ClassificationOutput }) {
 }
 
 function PriorityView({ output }: { output: PriorityOutput }) {
+  const dict = useDictionary();
   const label =
-    PRIORITY_LABELS[output.priority as TicketPriority] ?? output.priority;
+    dict.ticketPriority[output.priority as TicketPriority] ?? output.priority;
   return (
     <>
       <p className={styles.verdict}>

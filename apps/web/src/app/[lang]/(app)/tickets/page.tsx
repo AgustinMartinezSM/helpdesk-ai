@@ -1,6 +1,8 @@
 'use client';
 
 import { LocaleLink } from '../../../../components/locale-link';
+import { useDictionary } from '../../../../components/dictionary-context';
+import { format } from '../../../../lib/dictionaries';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../../components/auth-context';
 import { ButtonLink } from '../../../../components/ui/button';
@@ -27,17 +29,21 @@ import styles from './page.module.css';
 
 type Filter = TicketStatus | 'all';
 
-const FILTERS: Array<{ value: Filter; label: string }> = [
-  { value: 'all', label: 'All' },
-  { value: 'open', label: 'Open' },
-  { value: 'in_progress', label: 'In progress' },
-  { value: 'resolved', label: 'Resolved' },
-  { value: 'closed', label: 'Closed' },
-];
+/**
+ * The values only. Their labels come from the dictionary at render time —
+ * this array used to restate all four statuses, a second copy of the map in
+ * components/ui/status that could drift from it silently.
+ */
+const FILTERS: Filter[] = ['all', 'open', 'in_progress', 'resolved', 'closed'];
 
 function RowSkeletons() {
+  const dict = useDictionary();
   return (
-    <div role="status" aria-label="Loading tickets" className={styles.list}>
+    <div
+      role="status"
+      aria-label={dict.tickets.loading}
+      className={styles.list}
+    >
       {[0, 1, 2, 3, 4].map((index) => (
         <Card key={index} className={styles.row}>
           <div className={styles.rowMain}>
@@ -53,6 +59,7 @@ function RowSkeletons() {
 
 export default function TicketsPage() {
   const { status, session } = useAuth();
+  const dict = useDictionary();
   const [filter, setFilter] = useState<Filter>('all');
   const [team, setTeam] = useState<string>('all');
   const [tickets, setTickets] = useState<Ticket[] | null>(null);
@@ -124,9 +131,9 @@ export default function TicketsPage() {
     return (
       <EmptyState
         icon={<LockIcon size={22} />}
-        title="You are not signed in"
-        hint="Sign in to see and manage your support tickets."
-        action={<ButtonLink href="/login">Sign in</ButtonLink>}
+        title={dict.tickets.signedOutTitle}
+        hint={dict.tickets.signedOutBody}
+        action={<ButtonLink href="/login">{dict.tickets.signIn}</ButtonLink>}
       />
     );
   }
@@ -135,35 +142,39 @@ export default function TicketsPage() {
     <div className={styles.page}>
       <header className={styles.pageHeader}>
         <div>
-          <h1 className={styles.title}>Tickets</h1>
+          <h1 className={styles.title}>{dict.tickets.title}</h1>
           {total !== null ? (
-            <p className={styles.count}>{total} total</p>
+            <p className={styles.count}>
+              {format(dict.tickets.total, { total })}
+            </p>
           ) : null}
         </div>
         <ButtonLink href="/tickets/new">
           <PlusIcon size={16} />
-          New ticket
+          {dict.tickets.newTicket}
         </ButtonLink>
       </header>
 
       <div
         className={styles.filters}
         role="group"
-        aria-label="Filter by status"
+        aria-label={dict.tickets.filterByStatus}
       >
         {FILTERS.map((option) => (
           <button
-            key={option.value}
+            key={option}
             type="button"
             className={
-              filter === option.value
+              filter === option
                 ? `${styles.filter} ${styles.filterActive}`
                 : styles.filter
             }
-            aria-pressed={filter === option.value}
-            onClick={() => setFilter(option.value)}
+            aria-pressed={filter === option}
+            onClick={() => setFilter(option)}
           >
-            {option.label}
+            {option === 'all'
+              ? dict.tickets.allStatuses
+              : dict.ticketStatus[option]}
           </button>
         ))}
       </div>
@@ -181,7 +192,11 @@ export default function TicketsPage() {
           this control a filter, which promised a narrowing it does not
           perform. */}
       {teams.length > 0 ? (
-        <div className={styles.filters} role="group" aria-label="Show tickets">
+        <div
+          className={styles.filters}
+          role="group"
+          aria-label={dict.tickets.showTickets}
+        >
           <button
             type="button"
             className={
@@ -192,7 +207,7 @@ export default function TicketsPage() {
             aria-pressed={team === 'all'}
             onClick={() => setTeam('all')}
           >
-            All teams
+            {dict.tickets.allTeams}
           </button>
           {teams.map((option) => (
             <button
@@ -215,10 +230,7 @@ export default function TicketsPage() {
       {/* Said rather than left to be discovered: a request you filed yourself
           stays visible whichever team is selected. */}
       {teams.length > 0 && team !== 'all' ? (
-        <p className={styles.scopeNote}>
-          Showing this team&rsquo;s tickets, plus any request you opened
-          yourself.
-        </p>
+        <p className={styles.scopeNote}>{dict.tickets.teamScopeNote}</p>
       ) : null}
 
       {error ? <FormError>{error}</FormError> : null}
@@ -229,20 +241,20 @@ export default function TicketsPage() {
         filter === 'all' ? (
           <EmptyState
             icon={<TicketIcon size={22} />}
-            title="No tickets yet"
-            hint="When something needs attention, open a ticket and the team will pick it up."
+            title={dict.tickets.emptyTitle}
+            hint={dict.tickets.emptyBody}
             action={
               <ButtonLink href="/tickets/new">
                 <PlusIcon size={16} />
-                Create your first ticket
+                {dict.tickets.emptyAction}
               </ButtonLink>
             }
           />
         ) : (
           <EmptyState
             icon={<TicketIcon size={22} />}
-            title="No matching tickets"
-            hint="Try another status filter."
+            title={dict.tickets.noMatchTitle}
+            hint={dict.tickets.noMatchBody}
           />
         )
       ) : null}

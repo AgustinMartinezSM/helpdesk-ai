@@ -66,6 +66,44 @@ export const esAR: ProductDictionary = {
     signIn: 'Iniciar sesión',
     failed: 'No se pudo crear la cuenta',
   },
+  // Masculine, because they describe "el pedido".
+  ticketStatus: {
+    open: 'Abierto',
+    in_progress: 'En curso',
+    resolved: 'Resuelto',
+    closed: 'Cerrado',
+  },
+  // Feminine, because they describe "la prioridad". The genders differ from
+  // the block above on purpose; English hides the distinction and Spanish
+  // cannot.
+  ticketPriority: {
+    low: 'Baja',
+    medium: 'Media',
+    high: 'Alta',
+    urgent: 'Urgente',
+  },
+  tickets: {
+    title: 'Pedidos',
+    loading: 'Cargando los pedidos',
+    signedOutTitle: 'No iniciaste sesión',
+    signedOutBody: 'Iniciá sesión para ver y gestionar tus pedidos.',
+    signIn: 'Iniciar sesión',
+    total: '{total} en total',
+    newTicket: 'Pedido nuevo',
+    filterByStatus: 'Filtrar por estado',
+    allStatuses: 'Todos',
+    showTickets: 'Mostrar pedidos',
+    allTeams: 'Todos los equipos',
+    teamScopeNote:
+      'Se muestran los pedidos de este equipo, más los que abriste vos.',
+    emptyTitle: 'Todavía no hay pedidos',
+    emptyBody:
+      'Cuando algo necesite atención, abrí un pedido y el equipo lo toma.',
+    emptyAction: 'Abrí tu primer pedido',
+    noMatchTitle: 'Ningún pedido coincide',
+    noMatchBody: 'Probá con otro estado.',
+    statusChanged: 'El estado pasó a {status}',
+  },
   common: {
     somethingWentWrong: 'Algo salió mal',
   },

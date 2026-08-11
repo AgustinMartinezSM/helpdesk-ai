@@ -1,6 +1,8 @@
 'use client';
 
 import { LocaleLink } from '../../../../../components/locale-link';
+import { useDictionary } from '../../../../../components/dictionary-context';
+import { format } from '../../../../../lib/dictionaries';
 import { useParams } from 'next/navigation';
 import {
   useCallback,
@@ -23,11 +25,7 @@ import {
   SendIcon,
 } from '../../../../../components/ui/icons';
 import { Skeleton } from '../../../../../components/ui/skeleton';
-import {
-  PriorityDot,
-  StatusBadge,
-  STATUS_LABELS,
-} from '../../../../../components/ui/status';
+import { PriorityDot, StatusBadge } from '../../../../../components/ui/status';
 import { formatDateTime, relativeTime } from '../../../../../lib/format';
 import {
   addComment,
@@ -72,6 +70,7 @@ function DetailSkeleton() {
 }
 
 export default function TicketDetailPage() {
+  const dict = useDictionary();
   const params = useParams<{ id: string }>();
   const { status, session } = useAuth();
   const [details, setDetails] = useState<TicketDetails | null>(null);
@@ -146,7 +145,9 @@ export default function TicketDetailPage() {
       await load();
       // The activated button unmounts with the transition — announce the
       // result and park keyboard focus on the ticket title.
-      setStatusNote(`Status changed to ${STATUS_LABELS[next]}`);
+      setStatusNote(
+        format(dict.tickets.statusChanged, { status: dict.ticketStatus[next] }),
+      );
       titleRef.current?.focus();
     } catch (statusError) {
       setError(

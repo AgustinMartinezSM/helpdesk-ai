@@ -1,19 +1,23 @@
+'use client';
+
 import type { TicketPriority, TicketStatus } from '../../lib/tickets';
+import { useDictionary } from '../dictionary-context';
 import styles from './status.module.css';
 
-export const STATUS_LABELS: Record<TicketStatus, string> = {
-  open: 'Open',
-  in_progress: 'In progress',
-  resolved: 'Resolved',
-  closed: 'Closed',
-};
-
-export const PRIORITY_LABELS: Record<TicketPriority, string> = {
-  low: 'Low',
-  medium: 'Medium',
-  high: 'High',
-  urgent: 'Urgent',
-};
+/**
+ * The stored status and priority, said in the reader's language.
+ *
+ * The label maps used to live here as module constants and were DUPLICATED by
+ * the ticket list, which restated all four statuses for its filter row. They
+ * are the dictionary's now — keyed by the stored value, so the wire keeps
+ * saying `in_progress` while each language says what it says. Same rule the
+ * role labels have followed since Sprint 9.14: the key is data, the label is
+ * presentation.
+ *
+ * These became client components in Sprint 10.9 for that reason. They render
+ * only inside the authenticated app and the auth flow, both of which are
+ * already client trees under a dictionary provider.
+ */
 
 const STATUS_CLASS: Record<TicketStatus, string> = {
   open: styles.open,
@@ -30,22 +34,24 @@ const PRIORITY_CLASS: Record<TicketPriority, string> = {
 };
 
 export function StatusBadge({ status }: { status: TicketStatus }) {
+  const dict = useDictionary();
   return (
     <span className={`${styles.badge} ${STATUS_CLASS[status]}`}>
       <span className={styles.dot} aria-hidden="true" />
-      {STATUS_LABELS[status]}
+      {dict.ticketStatus[status]}
     </span>
   );
 }
 
 export function PriorityDot({ priority }: { priority: TicketPriority }) {
+  const dict = useDictionary();
   return (
     <span className={styles.priority}>
       <span
         className={`${styles.dot} ${PRIORITY_CLASS[priority]}`}
         aria-hidden="true"
       />
-      {PRIORITY_LABELS[priority]}
+      {dict.ticketPriority[priority]}
     </span>
   );
 }
