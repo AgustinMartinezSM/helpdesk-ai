@@ -394,6 +394,91 @@ export const esAR: ProductDictionary = {
     subject: 'Transferir la titularidad de {organization} a {person}',
     failed: 'No se pudo transferir la titularidad',
   },
+  /**
+   * VERBS, not states — the distinction English hides and Spanish cannot.
+   * "Close" the action and "Closed" the state are the same word in English;
+   * here they are "Cerrar" and "Cerrado", and keeping the two blocks separate
+   * is what makes that expressible at all.
+   */
+  ticketTransition: {
+    open: 'Reabrir',
+    in_progress: 'Empezar a trabajarlo',
+    resolved: 'Resolver',
+    closed: 'Cerrar',
+  },
+  ticketDetail: {
+    loading: 'Cargando el pedido',
+    loadFailed: 'No se pudo cargar',
+    signedOutTitle: 'No iniciaste sesión',
+    signedOutBody: 'Iniciá sesión para ver este pedido.',
+    signIn: 'Iniciar sesión',
+    back: 'Pedidos',
+    created: 'Se creó {when}',
+    assigned: 'Asignado',
+    unassigned: 'Sin asignar',
+    changeStatus: 'Cambiar el estado',
+    confirmAndClose: 'Confirmar que se resolvió y cerrar',
+    commentFailed: 'No se pudo comentar',
+    updateFailed: 'No se pudo actualizar',
+    comments: 'Comentarios',
+    noComments: 'Todavía no hay comentarios.',
+    internalNote: 'Nota interna',
+    you: 'Vos',
+    addComment: 'Agregá un comentario',
+    commentFormLabel: 'formulario de comentario',
+    submitComment: 'Comentar',
+    history: 'Historial',
+  },
+  ticketHistory: {
+    created: 'Se creó',
+    status_changed: 'Cambió el estado',
+    assigned: 'Se asignó',
+    comment_added: 'Se agregó un comentario',
+  },
+  ticketRouting: {
+    heading: 'Equipo de soporte',
+    notRouted: 'Todavía no está asignado a ningún equipo.',
+    routedInvisible: 'Está asignado a un equipo que no podés ver.',
+    routeTo: 'Asignar a',
+    noTeam: 'Ningún equipo',
+    save: 'Guardar',
+    cleared: 'Se quitó la asignación.',
+    routed: 'Asignado a {team}.',
+    theTeam: 'el equipo',
+    routeFailed: 'No se pudo asignar',
+    noTeamsHint:
+      'Todavía no hay equipos de soporte activos a los que asignarlo. Podés crear uno desde la pantalla de Organización.',
+    scopeHint:
+      'Un equipo que solo cubre ciertas sucursales puede tomar este pedido únicamente si se abrió en una de ellas.',
+  },
+  ai: {
+    heading: 'Asistencia con IA',
+    lead: 'Sugerencias para que revises. Nada de esto cambia el pedido, y nada se ejecuta hasta que lo pidas.',
+    generate: 'Generar',
+    regenerate: 'Volver a generar',
+    actionLabel: '{action} {task}',
+    failed: 'No se pudo generar la sugerencia',
+    unavailable: 'La asistencia con IA no está disponible',
+    taskSummary: 'Resumen',
+    taskClassification: 'Categoría',
+    taskPriority: 'Prioridad',
+    taskReply: 'Borrador de respuesta',
+    hintSummary: 'El hilo condensado a lo que necesitás antes de leerlo.',
+    hintClassification:
+      'Una categoría sugerida, con las palabras en que se basó.',
+    hintPriority:
+      'Una estimación de urgencia para comparar con la prioridad actual.',
+    hintReply: 'Una primera respuesta para que revises, edites y mandes vos.',
+    // The claim ADR 0009 governs. Translated with the same restraint: it says
+    // no model is connected, and it must not read as if one were.
+    noticeLocalLead: 'No hay ningún modelo de lenguaje conectado.',
+    noticeLocalBody:
+      ' Las respuestas salen de {model}, un proveedor determinista de palabras clave y plantillas que viene con el servicio para que esta función se pueda usar y probar de punta a punta. Tomá el texto como un marcador de posición, no como la opinión de un modelo.',
+    noticeRemote:
+      'Las respuestas salen de {provider} usando {model}. Cada sugerencia la revisás vos antes de que llegue a nadie.',
+    pending: 'Preguntándole al proveedor…',
+    notGenerated: 'Todavía no se generó.',
+  },
   common: {
     somethingWentWrong: 'Algo salió mal',
   },

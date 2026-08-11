@@ -63,6 +63,59 @@ export function format(
 }
 
 /**
+ * A ticket history entry, in the reader's language.
+ *
+ * Takes the dictionary rather than reading a context, for the reason
+ * `roleLabel` does: it is a pure mapping. An action the server invents later
+ * falls back to ITSELF — visible and reportable — rather than to a blank or to
+ * a word this map guessed at.
+ *
+ * It replaces a `humanizeAction` helper that turned `status_changed` into
+ * "Status changed" by swapping underscores and capitalising. That is not
+ * translation, it is English-shaped string surgery, and it would have left the
+ * timeline in English on a Spanish page.
+ */
+export function historyLabel(
+  dictionary: ProductDictionary,
+  action: string,
+): string {
+  return (dictionary.ticketHistory as Record<string, string>)[action] ?? action;
+}
+
+/**
+ * An AI task's name and its one-line hint, in the reader's language.
+ *
+ * These were two module-level `Record<SuggestionTask, string>` maps in
+ * ai-suggestions.tsx. They read from the dictionary now for the reason the
+ * status and role maps do — the task key is what the service stores, the words
+ * are presentation — and they take the dictionary rather than a context so
+ * they stay pure.
+ */
+export function taskLabel(
+  dictionary: ProductDictionary,
+  task: 'summary' | 'classification' | 'priority' | 'reply',
+): string {
+  return {
+    summary: dictionary.ai.taskSummary,
+    classification: dictionary.ai.taskClassification,
+    priority: dictionary.ai.taskPriority,
+    reply: dictionary.ai.taskReply,
+  }[task];
+}
+
+export function taskHint(
+  dictionary: ProductDictionary,
+  task: 'summary' | 'classification' | 'priority' | 'reply',
+): string {
+  return {
+    summary: dictionary.ai.hintSummary,
+    classification: dictionary.ai.hintClassification,
+    priority: dictionary.ai.hintPriority,
+    reply: dictionary.ai.hintReply,
+  }[task];
+}
+
+/**
  * A template split into its literal parts and its placeholder names, for the
  * sentences whose values are EMPHASISED rather than merely inserted.
  *

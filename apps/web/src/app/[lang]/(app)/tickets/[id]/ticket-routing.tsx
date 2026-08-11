@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useDictionary } from '../../../../../components/dictionary-context';
+import { format } from '../../../../../lib/dictionaries';
 import { Button } from '../../../../../components/ui/button';
 import { Card } from '../../../../../components/ui/card';
 import { FormError, Select } from '../../../../../components/ui/field';
@@ -45,6 +47,7 @@ export function TicketRouting({
   assignedTeamId,
   onRouted,
 }: TicketRoutingProps) {
+  const dict = useDictionary();
   const canRoute = can(session, PERMISSIONS.ROUTING_MANAGE);
   const canReadTeams = can(session, PERMISSIONS.TICKETS_READ_TEAM);
   // Normalized once: a ticket serialized before this field existed sends no
@@ -107,8 +110,12 @@ export function TicketRouting({
       await routeTicket(accessToken, ticketId, teamId);
       onRouted(
         teamId === null
-          ? 'Routing cleared.'
-          : `Routed to ${routable.find((team) => team.teamId === teamId)?.name ?? 'the team'}.`,
+          ? dict.ticketRouting.cleared
+          : format(dict.ticketRouting.routed, {
+              team:
+                routable.find((team) => team.teamId === teamId)?.name ??
+                dict.ticketRouting.theTeam,
+            }),
       );
     } catch (failure) {
       // The server answers one generic 422 for archived, foreign, out of
@@ -117,7 +124,7 @@ export function TicketRouting({
       setError(
         failure instanceof Error && failure.message
           ? failure.message
-          : 'Could not route',
+          : dict.ticketRouting.routeFailed,
       );
     } finally {
       setBusy(false);
@@ -126,23 +133,23 @@ export function TicketRouting({
 
   return (
     <Card className={styles.routing}>
-      <h2 className={styles.sectionTitle}>Support team</h2>
+      <h2 className={styles.sectionTitle}>{dict.ticketRouting.heading}</h2>
       <p className={styles.routingCurrent}>
         {routedTo === null
-          ? 'Not routed to a team yet.'
-          : (current?.name ?? 'Routed to a team you cannot see.')}
+          ? dict.ticketRouting.notRouted
+          : (current?.name ?? dict.ticketRouting.routedInvisible)}
       </p>
 
       {canRoute ? (
         <div className={styles.routingForm}>
           <Select
             id="ticket-team"
-            label="Route to"
+            label={dict.ticketRouting.routeTo}
             value={choice}
             disabled={busy}
             onChange={(event) => setChoice(event.target.value)}
           >
-            <option value="">No team</option>
+            <option value="">{dict.ticketRouting.noTeam}</option>
             {routable.map((team) => (
               <option key={team.teamId} value={team.teamId}>
                 {team.name}
@@ -156,16 +163,13 @@ export function TicketRouting({
             disabled={choice === (routedTo ?? '')}
             onClick={() => void save(choice === '' ? null : choice)}
           >
-            Save
+            {dict.ticketRouting.save}
           </Button>
         </div>
       ) : null}
 
       {canRoute && routable.length === 0 ? (
-        <p className={styles.routingHint}>
-          There are no active support teams to route to yet. You can create one
-          from the Organization screen.
-        </p>
+        <p className={styles.routingHint}>{dict.ticketRouting.noTeamsHint}</p>
       ) : null}
 
       {/* Said where the refusal would otherwise be a surprise: a team scoped
@@ -173,10 +177,7 @@ export function TicketRouting({
           ticket filed under no branch cannot go to a scoped team at all
           (ADR 0022). */}
       {canRoute && routable.length > 0 ? (
-        <p className={styles.routingHint}>
-          A team that only covers certain branches can take this ticket only if
-          it was filed under one of them.
-        </p>
+        <p className={styles.routingHint}>{dict.ticketRouting.scopeHint}</p>
       ) : null}
 
       {error ? <FormError>{error}</FormError> : null}

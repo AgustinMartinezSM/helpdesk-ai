@@ -16,6 +16,7 @@ import {
 } from '../lib/ai';
 import { relativeTime } from '../lib/format';
 import { useDictionary } from './dictionary-context';
+import { format, formatParts, taskHint, taskLabel } from '../lib/dictionaries';
 import type { TicketPriority } from '../lib/tickets';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
@@ -43,20 +44,6 @@ import styles from './ai-suggestions.module.css';
  * a mistake here is a cosmetic bug rather than a data leak.
  */
 
-const TASK_LABELS: Record<SuggestionTask, string> = {
-  summary: 'Summary',
-  classification: 'Category',
-  priority: 'Priority',
-  reply: 'Reply draft',
-};
-
-const TASK_HINTS: Record<SuggestionTask, string> = {
-  summary: 'The thread condensed to what you need before reading it.',
-  classification: 'A suggested category, with the words it was based on.',
-  priority: 'An urgency estimate to compare against the current priority.',
-  reply: 'A first response for you to review, edit and send yourself.',
-};
-
 interface TaskState {
   loading: boolean;
   error: string | null;
@@ -71,6 +58,7 @@ export function AiSuggestions({
   ticketId: string;
   accessToken: string;
 }) {
+  const dict = useDictionary();
   const [provider, setProvider] = useState<AiProviderInfo | null>(null);
   const [suggestions, setSuggestions] = useState<
     Partial<Record<SuggestionTask, Suggestion>>
@@ -100,7 +88,7 @@ export function AiSuggestions({
       setPanelError(
         error instanceof Error && error.message
           ? error.message
-          : 'AI assistance is unavailable',
+          : dict.ai.unavailable,
       );
     }
   }, [accessToken, ticketId]);
@@ -126,7 +114,7 @@ export function AiSuggestions({
           error:
             error instanceof Error && error.message
               ? error.message
-              : 'The suggestion could not be generated',
+              : dict.ai.failed,
         },
       }));
     }
@@ -137,12 +125,9 @@ export function AiSuggestions({
       <header className={styles.header}>
         <h2 id="ai-panel-title" className={styles.title}>
           <SparklesIcon size={16} />
-          AI assistance
+          {dict.ai.heading}
         </h2>
-        <p className={styles.lead}>
-          Suggestions for you to review. Nothing here changes the ticket, and
-          nothing runs until you ask for it.
-        </p>
+        <p className={styles.lead}>{dict.ai.lead}</p>
         {provider ? <ProviderNotice provider={provider} /> : null}
       </header>
 
@@ -154,8 +139,8 @@ export function AiSuggestions({
             <Card className={styles.task}>
               <div className={styles.taskHeader}>
                 <div>
-                  <h3 className={styles.taskTitle}>{TASK_LABELS[task]}</h3>
-                  <p className={styles.taskHint}>{TASK_HINTS[task]}</p>
+                  <h3 className={styles.taskTitle}>{taskLabel(dict, task)}</h3>
+                  <p className={styles.taskHint}>{taskHint(dict, task)}</p>
                 </div>
                 {/* Four buttons with the same visible word would be four
                     identical stops for a screen reader, so each one names
@@ -164,12 +149,17 @@ export function AiSuggestions({
                   variant="secondary"
                   size="sm"
                   loading={states[task].loading}
-                  aria-label={`${suggestions[task] ? 'Regenerate' : 'Generate'} ${TASK_LABELS[
-                    task
-                  ].toLowerCase()}`}
+                  aria-label={format(dict.ai.actionLabel, {
+                    action: suggestions[task]
+                      ? dict.ai.regenerate
+                      : dict.ai.generate,
+                    // Lowercased so the label reads as a sentence rather than
+                    // a heading: "Generate summary", "Generar resumen".
+                    task: taskLabel(dict, task).toLowerCase(),
+                  })}
                   onClick={() => void run(task)}
                 >
-                  {suggestions[task] ? 'Regenerate' : 'Generate'}
+                  {suggestions[task] ? dict.ai.regenerate : dict.ai.generate}
                 </Button>
               </div>
 
@@ -182,9 +172,9 @@ export function AiSuggestions({
                     suggestion={suggestions[task] as Suggestion}
                   />
                 ) : states[task].loading ? (
-                  <p className={styles.pending}>Asking the provider…</p>
+                  <p className={styles.pending}>{dict.ai.pending}</p>
                 ) : states[task].error ? null : (
-                  <p className={styles.pending}>Not generated yet.</p>
+                  <p className={styles.pending}>{dict.ai.notGenerated}</p>
                 )}
               </div>
             </Card>
@@ -195,25 +185,43 @@ export function AiSuggestions({
   );
 }
 
-/** Names the provider, and says what the local one actually is. */
+/**
+ * Names the provider, and says what the local one actually is.
+ *
+ * The lead sentence is bold and the model name is code, so both notices are
+ * painted from parts rather than concatenated — the same reason the invitation
+ * preview is. This is the disclosure ADR 0009 governs, so a translation that
+ * softened it would be a claim change, not a wording change.
+ */
 function ProviderNotice({ provider }: { provider: AiProviderInfo }) {
+  const dict = useDictionary();
+
   if (provider.id === 'local') {
     return (
       <p className={styles.notice}>
-        <strong>No language model is connected.</strong> Answers come from{' '}
-        <code>{provider.model}</code>, a deterministic keyword-and-template
-        provider that ships with the service so this feature can be used and
-        tested end to end. Treat the wording as a placeholder, not as a
-        model&apos;s opinion.
+        <strong>{dict.ai.noticeLocalLead}</strong>
+        {formatParts(dict.ai.noticeLocalBody).map((piece, index) =>
+          'text' in piece ? (
+            <span key={index}>{piece.text}</span>
+          ) : (
+            <code key={index}>{provider.model}</code>
+          ),
+        )}
       </p>
     );
   }
 
   return (
     <p className={styles.notice}>
-      Answers come from <code>{provider.id}</code> using{' '}
-      <code>{provider.model}</code>. Every suggestion is reviewed by you before
-      it reaches anyone.
+      {formatParts(dict.ai.noticeRemote).map((piece, index) =>
+        'text' in piece ? (
+          <span key={index}>{piece.text}</span>
+        ) : (
+          <code key={index}>
+            {piece.slot === 'provider' ? provider.id : provider.model}
+          </code>
+        ),
+      )}
     </p>
   );
 }

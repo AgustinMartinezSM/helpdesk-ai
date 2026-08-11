@@ -393,6 +393,104 @@ export const enUS = {
     subject: 'Transfer ownership of {organization} to {person}',
     failed: 'Could not transfer ownership',
   },
+  /**
+   * Action labels for MOVING a ticket into each status — not the status names
+   * themselves, which are `ticketStatus`. English blurs the two ("Close" the
+   * verb, "Closed" the state); Spanish cannot, and keeping them apart here is
+   * what lets each language say what it needs to.
+   */
+  ticketTransition: {
+    open: 'Reopen',
+    in_progress: 'Start progress',
+    resolved: 'Resolve',
+    closed: 'Close',
+  },
+  ticketDetail: {
+    loading: 'Loading ticket',
+    loadFailed: 'Load failed',
+    signedOutTitle: 'You are not signed in',
+    signedOutBody: 'Sign in to see this ticket.',
+    signIn: 'Sign in',
+    back: 'Tickets',
+    /** `{when}` is already a relative phrase from lib/format. */
+    created: 'Created {when}',
+    assigned: 'Assigned',
+    unassigned: 'Unassigned',
+    changeStatus: 'Change status',
+    confirmAndClose: 'Confirm fix and close',
+    commentFailed: 'Comment failed',
+    updateFailed: 'Update failed',
+    comments: 'Comments',
+    noComments: 'No comments yet.',
+    internalNote: 'Internal note',
+    you: 'You',
+    addComment: 'Add a comment',
+    commentFormLabel: 'add comment form',
+    submitComment: 'Comment',
+    history: 'History',
+  },
+  /**
+   * History entries, keyed by the action tickets-service stores.
+   *
+   * These used to be produced by a `humanizeAction` helper that replaced
+   * underscores and capitalised the first letter — which is not a translation
+   * strategy, it is English-shaped string surgery that would have left the
+   * timeline in English on a Spanish page.
+   */
+  ticketHistory: {
+    created: 'Created',
+    status_changed: 'Status changed',
+    assigned: 'Assigned',
+    comment_added: 'Comment added',
+  },
+  ticketRouting: {
+    heading: 'Support team',
+    notRouted: 'Not routed to a team yet.',
+    routedInvisible: 'Routed to a team you cannot see.',
+    routeTo: 'Route to',
+    noTeam: 'No team',
+    save: 'Save',
+    cleared: 'Routing cleared.',
+    /** `{team}` is the team's name. */
+    routed: 'Routed to {team}.',
+    /** Used when the team was routed but its name is not readable. */
+    theTeam: 'the team',
+    routeFailed: 'Could not route',
+    noTeamsHint:
+      'There are no active support teams to route to yet. You can create one from the Organization screen.',
+    scopeHint:
+      'A team that only covers certain branches can take this ticket only if it was filed under one of them.',
+  },
+  ai: {
+    heading: 'AI assistance',
+    lead: 'Suggestions for you to review. Nothing here changes the ticket, and nothing runs until you ask for it.',
+    generate: 'Generate',
+    regenerate: 'Regenerate',
+    /** `{action}` is Generate/Regenerate, `{task}` the task's name. */
+    actionLabel: '{action} {task}',
+    failed: 'The suggestion could not be generated',
+    unavailable: 'AI assistance is unavailable',
+    taskSummary: 'Summary',
+    taskClassification: 'Category',
+    taskPriority: 'Priority',
+    taskReply: 'Reply draft',
+    hintSummary: 'The thread condensed to what you need before reading it.',
+    hintClassification: 'A suggested category, with the words it was based on.',
+    hintPriority:
+      'An urgency estimate to compare against the current priority.',
+    hintReply: 'A first response for you to review, edit and send yourself.',
+    /**
+     * The disclosure ADR 0009 requires, and its wording is load-bearing:
+     * `{model}` is rendered as code inside the sentence.
+     */
+    noticeLocalLead: 'No language model is connected.',
+    noticeLocalBody:
+      ' Answers come from {model}, a deterministic keyword-and-template provider that ships with the service so this feature can be used and tested end to end. Treat the wording as a placeholder, not as a model’s opinion.',
+    noticeRemote:
+      'Answers come from {provider} using {model}. Every suggestion is reviewed by you before it reaches anyone.',
+    pending: 'Asking the provider…',
+    notGenerated: 'Not generated yet.',
+  },
   common: {
     /** Shown when a request fails and the server said nothing usable. */
     somethingWentWrong: 'Something went wrong',

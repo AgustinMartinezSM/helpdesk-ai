@@ -2,7 +2,7 @@
 
 import { LocaleLink } from '../../../../../components/locale-link';
 import { useDictionary } from '../../../../../components/dictionary-context';
-import { format } from '../../../../../lib/dictionaries';
+import { format, historyLabel } from '../../../../../lib/dictionaries';
 import { useParams } from 'next/navigation';
 import {
   useCallback,
@@ -45,23 +45,14 @@ const NEXT_STATUSES: Record<TicketStatus, TicketStatus[]> = {
   closed: [],
 };
 
-/** Action label for moving a ticket into each target status. */
-const TRANSITION_LABELS: Record<TicketStatus, string> = {
-  open: 'Reopen',
-  in_progress: 'Start progress',
-  resolved: 'Resolve',
-  closed: 'Close',
-};
-
-/** "status_changed" → "Status changed" for history entries. */
-function humanizeAction(action: string): string {
-  const text = action.replaceAll('_', ' ');
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
 function DetailSkeleton() {
+  const dict = useDictionary();
   return (
-    <div role="status" aria-label="Loading ticket" className={styles.loading}>
+    <div
+      role="status"
+      aria-label={dict.ticketDetail.loading}
+      className={styles.loading}
+    >
       <Skeleton width="55%" height="1.75rem" />
       <Skeleton width="16rem" height="1.25rem" />
       <Skeleton height="6rem" />
@@ -98,7 +89,7 @@ export default function TicketDetailPage() {
       setError(
         loadError instanceof Error && loadError.message
           ? loadError.message
-          : 'Load failed',
+          : dict.ticketDetail.loadFailed,
       );
     }
   }, [session, params.id]);
@@ -117,9 +108,11 @@ export default function TicketDetailPage() {
     return (
       <EmptyState
         icon={<LockIcon size={22} />}
-        title="You are not signed in"
-        hint="Sign in to see this ticket."
-        action={<ButtonLink href="/login">Sign in</ButtonLink>}
+        title={dict.ticketDetail.signedOutTitle}
+        hint={dict.ticketDetail.signedOutBody}
+        action={
+          <ButtonLink href="/login">{dict.ticketDetail.signIn}</ButtonLink>
+        }
       />
     );
   }
@@ -137,7 +130,7 @@ export default function TicketDetailPage() {
       setError(
         commentError instanceof Error && commentError.message
           ? commentError.message
-          : 'Comment failed',
+          : dict.ticketDetail.commentFailed,
       );
     }
   }
@@ -159,7 +152,7 @@ export default function TicketDetailPage() {
       setError(
         statusError instanceof Error && statusError.message
           ? statusError.message
-          : 'Update failed',
+          : dict.ticketDetail.updateFailed,
       );
     }
   }
@@ -178,7 +171,7 @@ export default function TicketDetailPage() {
     <div className={styles.page}>
       <LocaleLink href="/tickets" className={styles.back}>
         <ArrowLeftIcon size={15} />
-        Tickets
+        {dict.ticketDetail.back}
       </LocaleLink>
 
       {error ? <FormError>{error}</FormError> : null}
@@ -197,10 +190,14 @@ export default function TicketDetailPage() {
               <StatusBadge status={ticket.status} />
               <PriorityDot priority={ticket.priority} />
               <span className={styles.meta}>
-                {ticket.assigneeId ? 'Assigned' : 'Unassigned'}
+                {ticket.assigneeId
+                  ? dict.ticketDetail.assigned
+                  : dict.ticketDetail.unassigned}
               </span>
               {created ? (
-                <span className={styles.meta}>Created {created}</span>
+                <span className={styles.meta}>
+                  {format(dict.ticketDetail.created, { when: created })}
+                </span>
               ) : null}
             </div>
           </header>
@@ -211,7 +208,7 @@ export default function TicketDetailPage() {
             <div
               className={styles.actions}
               role="group"
-              aria-label="Change status"
+              aria-label={dict.ticketDetail.changeStatus}
             >
               {NEXT_STATUSES[ticket.status].map((next) => (
                 <Button
@@ -220,7 +217,7 @@ export default function TicketDetailPage() {
                   size="sm"
                   onClick={() => void moveTo(next)}
                 >
-                  {TRANSITION_LABELS[next]}
+                  {dict.ticketTransition[next]}
                 </Button>
               ))}
             </div>
@@ -229,7 +226,7 @@ export default function TicketDetailPage() {
             <div className={styles.actions}>
               <Button onClick={() => void moveTo('closed')}>
                 <CheckIcon size={16} />
-                Confirm fix and close
+                {dict.ticketDetail.confirmAndClose}
               </Button>
             </div>
           ) : null}
@@ -260,10 +257,15 @@ export default function TicketDetailPage() {
             />
           ) : null}
 
-          <section className={styles.section} aria-label="Comments">
-            <h2 className={styles.sectionTitle}>Comments</h2>
+          <section
+            className={styles.section}
+            aria-label={dict.ticketDetail.comments}
+          >
+            <h2 className={styles.sectionTitle}>
+              {dict.ticketDetail.comments}
+            </h2>
             {details.comments.length === 0 ? (
-              <p className={styles.emptyNote}>No comments yet.</p>
+              <p className={styles.emptyNote}>{dict.ticketDetail.noComments}</p>
             ) : null}
             {details.comments.length > 0 ? (
               <ul className={styles.comments}>
@@ -283,13 +285,13 @@ export default function TicketDetailPage() {
                         {entry.internal ? (
                           <p className={styles.internalTag}>
                             <LockIcon size={12} />
-                            Internal note
+                            {dict.ticketDetail.internalNote}
                           </p>
                         ) : null}
                         <p className={styles.commentBody}>{entry.body}</p>
                         {own || when ? (
                           <p className={styles.commentMeta}>
-                            {own ? 'You' : null}
+                            {own ? dict.ticketDetail.you : null}
                             {own && when ? ' · ' : null}
                             {when || null}
                           </p>
@@ -302,12 +304,12 @@ export default function TicketDetailPage() {
             ) : null}
             <form
               onSubmit={submitComment}
-              aria-label="add comment form"
+              aria-label={dict.ticketDetail.commentFormLabel}
               className={styles.commentForm}
             >
               <Textarea
                 id="comment"
-                label="Add a comment"
+                label={dict.ticketDetail.addComment}
                 required
                 maxLength={5000}
                 value={comment}
@@ -315,13 +317,16 @@ export default function TicketDetailPage() {
               />
               <Button type="submit" className={styles.commentSubmit}>
                 <SendIcon size={15} />
-                Comment
+                {dict.ticketDetail.submitComment}
               </Button>
             </form>
           </section>
 
-          <section className={styles.section} aria-label="History">
-            <h2 className={styles.sectionTitle}>History</h2>
+          <section
+            className={styles.section}
+            aria-label={dict.ticketDetail.history}
+          >
+            <h2 className={styles.sectionTitle}>{dict.ticketDetail.history}</h2>
             <ol className={styles.timeline}>
               {details.history.map((entry, index) => {
                 const when = formatDateTime(entry.createdAt);
@@ -333,7 +338,7 @@ export default function TicketDetailPage() {
                     <span className={styles.timelineDot} aria-hidden="true" />
                     <div className={styles.timelineBody}>
                       <p className={styles.timelineAction}>
-                        {humanizeAction(entry.action)}
+                        {historyLabel(dict, entry.action)}
                         {entry.detail ? (
                           <span className={styles.timelineDetail}>
                             {' '}

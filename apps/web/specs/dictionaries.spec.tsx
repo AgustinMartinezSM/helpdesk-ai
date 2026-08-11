@@ -76,6 +76,11 @@ describe('the two product dictionaries stay in step', () => {
     // a placeholder that says so. Translating it would mean inventing an
     // English-sounding shop, which is the opposite of what it is there for.
     'organizationNew.namePlaceholder',
+    // Pure structure: "{action} {task}", two slots and a space, with no word
+    // of its own. It is in the dictionary at all so a language that needs a
+    // different ORDER can have one, which is the only thing there is to
+    // translate here.
+    'ai.actionLabel',
   ];
 
   it('actually translates: no Spanish value is copied from the English', () => {
