@@ -101,6 +101,91 @@ export const enUS = {
     noMatchBody: 'Try another status filter.',
     statusChanged: 'Status changed to {status}',
   },
+  /**
+   * Role TEMPLATES, keyed by what `memberships.role_template` stores. The
+   * separation is Sprint 9.14's and predates i18n: "the key is data, the label
+   * is presentation". This is where that finally pays.
+   */
+  roleTemplate: {
+    owner: 'Owner',
+    organization_admin: 'Administrator',
+    branch_manager: 'Branch manager',
+    service_desk_manager: 'Service desk manager',
+    team_manager: 'Team manager',
+    agent: 'Technician',
+    requester: 'Employee',
+    auditor: 'Auditor',
+    /** Shown when no template is known — never a blank. */
+    unknown: 'Member',
+  },
+  /** The legacy GLOBAL role on the account, a different vocabulary (10.8). */
+  globalRole: {
+    user: 'Employee',
+    agent: 'Technician',
+    admin: 'Administrator',
+  },
+  newTicket: {
+    title: 'New ticket',
+    signedOutTitle: 'You are not signed in',
+    signedOutBody: 'Sign in to open a new support ticket.',
+    signIn: 'Sign in',
+    formLabel: 'new ticket form',
+    subject: 'Title',
+    subjectPlaceholder: 'Summarize the problem',
+    description: 'Description',
+    descriptionPlaceholder: 'What happened? What did you expect instead?',
+    location: 'Location',
+    noLocation: 'No specific location',
+    workstation: 'Workstation',
+    noWorkstation: 'No specific workstation',
+    rememberedNote: 'This computer remembered its location.',
+    forget: 'Forget it',
+    priority: 'Priority',
+    submit: 'Create ticket',
+    failed: 'Creation failed',
+  },
+  join: {
+    title: 'Join an organization',
+    subtitle:
+      'Paste the code an administrator gave you. Nobody emails these — if you do not have one, ask the person who invited you.',
+    codeRequired: 'Paste the invitation code you were given.',
+    loading: 'Loading',
+    signedOutTitle: 'Sign in to use your invitation',
+    signedOutBody:
+      'An invitation is redeemed by the person it was addressed to, so you need an account first.',
+    createAccount: 'Create an account',
+    signIn: 'Sign in',
+    /** `{organization}` is the organization that invited you. */
+    joinedTitle: 'You are in — {organization}',
+    /** `{role}` is the role template, already localized. */
+    joinedAs: 'You joined as {role}.',
+    alreadyBelonged:
+      'You already belonged to {organization}, so nothing about your access changed.',
+    goToRequests: 'Go to requests',
+    previewLabel: 'Invitation',
+    /** `{organization}` and `{role}` are filled in by the caller. */
+    invitedYou: '{organization} invited you to join as {role}.',
+    confirm: 'Join {organization}',
+    cancel: 'Cancel',
+    formLabel: 'join form',
+    code: 'Invitation code',
+    continue: 'Continue',
+    readFailed: 'Could not read that code',
+    useFailed: 'Could not use that code',
+  },
+  organizationNew: {
+    title: 'Create your organization',
+    signedOutTitle: 'You are not signed in',
+    signedOutBody: 'Sign in first, then you can create an organization.',
+    signIn: 'Sign in',
+    createdBody:
+      'You are its owner. Register the branches you work from, then invite the people who work there.',
+    createdAction: 'Set it up',
+    name: 'Organization name',
+    namePlaceholder: 'Ferretería Sur',
+    invitedInstead: 'Somebody already invited you?',
+    useCodeInstead: 'Use your code instead',
+  },
   common: {
     /** Shown when a request fails and the server said nothing usable. */
     somethingWentWrong: 'Something went wrong',

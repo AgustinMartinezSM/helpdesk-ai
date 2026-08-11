@@ -69,7 +69,7 @@ export default function AccountPage() {
             <div className={styles.roles}>
               {session.user.roles.map((role) => (
                 <span key={role} className={styles.role}>
-                  {globalRoleLabel(role)}
+                  {globalRoleLabel(dict, role)}
                 </span>
               ))}
             </div>

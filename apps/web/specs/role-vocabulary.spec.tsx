@@ -5,6 +5,7 @@ import { AuthProvider } from '../src/components/auth-context';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { globalRoleLabel, roleLabel } from '../src/lib/people';
+import { enUS } from '../src/lib/dictionaries/en-US';
 import PeoplePage from '../src/app/[lang]/(app)/people/page';
 import TicketsPage from '../src/app/[lang]/(app)/tickets/page';
 
@@ -74,8 +75,8 @@ describe('role display names (required case 6)', () => {
     // fails here rather than leaking a raw key like `service_desk_manager`
     // into the interface.
     for (const template of ROLE_TEMPLATES) {
-      expect(roleLabel(template)).not.toBe(template);
-      expect(roleLabel(template).length).toBeGreaterThan(0);
+      expect(roleLabel(enUS, template)).not.toBe(template);
+      expect(roleLabel(enUS, template).length).toBeGreaterThan(0);
     }
   });
 
@@ -83,13 +84,13 @@ describe('role display names (required case 6)', () => {
     // The product says Technician and Employee; the database says agent and
     // requester. That divergence is the feature — it is what makes these
     // strings translatable while the keys stay stored.
-    expect(roleLabel('agent')).toBe('Technician');
-    expect(roleLabel('requester')).toBe('Employee');
+    expect(roleLabel(enUS, 'agent')).toBe('Technician');
+    expect(roleLabel(enUS, 'requester')).toBe('Employee');
   });
 
   it('falls back to the key rather than hiding an unknown template', () => {
-    expect(roleLabel('something_new')).toBe('something_new');
-    expect(roleLabel(undefined)).toBe('Member');
+    expect(roleLabel(enUS, 'something_new')).toBe('something_new');
+    expect(roleLabel(enUS, undefined)).toBe('Member');
   });
 });
 
@@ -312,7 +313,7 @@ describe('a stored role key never reaches the interface', () => {
       'requester',
       'auditor',
     ]) {
-      expect(roleLabel(template)).not.toBe(template);
+      expect(roleLabel(enUS, template)).not.toBe(template);
     }
   });
 });
@@ -344,27 +345,27 @@ describe('the legacy global role vocabulary also gets labels', () => {
 
   it('labels every value auth-service can store, none as its raw key', () => {
     for (const role of GLOBAL_ROLES) {
-      expect(globalRoleLabel(role)).not.toBe(role);
-      expect(globalRoleLabel(role).length).toBeGreaterThan(0);
+      expect(globalRoleLabel(enUS, role)).not.toBe(role);
+      expect(globalRoleLabel(enUS, role).length).toBeGreaterThan(0);
     }
   });
 
   it('labels the DEFAULT account, which is the case that leaked', () => {
     // RegisterUserUseCase writes roles: ['user'], so this is what the Account
     // screen shows for every account that has not been changed by hand.
-    expect(globalRoleLabel('user')).toBe('Employee');
+    expect(globalRoleLabel(enUS, 'user')).toBe('Employee');
   });
 
   it('does not answer for a template, and roleLabel does not answer for these', () => {
     // The two maps are separate because the vocabularies are. Pinning the
     // asymmetry is what stops somebody merging them back into one function
     // and reintroducing exactly this defect.
-    expect(globalRoleLabel('requester')).toBe('requester');
-    expect(roleLabel('user')).toBe('user');
+    expect(globalRoleLabel(enUS, 'requester')).toBe('requester');
+    expect(roleLabel(enUS, 'user')).toBe('user');
   });
 
   it('falls back to the key rather than hiding an unknown role', () => {
-    expect(globalRoleLabel('something_new')).toBe('something_new');
-    expect(globalRoleLabel(undefined)).toBe('Member');
+    expect(globalRoleLabel(enUS, 'something_new')).toBe('something_new');
+    expect(globalRoleLabel(enUS, undefined)).toBe('Member');
   });
 });

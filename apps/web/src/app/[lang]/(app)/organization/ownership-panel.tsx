@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useDictionary } from '../../../../components/dictionary-context';
 import { Card } from '../../../../components/ui/card';
 import { ConfirmAction } from '../../../../components/ui/confirm-action';
 import { FormError, Select } from '../../../../components/ui/field';
@@ -49,6 +50,7 @@ export function OwnershipPanel({
   viewerUserId,
   onTransferred,
 }: OwnershipPanelProps) {
+  const dict = useDictionary();
   const [selected, setSelected] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
@@ -124,7 +126,7 @@ export function OwnershipPanel({
             <option value="">Choose a member…</option>
             {candidates.map((person) => (
               <option key={person.userId} value={person.userId}>
-                {person.displayName} — {roleLabel(person.roleTemplate)}
+                {person.displayName} — {roleLabel(dict, person.roleTemplate)}
               </option>
             ))}
           </Select>

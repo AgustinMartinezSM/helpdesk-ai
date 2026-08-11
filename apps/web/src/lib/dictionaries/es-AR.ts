@@ -104,6 +104,96 @@ export const esAR: ProductDictionary = {
     noMatchBody: 'Probá con otro estado.',
     statusChanged: 'El estado pasó a {status}',
   },
+  /**
+   * "Titular" is the repository's own word — ADR 0024 calls the operation
+   * transferring "la titularidad" — and it has the useful property of not
+   * gendering the person. So do "Responsable", "Solicitante" and "Miembro".
+   *
+   * Where Spanish offers no neutral form the masculine generic is used, which
+   * is what Argentine workplace software does. Inventing "administrador/a" or
+   * "administradore" would be a product-voice decision, and a translation is
+   * not where a product decides how it addresses people. Named here so the
+   * choice is visible rather than assumed.
+   *
+   * "Técnico" is not chosen here either: it is what the product has said for
+   * `agent` since before this dictionary existed.
+   */
+  roleTemplate: {
+    owner: 'Titular',
+    organization_admin: 'Administrador',
+    branch_manager: 'Responsable de sucursal',
+    service_desk_manager: 'Responsable de mesa de ayuda',
+    team_manager: 'Responsable de equipo',
+    agent: 'Técnico',
+    requester: 'Empleado',
+    auditor: 'Auditor',
+    unknown: 'Miembro',
+  },
+  globalRole: {
+    user: 'Empleado',
+    agent: 'Técnico',
+    admin: 'Administrador',
+  },
+  newTicket: {
+    title: 'Pedido nuevo',
+    signedOutTitle: 'No iniciaste sesión',
+    signedOutBody: 'Iniciá sesión para abrir un pedido.',
+    signIn: 'Iniciar sesión',
+    formLabel: 'formulario de pedido nuevo',
+    subject: 'Título',
+    subjectPlaceholder: 'Resumí el problema',
+    description: 'Descripción',
+    descriptionPlaceholder: '¿Qué pasó? ¿Qué esperabas que pasara?',
+    location: 'Lugar',
+    noLocation: 'Sin lugar específico',
+    workstation: 'Puesto de trabajo',
+    noWorkstation: 'Sin puesto específico',
+    rememberedNote: 'Esta computadora recordó su lugar.',
+    forget: 'Olvidarlo',
+    priority: 'Prioridad',
+    submit: 'Crear el pedido',
+    failed: 'No se pudo crear el pedido',
+  },
+  join: {
+    title: 'Sumate a una organización',
+    subtitle:
+      'Pegá el código que te dio un administrador. Estos no se mandan por mail: si no tenés uno, pedíselo a quien te invitó.',
+    codeRequired: 'Pegá el código de invitación que te dieron.',
+    loading: 'Cargando',
+    signedOutTitle: 'Iniciá sesión para usar tu invitación',
+    signedOutBody:
+      'Una invitación la usa la persona a la que fue dirigida, así que primero necesitás una cuenta.',
+    createAccount: 'Crear una cuenta',
+    signIn: 'Iniciar sesión',
+    joinedTitle: 'Ya estás adentro — {organization}',
+    joinedAs: 'Entraste como {role}.',
+    alreadyBelonged:
+      'Ya pertenecías a {organization}, así que tu acceso no cambió.',
+    goToRequests: 'Ir a los pedidos',
+    previewLabel: 'Invitación',
+    invitedYou: '{organization} te invitó a entrar como {role}.',
+    confirm: 'Sumarme a {organization}',
+    cancel: 'Cancelar',
+    formLabel: 'formulario de invitación',
+    code: 'Código de invitación',
+    continue: 'Continuar',
+    readFailed: 'No se pudo leer ese código',
+    useFailed: 'No se pudo usar ese código',
+  },
+  organizationNew: {
+    title: 'Creá tu organización',
+    signedOutTitle: 'No iniciaste sesión',
+    signedOutBody:
+      'Iniciá sesión y después vas a poder crear una organización.',
+    signIn: 'Iniciar sesión',
+    createdBody:
+      'Quedaste como titular. Registrá las sucursales desde las que trabajás y después invitá a las personas que trabajan ahí.',
+    createdAction: 'Configurarla',
+    name: 'Nombre de la organización',
+    namePlaceholder: 'Ferretería Sur',
+    invitedInstead: '¿Alguien ya te invitó?',
+    useCodeInstead: 'Usá tu código',
+  },
   common: {
     somethingWentWrong: 'Algo salió mal',
   },

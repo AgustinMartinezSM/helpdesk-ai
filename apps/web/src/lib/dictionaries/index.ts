@@ -61,3 +61,24 @@ export function format(
     key in values ? String(values[key]) : whole,
   );
 }
+
+/**
+ * A template split into its literal parts and its placeholder names, for the
+ * sentences whose values are EMPHASISED rather than merely inserted.
+ *
+ * The invitation preview is the reason: "**Acme** invited you to join as
+ * **Technician**." The alternative was to store the sentence in three pieces
+ * and concatenate them in JSX, which is how a translation loses the ability to
+ * reorder — and Spanish reorders. Here the whole sentence stays one
+ * translatable string and the caller decides how to paint each slot.
+ */
+export function formatParts(
+  template: string,
+): Array<{ text: string } | { slot: string }> {
+  return template
+    .split(/(\{\w+\})/)
+    .filter((piece) => piece !== '')
+    .map((piece) =>
+      /^\{\w+\}$/.test(piece) ? { slot: piece.slice(1, -1) } : { text: piece },
+    );
+}

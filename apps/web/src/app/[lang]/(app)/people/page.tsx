@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useDictionary } from '../../../../components/dictionary-context';
 import { useAuth } from '../../../../components/auth-context';
 import { Button, ButtonLink } from '../../../../components/ui/button';
 import { Card } from '../../../../components/ui/card';
@@ -58,6 +59,7 @@ function invitationState(invitation: Invitation): string {
 }
 
 export default function PeoplePage() {
+  const dict = useDictionary();
   const { status, session } = useAuth();
   const canRead = can(session, PERMISSIONS.PEOPLE_READ);
   const canInvite = can(session, PERMISSIONS.PEOPLE_INVITE);
@@ -298,7 +300,7 @@ export default function PeoplePage() {
             >
               {grantableRoles.map((value) => (
                 <option key={value} value={value}>
-                  {roleLabel(value)}
+                  {roleLabel(dict, value)}
                 </option>
               ))}
             </Select>
@@ -343,8 +345,8 @@ export default function PeoplePage() {
                 <MailIcon size={14} />
                 We did not send this anywhere. Pass it on yourself, and keep it
                 private — anyone holding it can join as{' '}
-                {roleLabel(issued.roleTemplate)}. You will not be able to see it
-                again.
+                {roleLabel(dict, issued.roleTemplate)}. You will not be able to
+                see it again.
               </p>
             </div>
           ) : null}
@@ -382,7 +384,7 @@ export default function PeoplePage() {
                         {invitation.inviteeEmail}
                       </span>
                       <span className={styles.meta}>
-                        {roleLabel(invitation.roleTemplate)} ·{' '}
+                        {roleLabel(dict, invitation.roleTemplate)} ·{' '}
                         {invitationState(invitation)}
                       </span>
                     </div>
@@ -438,7 +440,7 @@ export default function PeoplePage() {
                             </span>
                           ) : null}
                           <span className={styles.role}>
-                            {roleLabel(person.roleTemplate)}
+                            {roleLabel(dict, person.roleTemplate)}
                           </span>
                           {/* Your own membership has no controls, because the
                               server refuses to administer it: that rule is

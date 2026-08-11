@@ -1,3 +1,5 @@
+import type { ProductDictionary } from './dictionaries/en-US';
+
 /**
  * Browser-side client for the BFF people endpoints — the directory from
  * users-service and invitations from organizations-service, both behind the
@@ -293,37 +295,29 @@ export function listAssignableCandidates(
 }
 
 /**
- * The product's word for each template.
+ * The product's word for a template, in the reader's language.
  *
- * Separate from the key on purpose, and that separation is what makes these
- * labels translatable later without touching anything stored: the key is data
- * in `memberships.role_template`, the label is presentation. Every key in the
- * shared vocabulary has an entry here, and a spec fails if one is added
- * without a label rather than letting a raw key leak into the interface.
+ * Takes the dictionary rather than reading a context, so it stays a PURE
+ * FUNCTION: it is called from render code and from specs alike, and a hook
+ * would have made the second impossible without a provider. Sprint 10.9 moved
+ * the words themselves into the dictionary; the separation they rest on is
+ * Sprint 9.14's and older than i18n — the key is data in
+ * `memberships.role_template`, the label is presentation.
+ *
+ * An unknown key still falls back to ITSELF rather than to "Member", so a
+ * template added server-side shows up as something a reader can report
+ * instead of vanishing into a generic word.
  */
-const ROLE_LABELS: Record<string, string> = {
-  owner: 'Owner',
-  organization_admin: 'Administrator',
-  branch_manager: 'Branch manager',
-  service_desk_manager: 'Service desk manager',
-  team_manager: 'Team manager',
-  agent: 'Technician',
-  requester: 'Employee',
-  auditor: 'Auditor',
-};
-
-/**
- * The product's word for a template. The model's vocabulary and the
- * product's are deliberately allowed to differ (ADR 0016 says the UI should
- * say "cashier station 2", not "operational station"); an unknown key falls
- * back to itself rather than being hidden, so a template added server-side
- * shows up as something rather than vanishing.
- */
-export function roleLabel(template: string | undefined): string {
+export function roleLabel(
+  dictionary: ProductDictionary,
+  template: string | undefined,
+): string {
   if (!template) {
-    return 'Member';
+    return dictionary.roleTemplate.unknown;
   }
-  return ROLE_LABELS[template] ?? template;
+  return (
+    (dictionary.roleTemplate as Record<string, string>)[template] ?? template
+  );
 }
 
 /**
@@ -332,34 +326,20 @@ export function roleLabel(template: string | undefined): string {
  * cannot serve both.
  *
  * `users.roles` is the pre-tenancy account attribute (`user`, `agent`,
- * `admin`, from auth-service's `USER_ROLES`). It authorizes NOTHING since
- * phase 8 removed the `roles` claim; the Account screen keeps showing it as
- * a fact about the account, which is fine — showing it through the TEMPLATE
- * map was not.
- *
- * The defect that produced this function: 10.2 routed the Account screen's
- * values through `roleLabel` and recorded the debt as closed. `agent` happens
- * to exist in both vocabularies, so that one looked right — while `user`, the
- * value EVERY freshly registered account has, fell through the `?? template`
- * fallback and printed the raw key. The source-scanning spec could not catch
- * it, because it checks that a screen CALLS a label function, not that the
- * function can answer for the vocabulary being passed.
- *
- * The three words are borrowed from `ROLE_LABELS` deliberately rather than
- * invented: they name the same three concepts, and this sprint has no mandate
- * to add product vocabulary (`brand-strategy.md` owns that).
+ * `admin`). It authorizes NOTHING since phase 8 removed the `roles` claim;
+ * the Account screen keeps showing it as a fact about the account, which is
+ * fine — showing it through the TEMPLATE map was not. Only `agent` exists in
+ * both vocabularies, so routing these through `roleLabel` looked right while
+ * every freshly registered account, which is `user`, printed the raw key.
  */
-const GLOBAL_ROLE_LABELS: Record<string, string> = {
-  user: 'Employee',
-  agent: 'Technician',
-  admin: 'Administrator',
-};
-
-export function globalRoleLabel(role: string | undefined): string {
+export function globalRoleLabel(
+  dictionary: ProductDictionary,
+  role: string | undefined,
+): string {
   if (!role) {
-    return 'Member';
+    return dictionary.roleTemplate.unknown;
   }
-  return GLOBAL_ROLE_LABELS[role] ?? role;
+  return (dictionary.globalRole as Record<string, string>)[role] ?? role;
 }
 
 /* Bulk import (Sprint 9.15). The file travels as text in a JSON field, not as

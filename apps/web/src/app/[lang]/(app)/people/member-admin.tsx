@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useDictionary } from '../../../../components/dictionary-context';
 import { Button } from '../../../../components/ui/button';
 import { ConfirmAction } from '../../../../components/ui/confirm-action';
 import { FormError, Select } from '../../../../components/ui/field';
@@ -53,6 +54,7 @@ export function MemberAdmin({
   grantableRoles,
   onChanged,
 }: MemberAdminProps) {
+  const dict = useDictionary();
   const status = person.status ?? 'active';
   const [role, setRole] = useState(person.roleTemplate ?? 'requester');
   const [covered, setCovered] = useState<string[] | null>(null);
@@ -105,7 +107,7 @@ export function MemberAdmin({
           >
             {grantableRoles.map((value) => (
               <option key={value} value={value}>
-                {roleLabel(value)}
+                {roleLabel(dict, value)}
               </option>
             ))}
           </Select>
@@ -117,7 +119,7 @@ export function MemberAdmin({
             onClick={() =>
               void run('role', async () => {
                 await changeMemberRole(accessToken, userId, role);
-                onChanged(`${name} is now ${roleLabel(role)}.`);
+                onChanged(`${name} is now ${roleLabel(dict, role)}.`);
               })
             }
           >

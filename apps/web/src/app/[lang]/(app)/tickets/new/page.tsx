@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useDictionary } from '../../../../../components/dictionary-context';
 import { withLocale } from '../../../../../lib/locale';
 import { useLocale } from '../../../../../components/locale-link';
 import { useEffect, useState, type FormEvent } from 'react';
@@ -36,6 +37,7 @@ const PRIORITIES: TicketPriority[] = ['low', 'medium', 'high', 'urgent'];
 
 export default function NewTicketPage() {
   const { status, session } = useAuth();
+  const dict = useDictionary();
   const router = useRouter();
   const locale = useLocale();
   const [title, setTitle] = useState('');
@@ -118,9 +120,9 @@ export default function NewTicketPage() {
     return (
       <EmptyState
         icon={<LockIcon size={22} />}
-        title="You are not signed in"
-        hint="Sign in to open a new support ticket."
-        action={<ButtonLink href="/login">Sign in</ButtonLink>}
+        title={dict.newTicket.signedOutTitle}
+        hint={dict.newTicket.signedOutBody}
+        action={<ButtonLink href="/login">{dict.newTicket.signIn}</ButtonLink>}
       />
     );
   }
@@ -176,7 +178,9 @@ export default function NewTicketPage() {
         forgetLocation();
       }
       setError(
-        submitError instanceof Error ? submitError.message : 'Creation failed',
+        submitError instanceof Error
+          ? submitError.message
+          : dict.newTicket.failed,
       );
     } finally {
       setSubmitting(false);
@@ -185,30 +189,30 @@ export default function NewTicketPage() {
 
   return (
     <div className={styles.wrap}>
-      <h1 className={styles.title}>New ticket</h1>
+      <h1 className={styles.title}>{dict.newTicket.title}</h1>
       <Card className={styles.card}>
         <form
           onSubmit={handleSubmit}
-          aria-label="new ticket form"
+          aria-label={dict.newTicket.formLabel}
           className={styles.form}
         >
           <Input
             id="title"
-            label="Title"
+            label={dict.newTicket.subject}
             required
             minLength={3}
             maxLength={200}
-            placeholder="Summarize the problem"
+            placeholder={dict.newTicket.subjectPlaceholder}
             value={title}
             onChange={(event) => setTitle(event.target.value)}
           />
 
           <Textarea
             id="description"
-            label="Description"
+            label={dict.newTicket.description}
             required
             maxLength={5000}
-            placeholder="What happened? What did you expect instead?"
+            placeholder={dict.newTicket.descriptionPlaceholder}
             value={description}
             onChange={(event) => setDescription(event.target.value)}
           />
@@ -217,7 +221,7 @@ export default function NewTicketPage() {
             <div className={styles.locationGroup}>
               <Select
                 id="branch"
-                label="Location"
+                label={dict.newTicket.location}
                 value={branchId}
                 onChange={(event) => {
                   setBranchId(event.target.value);
@@ -225,7 +229,7 @@ export default function NewTicketPage() {
                   setRemembered(false);
                 }}
               >
-                <option value="">No specific location</option>
+                <option value="">{dict.newTicket.noLocation}</option>
                 {branches.map((branch) => (
                   <option key={branch.id} value={branch.id}>
                     {branch.name} ({branch.code})
@@ -236,11 +240,11 @@ export default function NewTicketPage() {
               {branchId && stations.length > 0 ? (
                 <Select
                   id="station"
-                  label="Workstation"
+                  label={dict.newTicket.workstation}
                   value={stationId}
                   onChange={(event) => setStationId(event.target.value)}
                 >
-                  <option value="">No specific workstation</option>
+                  <option value="">{dict.newTicket.noWorkstation}</option>
                   {stations.map((station) => (
                     <option key={station.id} value={station.id}>
                       {station.name} ({station.code})
@@ -251,13 +255,13 @@ export default function NewTicketPage() {
 
               {remembered ? (
                 <p className={styles.rememberedNote}>
-                  This computer remembered its location.{' '}
+                  {dict.newTicket.rememberedNote}{' '}
                   <button
                     type="button"
                     className={styles.forgetButton}
                     onClick={forgetLocation}
                   >
-                    Forget it
+                    {dict.newTicket.forget}
                   </button>
                 </p>
               ) : null}
@@ -265,7 +269,7 @@ export default function NewTicketPage() {
           ) : null}
 
           <fieldset className={styles.priorityGroup}>
-            <legend className={styles.legend}>Priority</legend>
+            <legend className={styles.legend}>{dict.newTicket.priority}</legend>
             <div className={styles.priorityOptions}>
               {PRIORITIES.map((option) => (
                 <label
@@ -293,7 +297,7 @@ export default function NewTicketPage() {
           {error ? <FormError>{error}</FormError> : null}
 
           <Button type="submit" loading={submitting} className={styles.submit}>
-            Create ticket
+            {dict.newTicket.submit}
           </Button>
         </form>
       </Card>

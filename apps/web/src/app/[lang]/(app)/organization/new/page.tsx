@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { useDictionary } from '../../../../../components/dictionary-context';
 import { useAuth } from '../../../../../components/auth-context';
 import { Button, ButtonLink } from '../../../../../components/ui/button';
 import { Card } from '../../../../../components/ui/card';
@@ -31,6 +32,7 @@ import styles from './page.module.css';
  */
 export default function NewOrganizationPage() {
   const { status, session, switchOrganization } = useAuth();
+  const dict = useDictionary();
   const [name, setName] = useState('');
   const [created, setCreated] = useState<{ name: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -64,7 +66,9 @@ export default function NewOrganizationPage() {
       await switchOrganization(organization.organizationId);
       setCreated({ name: organization.name });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Something went wrong');
+      setError(
+        cause instanceof Error ? cause.message : dict.common.somethingWentWrong,
+      );
     } finally {
       setSubmitting(false);
     }
@@ -78,9 +82,11 @@ export default function NewOrganizationPage() {
     return (
       <EmptyState
         icon={<LockIcon size={22} />}
-        title="You are not signed in"
-        hint="Sign in first, then you can create an organization."
-        action={<ButtonLink href="/login">Sign in</ButtonLink>}
+        title={dict.organizationNew.signedOutTitle}
+        hint={dict.organizationNew.signedOutBody}
+        action={
+          <ButtonLink href="/login">{dict.organizationNew.signIn}</ButtonLink>
+        }
       />
     );
   }
@@ -91,8 +97,12 @@ export default function NewOrganizationPage() {
         <EmptyState
           icon={<CheckIcon size={22} />}
           title={`${created.name} is ready`}
-          hint="You are its owner. Register the branches you work from, then invite the people who work there."
-          action={<ButtonLink href="/organization">Set it up</ButtonLink>}
+          hint={dict.organizationNew.createdBody}
+          action={
+            <ButtonLink href="/organization">
+              {dict.organizationNew.createdAction}
+            </ButtonLink>
+          }
         />
       </div>
     );
@@ -100,7 +110,7 @@ export default function NewOrganizationPage() {
 
   return (
     <div className={styles.wrap}>
-      <h1 className={styles.title}>Create your organization</h1>
+      <h1 className={styles.title}>{dict.organizationNew.title}</h1>
       <p className={styles.lead}>
         Everything in HelpDesk AI belongs to an organization: the people, the
         branches they work from, the support teams that resolve requests. This
@@ -111,10 +121,10 @@ export default function NewOrganizationPage() {
         <form onSubmit={submit} className={styles.form} noValidate>
           <Input
             id="organization-name"
-            label="Organization name"
+            label={dict.organizationNew.name}
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="Ferretería Sur"
+            placeholder={dict.organizationNew.namePlaceholder}
             maxLength={80}
             autoFocus
           />
@@ -140,7 +150,8 @@ export default function NewOrganizationPage() {
       </Card>
 
       <p className={styles.alternative}>
-        Somebody already invited you? <a href="/join">Use your code instead</a>.
+        {dict.organizationNew.invitedInstead}{' '}
+        <a href="/join">{dict.organizationNew.useCodeInstead}</a>.
       </p>
     </div>
   );

@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { format, formatParts } from '../../../../lib/dictionaries';
+import { useDictionary } from '../../../../components/dictionary-context';
 import { useAuth } from '../../../../components/auth-context';
 import { Button, ButtonLink } from '../../../../components/ui/button';
 import { Card } from '../../../../components/ui/card';
@@ -20,6 +22,7 @@ import {
 import styles from './page.module.css';
 
 export default function JoinPage() {
+  const dict = useDictionary();
   const { status, session, refresh } = useAuth();
   const [code, setCode] = useState('');
   const [preview, setPreview] = useState<InvitationPreview | null>(null);
@@ -37,7 +40,7 @@ export default function JoinPage() {
       return;
     }
     if (!code.trim()) {
-      setError('Paste the invitation code you were given.');
+      setError(dict.join.codeRequired);
       return;
     }
     setSubmitting(true);
@@ -51,7 +54,7 @@ export default function JoinPage() {
       setError(
         previewError instanceof Error
           ? previewError.message
-          : 'Could not read that code',
+          : dict.join.readFailed,
       );
     } finally {
       setSubmitting(false);
@@ -81,7 +84,7 @@ export default function JoinPage() {
       setError(
         acceptError instanceof Error
           ? acceptError.message
-          : 'Could not use that code',
+          : dict.join.useFailed,
       );
       // The invitation may have been spent or revoked between the preview
       // and now — a successful preview was never a promise.
@@ -92,22 +95,22 @@ export default function JoinPage() {
   }
 
   if (status === 'loading') {
-    return <div role="status" aria-label="Loading" />;
+    return <div role="status" aria-label={dict.join.loading} />;
   }
 
   if (status === 'anonymous' || !session) {
     return (
       <EmptyState
         icon={<LockIcon size={22} />}
-        title="Sign in to use your invitation"
-        hint="An invitation is redeemed by the person it was addressed to, so you need an account first."
+        title={dict.join.signedOutTitle}
+        hint={dict.join.signedOutBody}
         action={
           <div className={styles.authActions}>
             <ButtonLink href="/register?next=join">
-              Create an account
+              {dict.join.createAccount}
             </ButtonLink>
             <ButtonLink href="/login" variant="secondary">
-              Sign in
+              {dict.join.signIn}
             </ButtonLink>
           </div>
         }
@@ -119,13 +122,21 @@ export default function JoinPage() {
     return (
       <EmptyState
         icon={<CheckIcon size={22} />}
-        title={`You are in — ${joined.organizationName}`}
+        title={format(dict.join.joinedTitle, {
+          organization: joined.organizationName,
+        })}
         hint={
           joined.membershipCreated
-            ? `You joined as ${roleLabel(joined.roleTemplate)}.`
-            : `You already belonged to ${joined.organizationName}, so nothing about your access changed.`
+            ? format(dict.join.joinedAs, {
+                role: roleLabel(dict, joined.roleTemplate),
+              })
+            : format(dict.join.alreadyBelonged, {
+                organization: joined.organizationName,
+              })
         }
-        action={<ButtonLink href="/tickets">Go to requests</ButtonLink>}
+        action={
+          <ButtonLink href="/tickets">{dict.join.goToRequests}</ButtonLink>
+        }
       />
     );
   }
@@ -133,18 +144,33 @@ export default function JoinPage() {
   return (
     <div className={styles.wrap}>
       <Card className={styles.card}>
-        <h1 className={styles.title}>Join an organization</h1>
-        <p className={styles.subtitle}>
-          Paste the code an administrator gave you. Nobody emails these — if you
-          do not have one, ask the person who invited you.
-        </p>
+        <h1 className={styles.title}>{dict.join.title}</h1>
+        <p className={styles.subtitle}>{dict.join.subtitle}</p>
 
         {preview ? (
-          <div className={styles.preview} role="group" aria-label="Invitation">
+          <div
+            className={styles.preview}
+            role="group"
+            aria-label={dict.join.previewLabel}
+          >
             <UsersIcon size={20} />
+            {/*
+              One translatable sentence, painted in pieces — not three strings
+              concatenated, which would fix the word order in English and
+              Spanish reorders.
+            */}
             <p className={styles.previewText}>
-              <strong>{preview.organizationName}</strong> invited you to join as{' '}
-              <strong>{roleLabel(preview.roleTemplate)}</strong>.
+              {formatParts(dict.join.invitedYou).map((piece, index) =>
+                'text' in piece ? (
+                  <span key={index}>{piece.text}</span>
+                ) : (
+                  <strong key={index}>
+                    {piece.slot === 'organization'
+                      ? preview.organizationName
+                      : roleLabel(dict, preview.roleTemplate)}
+                  </strong>
+                ),
+              )}
             </p>
             {error ? <FormError>{error}</FormError> : null}
             <div className={styles.previewActions}>
@@ -153,7 +179,9 @@ export default function JoinPage() {
                 loading={submitting}
                 onClick={() => void confirm()}
               >
-                Join {preview.organizationName}
+                {format(dict.join.confirm, {
+                  organization: preview.organizationName,
+                })}
               </Button>
               <Button
                 type="button"
@@ -163,19 +191,19 @@ export default function JoinPage() {
                   setError(null);
                 }}
               >
-                Cancel
+                {dict.join.cancel}
               </Button>
             </div>
           </div>
         ) : (
           <form
             onSubmit={(event) => void check(event)}
-            aria-label="join form"
+            aria-label={dict.join.formLabel}
             className={styles.form}
           >
             <Input
               id="invitation-code"
-              label="Invitation code"
+              label={dict.join.code}
               value={code}
               autoComplete="off"
               spellCheck={false}
@@ -183,7 +211,7 @@ export default function JoinPage() {
             />
             {error ? <FormError>{error}</FormError> : null}
             <Button type="submit" loading={submitting}>
-              Continue
+              {dict.join.continue}
             </Button>
           </form>
         )}

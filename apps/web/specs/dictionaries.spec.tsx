@@ -64,7 +64,19 @@ describe('the two product dictionaries stay in step', () => {
    * mandamos por mail" — so translating it "Correo electrónico" would be more
    * formal than the product's own voice, not more Spanish.
    */
-  const SAME_IN_BOTH = ['login.email', 'register.email'];
+  const SAME_IN_BOTH = [
+    // The word Argentine workplaces use; "Correo electrónico" would be more
+    // formal than the product's own voice, not more Spanish.
+    'login.email',
+    'register.email',
+    // Spanish spells it the same way.
+    'roleTemplate.auditor',
+    // An example business name, and it was written in Spanish for the ENGLISH
+    // interface too — the product's market is Argentina, and Sprint 10.4 chose
+    // a placeholder that says so. Translating it would mean inventing an
+    // English-sounding shop, which is the opposite of what it is there for.
+    'organizationNew.namePlaceholder',
+  ];
 
   it('actually translates: no Spanish value is copied from the English', () => {
     // The failure this exists for is a key added to en-US and pasted into
