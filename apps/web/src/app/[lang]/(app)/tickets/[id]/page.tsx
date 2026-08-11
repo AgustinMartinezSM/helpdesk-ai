@@ -95,7 +95,11 @@ export default function TicketDetailPage() {
       setDetails(await getTicket(session.accessToken, params.id));
       setError(null);
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : 'Load failed');
+      setError(
+        loadError instanceof Error && loadError.message
+          ? loadError.message
+          : 'Load failed',
+      );
     }
   }, [session, params.id]);
 
@@ -131,7 +135,9 @@ export default function TicketDetailPage() {
       await load();
     } catch (commentError) {
       setError(
-        commentError instanceof Error ? commentError.message : 'Comment failed',
+        commentError instanceof Error && commentError.message
+          ? commentError.message
+          : 'Comment failed',
       );
     }
   }
@@ -151,7 +157,9 @@ export default function TicketDetailPage() {
       titleRef.current?.focus();
     } catch (statusError) {
       setError(
-        statusError instanceof Error ? statusError.message : 'Update failed',
+        statusError instanceof Error && statusError.message
+          ? statusError.message
+          : 'Update failed',
       );
     }
   }

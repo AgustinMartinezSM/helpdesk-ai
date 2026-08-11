@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useDictionary } from '../../../../components/dictionary-context';
+import { format } from '../../../../lib/dictionaries';
 import { useAuth } from '../../../../components/auth-context';
 import { Button, ButtonLink } from '../../../../components/ui/button';
 import { Card } from '../../../../components/ui/card';
@@ -41,6 +43,7 @@ import styles from './page.module.css';
 
 export default function OrganizationPage() {
   const { status, session, refresh } = useAuth();
+  const dict = useDictionary();
   const canRead = can(session, PERMISSIONS.BRANCHES_READ);
   const canCreate = can(session, PERMISSIONS.BRANCHES_CREATE);
   const canUpdate = can(session, PERMISSIONS.BRANCHES_UPDATE);
@@ -123,7 +126,11 @@ export default function OrganizationPage() {
       setError(null);
     } catch (failure) {
       // A 403 lands here when the permission snapshot is stale (ADR 0020).
-      setError(failure instanceof Error ? failure.message : 'Load failed');
+      setError(
+        failure instanceof Error && failure.message
+          ? failure.message
+          : dict.organization.loadFailed,
+      );
     }
   }, [accessToken, canRead]);
 
@@ -135,7 +142,11 @@ export default function OrganizationPage() {
       setTeams(await listTeams(accessToken));
       setTeamsError(null);
     } catch (failure) {
-      setTeamsError(failure instanceof Error ? failure.message : 'Load failed');
+      setTeamsError(
+        failure instanceof Error && failure.message
+          ? failure.message
+          : dict.organization.loadFailed,
+      );
     }
   }, [accessToken, canManageTeams]);
 
@@ -190,7 +201,9 @@ export default function OrganizationPage() {
       await load();
     } catch (failure) {
       setFormError(
-        failure instanceof Error ? failure.message : 'Could not register it',
+        failure instanceof Error && failure.message
+          ? failure.message
+          : dict.organization.registerFailed,
       );
     } finally {
       setSubmitting(false);
@@ -219,7 +232,9 @@ export default function OrganizationPage() {
       await loadTeams();
     } catch (failure) {
       setTeamFormError(
-        failure instanceof Error ? failure.message : 'Could not create it',
+        failure instanceof Error && failure.message
+          ? failure.message
+          : dict.organization.createFailed,
       );
     } finally {
       setCreatingTeam(false);
@@ -243,7 +258,9 @@ export default function OrganizationPage() {
       await loadTeams();
     } catch (failure) {
       setTeamsError(
-        failure instanceof Error ? failure.message : 'Could not save',
+        failure instanceof Error && failure.message
+          ? failure.message
+          : dict.organization.saveFailed,
       );
     }
   }
@@ -261,13 +278,21 @@ export default function OrganizationPage() {
       );
       await load();
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Could not save');
+      setError(
+        failure instanceof Error && failure.message
+          ? failure.message
+          : dict.organization.saveFailed,
+      );
     }
   }
 
   if (status === 'loading') {
     return (
-      <div role="status" aria-label="Loading branches" className={styles.list}>
+      <div
+        role="status"
+        aria-label={dict.organization.loadingBranches}
+        className={styles.list}
+      >
         {[0, 1].map((index) => (
           <Card key={index} className={styles.row}>
             <Skeleton width="40%" height="1rem" />
@@ -281,9 +306,11 @@ export default function OrganizationPage() {
     return (
       <EmptyState
         icon={<LockIcon size={22} />}
-        title="You are not signed in"
-        hint="Sign in to set up your organization."
-        action={<ButtonLink href="/login">Sign in</ButtonLink>}
+        title={dict.organization.signedOutTitle}
+        hint={dict.organization.signedOutBody}
+        action={
+          <ButtonLink href="/login">{dict.organization.signIn}</ButtonLink>
+        }
       />
     );
   }
@@ -294,9 +321,11 @@ export default function OrganizationPage() {
     return (
       <EmptyState
         icon={<LayersIcon size={22} />}
-        title="You are not part of an organization yet"
-        hint="If somebody gave you an invitation code, you can use it to join."
-        action={<ButtonLink href="/join">Use an invitation code</ButtonLink>}
+        title={dict.organization.noOrganizationTitle}
+        hint={dict.organization.noOrganizationBody}
+        action={
+          <ButtonLink href="/join">{dict.organization.useCode}</ButtonLink>
+        }
       />
     );
   }
@@ -309,8 +338,8 @@ export default function OrganizationPage() {
     return (
       <EmptyState
         icon={<LockIcon size={22} />}
-        title="You do not manage this organization"
-        hint="Ask an administrator if you need to see or change its branches and support teams."
+        title={dict.organization.forbiddenTitle}
+        hint={dict.organization.forbiddenBody}
       />
     );
   }
@@ -325,7 +354,12 @@ export default function OrganizationPage() {
         <h1 className={styles.title}>{organization?.name ?? 'Organization'}</h1>
         {branches ? (
           <span className={styles.count}>
-            {branches.length} {branches.length === 1 ? 'branch' : 'branches'}
+            {format(
+              branches.length === 1
+                ? dict.organization.branchCountOne
+                : dict.organization.branchCountOther,
+              { count: branches.length },
+            )}
           </span>
         ) : null}
       </header>
@@ -364,51 +398,51 @@ export default function OrganizationPage() {
         <Card className={styles.createCard}>
           <h2 className={styles.sectionTitle}>
             <PlusIcon size={17} />
-            Add a branch
+            {dict.organization.addBranch}
           </h2>
           <form
             className={styles.createForm}
-            aria-label="branch form"
+            aria-label={dict.organization.branchFormLabel}
             onSubmit={(event) => void submit(event)}
           >
             <Input
               id="branch-code"
-              label="Code"
+              label={dict.organization.code}
               value={code}
               onChange={(event) => setCode(event.target.value)}
-              placeholder="store-12"
+              placeholder={dict.organization.branchCodePlaceholder}
             />
             <Input
               id="branch-name"
-              label="Name"
+              label={dict.organization.name}
               value={name}
               onChange={(event) => setName(event.target.value)}
-              placeholder="Store 12"
+              placeholder={dict.organization.branchNamePlaceholder}
             />
             {formError ? <FormError>{formError}</FormError> : null}
             {/* Said before it is chosen, not after it cannot be changed. */}
-            <p className={styles.hint}>
-              The code identifies this branch everywhere and cannot be changed
-              later. The name can.
-            </p>
+            <p className={styles.hint}>{dict.organization.branchCodeHint}</p>
             <Button
               type="submit"
               loading={submitting}
               className={styles.submit}
             >
-              Register branch
+              {dict.organization.registerBranch}
             </Button>
           </form>
         </Card>
       ) : null}
 
       {canRead ? (
-        <section className={styles.section} aria-label="Branches">
-          <h2 className={styles.sectionTitle}>Branches</h2>
+        <section
+          className={styles.section}
+          aria-label={dict.organization.branches}
+        >
+          <h2 className={styles.sectionTitle}>{dict.organization.branches}</h2>
           {error ? (
             <FormError>{error}</FormError>
           ) : branches === null ? (
-            <div role="status" aria-label="Loading branches">
+            <div role="status" aria-label={dict.organization.loadingBranches}>
               <Skeleton width="60%" height="1rem" />
             </div>
           ) : branches.length === 0 ? (
@@ -431,7 +465,9 @@ export default function OrganizationPage() {
                       </div>
                       <div className={styles.rowActions}>
                         {branch.status === 'archived' ? (
-                          <span className={styles.statusTag}>Archived</span>
+                          <span className={styles.statusTag}>
+                            {dict.organization.archived}
+                          </span>
                         ) : null}
                         {canUpdate ? (
                           <Button
@@ -449,7 +485,7 @@ export default function OrganizationPage() {
                           >
                             {branch.status === 'archived'
                               ? 'Reopen'
-                              : 'Archive'}
+                              : dict.organization.archive}
                           </Button>
                         ) : null}
                         <Button
@@ -463,7 +499,9 @@ export default function OrganizationPage() {
                             )
                           }
                         >
-                          {open === branch.branchId ? 'Close' : 'Open'}
+                          {open === branch.branchId
+                            ? dict.organization.close
+                            : dict.organization.open}
                         </Button>
                       </div>
                     </div>
@@ -484,54 +522,50 @@ export default function OrganizationPage() {
       ) : null}
 
       {canManageTeams ? (
-        <section className={styles.section} aria-label="Support teams">
-          <h2 className={styles.sectionTitle}>Support teams</h2>
+        <section
+          className={styles.section}
+          aria-label={dict.organization.supportTeams}
+        >
+          <h2 className={styles.sectionTitle}>
+            {dict.organization.supportTeams}
+          </h2>
           {/* The distinction ADR 0022 exists for, on the one screen that
               shows both words. Anybody reading this page has just seen
               departments inside a branch; without this line the two read as
               the same idea with different names. */}
-          <p className={styles.hint}>
-            A support team is the group that resolves tickets. It belongs to the
-            organization rather than to a branch, so one team can serve every
-            branch, several, or just one. This is not a department: a department
-            says where somebody works, a support team says what they fix.
-          </p>
+          <p className={styles.hint}>{dict.organization.supportTeamsHint}</p>
 
           <Card className={styles.createCard}>
-            <h3 className={styles.panelTitle}>Add a support team</h3>
+            <h3 className={styles.panelTitle}>{dict.organization.addTeam}</h3>
             <form
               className={styles.createForm}
-              aria-label="support team form"
+              aria-label={dict.organization.teamFormLabel}
               onSubmit={(event) => void submitTeam(event)}
             >
               <Input
                 id="team-code"
-                label="Code"
+                label={dict.organization.code}
                 value={teamCode}
                 onChange={(event) => setTeamCode(event.target.value)}
-                placeholder="it"
+                placeholder={dict.organization.teamCodePlaceholder}
               />
               <Input
                 id="team-name"
-                label="Name"
+                label={dict.organization.name}
                 value={teamName}
                 onChange={(event) => setTeamName(event.target.value)}
-                placeholder="IT support"
+                placeholder={dict.organization.teamNamePlaceholder}
               />
               {teamFormError ? <FormError>{teamFormError}</FormError> : null}
               {/* Both facts said before they are chosen, not after neither
                   can be undone by the person who chose. */}
-              <p className={styles.hint}>
-                The code identifies this team everywhere and cannot be changed
-                later. A new team starts serving the whole organization; you can
-                narrow it to certain branches afterwards.
-              </p>
+              <p className={styles.hint}>{dict.organization.teamCodeHint}</p>
               <Button
                 type="submit"
                 loading={creatingTeam}
                 className={styles.submit}
               >
-                Create support team
+                {dict.organization.createTeam}
               </Button>
             </form>
           </Card>
@@ -539,7 +573,7 @@ export default function OrganizationPage() {
           {teamsError ? (
             <FormError>{teamsError}</FormError>
           ) : teams === null ? (
-            <div role="status" aria-label="Loading support teams">
+            <div role="status" aria-label={dict.organization.loadingTeams}>
               <Skeleton width="60%" height="1rem" />
             </div>
           ) : teams.length === 0 ? (
@@ -560,7 +594,9 @@ export default function OrganizationPage() {
                       </div>
                       <div className={styles.rowActions}>
                         {team.status === 'archived' ? (
-                          <span className={styles.statusTag}>Archived</span>
+                          <span className={styles.statusTag}>
+                            {dict.organization.archived}
+                          </span>
                         ) : null}
                         <Button
                           type="button"
@@ -575,7 +611,9 @@ export default function OrganizationPage() {
                             )
                           }
                         >
-                          {team.status === 'archived' ? 'Reopen' : 'Archive'}
+                          {team.status === 'archived'
+                            ? dict.organization.reopen
+                            : dict.organization.archive}
                         </Button>
                         <Button
                           type="button"
@@ -588,7 +626,9 @@ export default function OrganizationPage() {
                             )
                           }
                         >
-                          {openTeam === team.teamId ? 'Close' : 'Open'}
+                          {openTeam === team.teamId
+                            ? dict.organization.close
+                            : dict.organization.open}
                         </Button>
                       </div>
                     </div>

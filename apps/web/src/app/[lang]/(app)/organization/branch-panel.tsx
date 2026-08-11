@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useDictionary } from '../../../../components/dictionary-context';
 import { Button } from '../../../../components/ui/button';
 import { FormError, Input } from '../../../../components/ui/field';
 import {
@@ -45,6 +46,7 @@ export function BranchPanel({
   canUpdate,
   onChanged,
 }: BranchPanelProps) {
+  const dict = useDictionary();
   const [structure, setStructure] = useState<BranchStructure | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [departmentName, setDepartmentName] = useState('');
@@ -59,7 +61,11 @@ export function BranchPanel({
       setStructure(await getBranchStructure(accessToken, branchId));
       setError(null);
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Load failed');
+      setError(
+        failure instanceof Error && failure.message
+          ? failure.message
+          : dict.branchPanel.loadFailed,
+      );
     }
   }, [accessToken, branchId]);
 
@@ -74,7 +80,11 @@ export function BranchPanel({
       await action();
       await load();
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Request failed');
+      setError(
+        failure instanceof Error && failure.message
+          ? failure.message
+          : dict.branchPanel.requestFailed,
+      );
     } finally {
       setBusy(false);
     }
@@ -120,12 +130,15 @@ export function BranchPanel({
         </p>
       ) : null}
 
-      <section aria-label="Departments" className={styles.panelSection}>
-        <h3 className={styles.panelTitle}>Departments</h3>
+      <section
+        aria-label={dict.branchPanel.departments}
+        className={styles.panelSection}
+      >
+        <h3 className={styles.panelTitle}>{dict.branchPanel.departments}</h3>
         {structure === null ? (
-          <p className={styles.empty}>Loading…</p>
+          <p className={styles.empty}>{dict.branchPanel.loading}</p>
         ) : structure.departments.length === 0 ? (
-          <p className={styles.empty}>None yet.</p>
+          <p className={styles.empty}>{dict.branchPanel.none}</p>
         ) : (
           <ul className={styles.itemList}>
             {structure.departments.map((department) => (
@@ -152,7 +165,9 @@ export function BranchPanel({
                       })
                     }
                   >
-                    {department.status === 'archived' ? 'Restore' : 'Archive'}
+                    {department.status === 'archived'
+                      ? dict.branchPanel.restore
+                      : dict.branchPanel.archive}
                   </Button>
                 ) : null}
               </li>
@@ -167,10 +182,10 @@ export function BranchPanel({
           >
             <Input
               id={`department-${branchId}`}
-              label="New department"
+              label={dict.branchPanel.newDepartment}
               value={departmentName}
               onChange={(event) => setDepartmentName(event.target.value)}
-              placeholder="Electronics"
+              placeholder={dict.branchPanel.departmentPlaceholder}
             />
             <Button type="submit" size="sm" loading={busy}>
               Add
@@ -179,8 +194,11 @@ export function BranchPanel({
         ) : null}
       </section>
 
-      <section aria-label="Service points" className={styles.panelSection}>
-        <h3 className={styles.panelTitle}>Service points</h3>
+      <section
+        aria-label={dict.branchPanel.servicePoints}
+        className={styles.panelSection}
+      >
+        <h3 className={styles.panelTitle}>{dict.branchPanel.servicePoints}</h3>
         {/* ADR 0016: a station is a place a request can name, never something
             that authenticates. Saying so here keeps the interface from
             implying it is an account. */}
@@ -189,9 +207,9 @@ export function BranchPanel({
           login of its own; people sign in as themselves and say where they are.
         </p>
         {structure === null ? (
-          <p className={styles.empty}>Loading…</p>
+          <p className={styles.empty}>{dict.branchPanel.loading}</p>
         ) : structure.stations.length === 0 ? (
-          <p className={styles.empty}>None yet.</p>
+          <p className={styles.empty}>{dict.branchPanel.none}</p>
         ) : (
           <ul className={styles.itemList}>
             {structure.stations.map((station) => (
@@ -219,7 +237,9 @@ export function BranchPanel({
                       })
                     }
                   >
-                    {station.status === 'archived' ? 'Restore' : 'Archive'}
+                    {station.status === 'archived'
+                      ? dict.branchPanel.restore
+                      : dict.branchPanel.archive}
                   </Button>
                 ) : null}
               </li>
@@ -234,17 +254,17 @@ export function BranchPanel({
           >
             <Input
               id={`station-code-${branchId}`}
-              label="Code"
+              label={dict.branchPanel.code}
               value={stationCode}
               onChange={(event) => setStationCode(event.target.value)}
-              placeholder="cashier-2"
+              placeholder={dict.branchPanel.stationCodePlaceholder}
             />
             <Input
               id={`station-name-${branchId}`}
-              label="Name"
+              label={dict.branchPanel.name}
               value={stationName}
               onChange={(event) => setStationName(event.target.value)}
-              placeholder="Cashier station 2"
+              placeholder={dict.branchPanel.stationNamePlaceholder}
             />
             <Button type="submit" size="sm" loading={busy}>
               Add

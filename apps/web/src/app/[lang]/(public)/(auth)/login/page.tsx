@@ -36,7 +36,9 @@ export default function LoginPage() {
       router.push(withLocale('/account', locale));
     } catch (loginError) {
       setError(
-        loginError instanceof Error ? loginError.message : dict.login.failed,
+        loginError instanceof Error && loginError.message
+          ? loginError.message
+          : dict.login.failed,
       );
     } finally {
       setSubmitting(false);

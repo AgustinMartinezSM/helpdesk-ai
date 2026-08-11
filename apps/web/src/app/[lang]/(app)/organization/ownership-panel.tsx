@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useDictionary } from '../../../../components/dictionary-context';
+import { format } from '../../../../lib/dictionaries';
 import { Card } from '../../../../components/ui/card';
 import { ConfirmAction } from '../../../../components/ui/confirm-action';
 import { FormError, Select } from '../../../../components/ui/field';
@@ -83,9 +84,9 @@ export function OwnershipPanel({
       // friendlier rewrite here would flatten the difference between "try
       // again" and "this is no longer yours".
       setError(
-        failure instanceof Error
+        failure instanceof Error && failure.message
           ? failure.message
-          : 'Could not transfer ownership',
+          : dict.ownershipPanel.failed,
       );
     } finally {
       setWorking(false);
@@ -94,7 +95,7 @@ export function OwnershipPanel({
 
   return (
     <Card className={styles.createCard}>
-      <h2 className={styles.sectionTitle}>Ownership</h2>
+      <h2 className={styles.sectionTitle}>{dict.ownershipPanel.heading}</h2>
       <p className={styles.hint}>
         You own {organizationName}. The owner is the one person who can hand the
         organization to somebody else — nobody can change or remove the
@@ -107,7 +108,7 @@ export function OwnershipPanel({
           transferred here right now.
         </FormError>
       ) : people.length === 0 ? (
-        <div role="status" aria-label="Loading people">
+        <div role="status" aria-label={dict.ownershipPanel.loadingPeople}>
           <Skeleton width="60%" height="1rem" />
         </div>
       ) : candidates.length === 0 ? (
@@ -119,11 +120,11 @@ export function OwnershipPanel({
         <div className={styles.createForm}>
           <Select
             id="ownership-successor"
-            label="Hand it to"
+            label={dict.ownershipPanel.handItTo}
             value={selected}
             onChange={(event) => setSelected(event.target.value)}
           >
-            <option value="">Choose a member…</option>
+            <option value="">{dict.ownershipPanel.choose}</option>
             {candidates.map((person) => (
               <option key={person.userId} value={person.userId}>
                 {person.displayName} — {roleLabel(dict, person.roleTemplate)}
@@ -142,10 +143,16 @@ export function OwnershipPanel({
           {chosen ? (
             <div className={styles.rowActions}>
               <ConfirmAction
-                label="Transfer ownership"
-                question={`Give ${chosen.displayName} ownership of ${organizationName}?`}
-                confirmLabel="Yes, transfer it"
-                describedSubject={`Transfer ownership of ${organizationName} to ${chosen.displayName}`}
+                label={dict.ownershipPanel.transfer}
+                question={format(dict.ownershipPanel.question, {
+                  person: chosen.displayName,
+                  organization: organizationName,
+                })}
+                confirmLabel={dict.ownershipPanel.confirm}
+                describedSubject={format(dict.ownershipPanel.subject, {
+                  organization: organizationName,
+                  person: chosen.displayName,
+                })}
                 loading={working}
                 size="md"
                 onConfirm={() => void confirm()}

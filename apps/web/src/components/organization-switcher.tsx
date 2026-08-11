@@ -84,7 +84,11 @@ export function OrganizationSwitcher() {
       // A 404 means the organization stopped being available while this
       // header was open. Shown rather than swallowed: the person is still
       // where they were, and the list is re-read so it stops offering it.
-      setError(failure instanceof Error ? failure.message : 'Could not switch');
+      setError(
+        failure instanceof Error && failure.message
+          ? failure.message
+          : 'Could not switch',
+      );
       await load();
     } finally {
       setSwitching(false);

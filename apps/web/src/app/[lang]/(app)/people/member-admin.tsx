@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { format } from '../../../../lib/dictionaries';
+import type { ProductDictionary } from '../../../../lib/dictionaries/en-US';
 import { useDictionary } from '../../../../components/dictionary-context';
 import { Button } from '../../../../components/ui/button';
 import { ConfirmAction } from '../../../../components/ui/confirm-action';
@@ -71,7 +73,11 @@ export function MemberAdmin({
       const current = await listMemberBranches(accessToken, userId);
       setCovered(current.branchIds);
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Load failed');
+      setError(
+        failure instanceof Error && failure.message
+          ? failure.message
+          : dict.memberAdmin.loadFailed,
+      );
     }
   }, [accessToken, canManageBranches, userId]);
 
@@ -87,7 +93,11 @@ export function MemberAdmin({
     } catch (failure) {
       // A 403 lands here when the permission snapshot is stale, and a 404
       // when the row moved. Both are real answers, not impossible states.
-      setError(failure instanceof Error ? failure.message : 'Request failed');
+      setError(
+        failure instanceof Error && failure.message
+          ? failure.message
+          : dict.memberAdmin.requestFailed,
+      );
     } finally {
       setBusy(null);
     }
@@ -101,7 +111,7 @@ export function MemberAdmin({
         <div className={styles.adminGroup}>
           <Select
             id={`role-${userId}`}
-            label="Role"
+            label={dict.memberAdmin.role}
             value={role}
             onChange={(event) => setRole(event.target.value)}
           >
@@ -119,28 +129,39 @@ export function MemberAdmin({
             onClick={() =>
               void run('role', async () => {
                 await changeMemberRole(accessToken, userId, role);
-                onChanged(`${name} is now ${roleLabel(dict, role)}.`);
+                onChanged(
+                  format(dict.memberAdmin.roleChanged, {
+                    name,
+                    role: roleLabel(dict, role),
+                  }),
+                );
               })
             }
           >
-            Save role
+            {dict.memberAdmin.saveRole}
           </Button>
         </div>
       ) : null}
 
       {canSuspend ? (
-        <div className={styles.adminGroup} role="group" aria-label="Membership">
+        <div
+          className={styles.adminGroup}
+          role="group"
+          aria-label={dict.memberAdmin.membershipGroup}
+        >
           {status === 'active' ? (
             <ConfirmAction
-              label="Suspend"
-              question="Suspend them?"
-              confirmLabel="Suspend"
-              describedSubject={`the membership of ${name}`}
+              label={dict.memberAdmin.suspend}
+              question={dict.memberAdmin.suspendQuestion}
+              confirmLabel={dict.memberAdmin.suspend}
+              describedSubject={format(dict.memberAdmin.suspendSubject, {
+                name,
+              })}
               loading={busy === 'suspended'}
               onConfirm={() =>
                 void run('suspended', async () => {
                   await changeMemberStatus(accessToken, userId, 'suspended');
-                  onChanged(`${name} is suspended.`);
+                  onChanged(format(dict.memberAdmin.suspended, { name }));
                 })
               }
             />
@@ -154,24 +175,26 @@ export function MemberAdmin({
               onClick={() =>
                 void run('active', async () => {
                   await changeMemberStatus(accessToken, userId, 'active');
-                  onChanged(`${name} is active again.`);
+                  onChanged(format(dict.memberAdmin.reinstated, { name }));
                 })
               }
             >
-              Reinstate
+              {dict.memberAdmin.reinstate}
             </Button>
           ) : null}
           {status !== 'deactivated' ? (
             <ConfirmAction
-              label="Remove"
-              question="Remove them from the organization?"
-              confirmLabel="Remove"
-              describedSubject={`${name} from the organization`}
+              label={dict.memberAdmin.remove}
+              question={dict.memberAdmin.removeQuestion}
+              confirmLabel={dict.memberAdmin.remove}
+              describedSubject={format(dict.memberAdmin.removeSubject, {
+                name,
+              })}
               loading={busy === 'deactivated'}
               onConfirm={() =>
                 void run('deactivated', async () => {
                   await changeMemberStatus(accessToken, userId, 'deactivated');
-                  onChanged(`${name} was removed from the organization.`);
+                  onChanged(format(dict.memberAdmin.removed, { name }));
                 })
               }
             />
@@ -179,10 +202,7 @@ export function MemberAdmin({
           {/* Not a disclaimer: an admin who suspends somebody and watches
               them keep working for a quarter of an hour would reasonably
               think the product is broken. */}
-          <p className={styles.adminNote}>
-            A membership change applies the next time they sign in or their
-            session refreshes — up to fifteen minutes.
-          </p>
+          <p className={styles.adminNote}>{dict.memberAdmin.delayNote}</p>
         </div>
       ) : null}
 
@@ -199,7 +219,7 @@ export function MemberAdmin({
                 branchIds,
               );
               setCovered(saved.branchIds);
-              onChanged(`Branches updated for ${name}.`);
+              onChanged(format(dict.memberAdmin.branchesUpdated, { name }));
             })
           }
         />
@@ -230,6 +250,7 @@ function BranchEditor({
   saving,
   onSave,
 }: BranchEditorProps) {
+  const dict = useDictionary();
   const [selected, setSelected] = useState<string[] | null>(null);
   const current = selected ?? covered;
 
@@ -245,8 +266,12 @@ function BranchEditor({
     current.some((id) => !covered.includes(id));
 
   return (
-    <div className={styles.adminGroup} role="group" aria-label="Branches">
-      <span className={styles.adminLabel}>Branches</span>
+    <div
+      className={styles.adminGroup}
+      role="group"
+      aria-label={dict.memberAdmin.branchesGroup}
+    >
+      <span className={styles.adminLabel}>{dict.memberAdmin.branches}</span>
       <ul className={styles.branchList}>
         {visible.map((branch) => (
           <li key={branch.id}>
@@ -264,7 +289,9 @@ function BranchEditor({
               />
               <span>
                 {branch.name}
-                {branch.status === 'archived' ? ' (archived)' : ''}
+                {branch.status === 'archived'
+                  ? dict.memberAdmin.archivedSuffix
+                  : ''}
               </span>
             </label>
           </li>
@@ -277,18 +304,23 @@ function BranchEditor({
         disabled={!dirty}
         onClick={() => onSave(current)}
       >
-        Save branches
+        {dict.memberAdmin.saveBranches}
       </Button>
     </div>
   );
 }
 
-export function statusLabel(status: MembershipStatus): string {
-  if (status === 'suspended') {
-    return 'Suspended';
-  }
-  if (status === 'deactivated') {
-    return 'Removed';
-  }
-  return status === 'invited' ? 'Invited' : 'Active';
+/**
+ * The stored membership status, in the reader's language.
+ *
+ * Takes the dictionary for the reason roleLabel does: it is a pure mapping
+ * used from render code and from specs, and a hook would close the second
+ * door. "deactivated" is the wire word and "Removed" the product's — the
+ * divergence is deliberate and predates this dictionary.
+ */
+export function statusLabel(
+  dictionary: ProductDictionary,
+  status: MembershipStatus,
+): string {
+  return dictionary.membershipStatus[status];
 }

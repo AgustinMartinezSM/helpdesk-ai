@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { useDictionary } from '../../../../components/dictionary-context';
+import { formatParts } from '../../../../lib/dictionaries';
 import { Button } from '../../../../components/ui/button';
 import { Card } from '../../../../components/ui/card';
 import { FormError, Input } from '../../../../components/ui/field';
@@ -35,6 +37,7 @@ export function IdentityPanel({
   organization,
   onRenamed,
 }: IdentityPanelProps) {
+  const dict = useDictionary();
   const [name, setName] = useState(organization.name);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -63,7 +66,9 @@ export function IdentityPanel({
     } catch (failure) {
       // A 403 lands here when the permission snapshot is stale (ADR 0020).
       setError(
-        failure instanceof Error ? failure.message : 'Could not save the name',
+        failure instanceof Error && failure.message
+          ? failure.message
+          : dict.identityPanel.failed,
       );
     } finally {
       setSaving(false);
@@ -72,24 +77,30 @@ export function IdentityPanel({
 
   return (
     <Card className={styles.createCard}>
-      <h2 className={styles.sectionTitle}>Name</h2>
+      <h2 className={styles.sectionTitle}>{dict.identityPanel.heading}</h2>
       <form
         className={styles.createForm}
-        aria-label="organization name form"
+        aria-label={dict.identityPanel.formLabel}
         onSubmit={(event) => void submit(event)}
       >
         <Input
           id="organization-display-name"
-          label="Organization name"
+          label={dict.identityPanel.name}
           value={name}
           maxLength={80}
           onChange={(event) => setName(event.target.value)}
         />
         {error ? <FormError>{error}</FormError> : null}
+        {/* The slug is rendered as code inside the sentence, so the sentence
+            stays one translatable string and the slot is painted here. */}
         <p className={styles.hint}>
-          This is the name people see. Its internal key,{' '}
-          <code>{organization.slug}</code>, does not change — anything that
-          already points at this organization keeps working.
+          {formatParts(dict.identityPanel.hint).map((piece, index) =>
+            'text' in piece ? (
+              <span key={index}>{piece.text}</span>
+            ) : (
+              <code key={index}>{organization.slug}</code>
+            ),
+          )}
         </p>
         <Button
           type="submit"
@@ -97,7 +108,7 @@ export function IdentityPanel({
           disabled={unchanged}
           className={styles.submit}
         >
-          Save name
+          {dict.identityPanel.save}
         </Button>
       </form>
     </Card>

@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, type ChangeEvent } from 'react';
+import { useDictionary } from '../../../../components/dictionary-context';
+import { format, formatParts } from '../../../../lib/dictionaries';
 import { Button } from '../../../../components/ui/button';
 import { Card } from '../../../../components/ui/card';
 import { FormError } from '../../../../components/ui/field';
@@ -55,6 +57,7 @@ function issuedCodes(result: ImportResult): ImportRowResult[] {
  * themselves. Saying that after the import would be too late to plan for.
  */
 export function ImportPanel({ accessToken, onImported }: ImportPanelProps) {
+  const dict = useDictionary();
   const [csv, setCsv] = useState('');
   const [filename, setFilename] = useState<string | null>(null);
   const [preview, setPreview] = useState<ImportResult | null>(null);
@@ -71,7 +74,11 @@ export function ImportPanel({ accessToken, onImported }: ImportPanelProps) {
       // A refused FILE arrives as a 4xx with the server's message — an unknown
       // column, too many rows. Rendered as it came rather than summarized,
       // because the administrator has to change the file to fix it.
-      setError(failure instanceof Error ? failure.message : 'Import failed');
+      setError(
+        failure instanceof Error && failure.message
+          ? failure.message
+          : dict.importPanel.failed,
+      );
     } finally {
       setBusy(false);
     }
@@ -100,16 +107,14 @@ export function ImportPanel({ accessToken, onImported }: ImportPanelProps) {
     <Card className={styles.inviteCard}>
       <h2 className={styles.sectionTitle}>
         <UploadIcon size={17} />
-        Import from a file
+        {dict.importPanel.heading}
       </h2>
 
       {/* Said before they start, not after: this is the same out-of-band
           delivery the single invitation has, multiplied by the row count. */}
       <p className={styles.importNote}>
         <MailIcon size={14} />
-        This creates an invitation for each row and sends nothing. You will get
-        one code per person to pass on yourself, and you will not be able to see
-        them again.
+        {dict.importPanel.note}
       </p>
 
       <div className={styles.importActions}>
@@ -122,11 +127,11 @@ export function ImportPanel({ accessToken, onImported }: ImportPanelProps) {
             void run(async () => {
               const template = await getImportTemplate(accessToken);
               download(template.filename, template.csv);
-              onImported('Template downloaded.');
+              onImported(dict.importPanel.templateDownloaded);
             })
           }
         >
-          Download template
+          {dict.importPanel.downloadTemplate}
         </Button>
         <label className={styles.fileLabel}>
           <input
@@ -135,15 +140,23 @@ export function ImportPanel({ accessToken, onImported }: ImportPanelProps) {
             className={styles.fileInput}
             onChange={chooseFile}
           />
-          <span>{filename ?? 'Choose a CSV file'}</span>
+          <span>{filename ?? dict.importPanel.chooseFile}</span>
         </label>
       </div>
 
       <p className={styles.hintText}>
-        Columns: <code>email</code>, <code>role</code>, <code>branch</code>,{' '}
-        <code>department</code>. Only <code>email</code> is required. A branch
-        or department that does not already exist is reported as an error —
-        nothing is created from a spelling.
+        {formatParts(dict.importPanel.columnsHint).map((piece, index) =>
+          'text' in piece ? (
+            <span key={index}>{piece.text}</span>
+          ) : piece.slot === 'columns' ? (
+            <span key={index}>
+              <code>email</code>, <code>role</code>, <code>branch</code>,{' '}
+              <code>department</code>
+            </span>
+          ) : (
+            <code key={index}>email</code>
+          ),
+        )}
       </p>
 
       {csv && !applied ? (
@@ -158,7 +171,7 @@ export function ImportPanel({ accessToken, onImported }: ImportPanelProps) {
               })
             }
           >
-            Check the file
+            {dict.importPanel.check}
           </Button>
           {preview && preview.summary.invited > 0 ? (
             <Button
@@ -175,8 +188,12 @@ export function ImportPanel({ accessToken, onImported }: ImportPanelProps) {
                 })
               }
             >
-              Invite {preview.summary.invited}{' '}
-              {preview.summary.invited === 1 ? 'person' : 'people'}
+              {format(
+                preview.summary.invited === 1
+                  ? dict.importPanel.inviteOne
+                  : dict.importPanel.inviteOther,
+                { count: preview.summary.invited },
+              )}
             </Button>
           ) : null}
         </div>
@@ -188,8 +205,21 @@ export function ImportPanel({ accessToken, onImported }: ImportPanelProps) {
         <div className={styles.importResult} role="status">
           <p className={styles.importSummary}>
             {result.summary.dryRun
-              ? `${result.summary.total} row(s) checked: ${result.summary.invited} to invite, ${result.summary.alreadyInvited + result.summary.alreadyMember} already here, ${result.summary.failed} with problems. Nothing has been created yet.`
-              : `${result.summary.invited} invited, ${result.summary.alreadyInvited + result.summary.alreadyMember} skipped, ${result.summary.failed} with problems.`}
+              ? format(dict.importPanel.dryRunSummary, {
+                  total: result.summary.total,
+                  invited: result.summary.invited,
+                  skipped:
+                    result.summary.alreadyInvited +
+                    result.summary.alreadyMember,
+                  failed: result.summary.failed,
+                })
+              : format(dict.importPanel.appliedSummary, {
+                  invited: result.summary.invited,
+                  skipped:
+                    result.summary.alreadyInvited +
+                    result.summary.alreadyMember,
+                  failed: result.summary.failed,
+                })}
           </p>
 
           {failures.length > 0 ? (
@@ -197,7 +227,9 @@ export function ImportPanel({ accessToken, onImported }: ImportPanelProps) {
               <ul className={styles.importErrors}>
                 {failures.slice(0, 10).map((row) => (
                   <li key={row.line}>
-                    <strong>Line {row.line}</strong>
+                    <strong>
+                      {format(dict.importPanel.line, { line: row.line })}
+                    </strong>
                     {row.email ? ` · ${row.email}` : ''} —{' '}
                     {row.outcome.status === 'failed'
                       ? importFailureMessage(row.outcome.reason)
@@ -221,7 +253,7 @@ export function ImportPanel({ accessToken, onImported }: ImportPanelProps) {
                   )
                 }
               >
-                Download the rows that failed
+                {dict.importPanel.downloadFailures}
               </Button>
             </>
           ) : null}
@@ -230,12 +262,9 @@ export function ImportPanel({ accessToken, onImported }: ImportPanelProps) {
             <div
               className={styles.codePanel}
               role="group"
-              aria-label="Invitation codes"
+              aria-label={dict.importPanel.codesLabel}
             >
-              <p className={styles.codeIntro}>
-                One code per person. Copy them now — this is the only time they
-                exist.
-              </p>
+              <p className={styles.codeIntro}>{dict.importPanel.codeIntro}</p>
               <ul className={styles.importCodes}>
                 {issuedCodes(applied).map((row) => (
                   <li key={row.line}>

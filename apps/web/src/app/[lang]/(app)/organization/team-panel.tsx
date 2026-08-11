@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useDictionary } from '../../../../components/dictionary-context';
+import { format } from '../../../../lib/dictionaries';
 import { Button } from '../../../../components/ui/button';
 import { FormError } from '../../../../components/ui/field';
 import { Skeleton } from '../../../../components/ui/skeleton';
@@ -46,6 +48,7 @@ export function TeamPanel({
   people,
   onChanged,
 }: TeamPanelProps) {
+  const dict = useDictionary();
   const [detail, setDetail] = useState<SupportTeamDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -62,7 +65,11 @@ export function TeamPanel({
       setScope(loaded.branchIds);
       setError(null);
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Load failed');
+      setError(
+        failure instanceof Error && failure.message
+          ? failure.message
+          : dict.teamPanel.loadFailed,
+      );
     }
   }, [accessToken, teamId]);
 
@@ -77,7 +84,11 @@ export function TeamPanel({
       await action();
       await load();
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Request failed');
+      setError(
+        failure instanceof Error && failure.message
+          ? failure.message
+          : dict.teamPanel.requestFailed,
+      );
     } finally {
       setBusy(false);
     }
@@ -125,10 +136,10 @@ export function TeamPanel({
       ) : null}
 
       <section
-        aria-label={`People in ${team.name}`}
+        aria-label={format(dict.teamPanel.peopleLabel, { team: team.name })}
         className={styles.panelSection}
       >
-        <h3 className={styles.panelTitle}>People</h3>
+        <h3 className={styles.panelTitle}>{dict.teamPanel.people}</h3>
         {/* The line that keeps the two concepts apart on a screen that shows
             both. Somebody can work in Electronics at Store 12 and resolve
             nothing; being here is what makes them a resolver (ADR 0022). */}
@@ -143,7 +154,7 @@ export function TeamPanel({
             here.
           </p>
         ) : people.length === 0 ? (
-          <p className={styles.empty}>Nobody to add yet.</p>
+          <p className={styles.empty}>{dict.teamPanel.nobodyToAdd}</p>
         ) : (
           <>
             <ul className={styles.itemList}>
@@ -191,10 +202,10 @@ export function TeamPanel({
       </section>
 
       <section
-        aria-label={`Coverage of ${team.name}`}
+        aria-label={format(dict.teamPanel.coverageLabel, { team: team.name })}
         className={styles.panelSection}
       >
-        <h3 className={styles.panelTitle}>Coverage</h3>
+        <h3 className={styles.panelTitle}>{dict.teamPanel.coverage}</h3>
         <p className={styles.hint}>
           {scope.length === 0
             ? 'No branch selected, so this team serves the whole organization — the central-team case.'

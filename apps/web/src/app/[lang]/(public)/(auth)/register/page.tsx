@@ -69,7 +69,7 @@ function RegisterForm() {
       router.push(withLocale(joining ? '/join' : '/tickets', locale));
     } catch (registerError) {
       setError(
-        registerError instanceof Error
+        registerError instanceof Error && registerError.message
           ? registerError.message
           : dict.register.failed,
       );

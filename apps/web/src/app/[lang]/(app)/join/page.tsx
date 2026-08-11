@@ -52,7 +52,7 @@ export default function JoinPage() {
       setPreview(await previewInvitation(session.accessToken, code.trim()));
     } catch (previewError) {
       setError(
-        previewError instanceof Error
+        previewError instanceof Error && previewError.message
           ? previewError.message
           : dict.join.readFailed,
       );
@@ -82,7 +82,7 @@ export default function JoinPage() {
       await refresh();
     } catch (acceptError) {
       setError(
-        acceptError instanceof Error
+        acceptError instanceof Error && acceptError.message
           ? acceptError.message
           : dict.join.useFailed,
       );

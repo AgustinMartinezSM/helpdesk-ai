@@ -186,6 +186,213 @@ export const enUS = {
     invitedInstead: 'Somebody already invited you?',
     useCodeInstead: 'Use your code instead',
   },
+  /** Membership status, keyed by what organizations-service stores. */
+  membershipStatus: {
+    active: 'Active',
+    suspended: 'Suspended',
+    /** `deactivated` on the wire; "Removed" is what the product calls it. */
+    deactivated: 'Removed',
+    invited: 'Invited',
+  },
+  people: {
+    title: 'People',
+    loading: 'Loading people',
+    loadFailed: 'Load failed',
+    /** Two forms, because English and Spanish both split at one. */
+    countOne: '{count} member',
+    countOther: '{count} members',
+    signedOutTitle: 'You are not signed in',
+    signedOutBody: 'Sign in to see the people in your organization.',
+    signIn: 'Sign in',
+    noOrganizationTitle: 'You are not part of an organization yet',
+    noOrganizationBody:
+      'If somebody gave you an invitation code, you can use it to join.',
+    useCode: 'Use an invitation code',
+    forbiddenTitle: 'You do not manage people here',
+    forbiddenBody:
+      'Ask an administrator of your organization if you need access to the directory.',
+    inviteHeading: 'Invite someone',
+    inviteFormLabel: 'invite form',
+    email: 'Email address',
+    emailPlaceholder: 'colleague@company.com',
+    role: 'Role',
+    createInvitation: 'Create invitation',
+    inviteFailed: 'Could not invite',
+    codePanelLabel: 'Invitation code',
+    /** `{email}` is emphasised, `{date}` is not — see formatParts. */
+    codeIntro:
+      'Give this code to {email}. It works once and expires on {date}.',
+    copyCode: 'Copy code',
+    done: 'Done',
+    /** `{role}` is the role template, already localized. */
+    codeWarning:
+      'We did not send this anywhere. Pass it on yourself, and keep it private — anyone holding it can join as {role}. You will not be able to see it again.',
+    invitations: 'Invitations',
+    loadingInvitations: 'Loading invitations',
+    noInvitations: 'No invitations yet.',
+    revoke: 'Revoke',
+    revokeQuestion: 'Revoke it?',
+    revokeFailed: 'Could not revoke',
+    members: 'Members',
+    loadingMembers: 'Loading members',
+    manage: 'Manage',
+    close: 'Close',
+  },
+  /** Invitation state, derived rather than stored — see `invitationState`. */
+  invitationState: {
+    expired: 'Expired',
+    pending: 'Pending',
+    accepted: 'Accepted',
+    revoked: 'Revoked',
+  },
+  memberAdmin: {
+    loadFailed: 'Load failed',
+    requestFailed: 'Request failed',
+    role: 'Role',
+    saveRole: 'Save role',
+    /** `{name}` is the member; `{role}` the new template. */
+    roleChanged: '{name} is now {role}.',
+    membershipGroup: 'Membership',
+    suspend: 'Suspend',
+    suspendQuestion: 'Suspend them?',
+    suspendSubject: 'the membership of {name}',
+    suspended: '{name} is suspended.',
+    reinstate: 'Reinstate',
+    reinstated: '{name} is active again.',
+    remove: 'Remove',
+    removeQuestion: 'Remove them from the organization?',
+    removeSubject: '{name} from the organization',
+    removed: '{name} was removed from the organization.',
+    delayNote:
+      'A membership change applies the next time they sign in or their session refreshes — up to fifteen minutes.',
+    branchesGroup: 'Branches',
+    branches: 'Branches',
+    archivedSuffix: ' (archived)',
+    saveBranches: 'Save branches',
+    branchesUpdated: 'Branches updated for {name}.',
+  },
+  importPanel: {
+    failed: 'Import failed',
+    templateDownloaded: 'Template downloaded.',
+    chooseFile: 'Choose a CSV file',
+    codesLabel: 'Invitation codes',
+    heading: 'Import from a file',
+    /** Said before they start: the same out-of-band delivery, multiplied. */
+    note: 'This creates an invitation for each row and sends nothing. You will get one code per person to pass on yourself, and you will not be able to see them again.',
+    downloadTemplate: 'Download template',
+    /** The column names are rendered as code — see formatParts. */
+    columnsHint:
+      'Columns: {columns}. Only {emailColumn} is required. A branch or department that does not already exist is reported as an error — nothing is created from a spelling.',
+    check: 'Check the file',
+    inviteOne: 'Invite {count} person',
+    inviteOther: 'Invite {count} people',
+    dryRunSummary:
+      '{total} row(s) checked: {invited} to invite, {skipped} already here, {failed} with problems. Nothing has been created yet.',
+    appliedSummary:
+      '{invited} invited, {skipped} skipped, {failed} with problems.',
+    line: 'Line {line}',
+    downloadFailures: 'Download the rows that failed',
+    codeIntro:
+      'One code per person. Copy them now — this is the only time they exist.',
+  },
+  organization: {
+    loadFailed: 'Load failed',
+    signedOutTitle: 'You are not signed in',
+    signedOutBody: 'Sign in to set up your organization.',
+    signIn: 'Sign in',
+    noOrganizationTitle: 'You are not part of an organization yet',
+    noOrganizationBody:
+      'If somebody gave you an invitation code, you can use it to join.',
+    useCode: 'Use an invitation code',
+    forbiddenTitle: 'You do not manage this organization',
+    forbiddenBody:
+      'Ask an administrator if you need to see or change its branches and support teams.',
+    addBranch: 'Add a branch',
+    branchFormLabel: 'branch form',
+    code: 'Code',
+    branchCodePlaceholder: 'store-12',
+    name: 'Name',
+    branchNamePlaceholder: 'Store 12',
+    registerBranch: 'Register branch',
+    registerFailed: 'Could not register it',
+    branches: 'Branches',
+    /** Two forms, like the member count. */
+    branchCountOne: '{count} branch',
+    branchCountOther: '{count} branches',
+    /** Said before the code is chosen, not after it cannot be changed. */
+    branchCodeHint:
+      'The code identifies this branch everywhere and cannot be changed later. The name can.',
+    teamCodeHint:
+      'The code identifies this team everywhere and cannot be changed later. A new team starts serving the whole organization; you can narrow it to certain branches afterwards.',
+    loadingBranches: 'Loading branches',
+    archived: 'Archived',
+    archive: 'Archive',
+    reopen: 'Reopen',
+    open: 'Open',
+    close: 'Close',
+    supportTeams: 'Support teams',
+    /** The ADR 0022 distinction, on the one screen showing both words. */
+    supportTeamsHint:
+      'A support team is the group that resolves tickets. It belongs to the organization rather than to a branch, so one team can serve every branch, several, or just one. This is not a department: a department says where somebody works, a support team says what they fix.',
+    addTeam: 'Add a support team',
+    teamFormLabel: 'support team form',
+    teamCodePlaceholder: 'it',
+    teamNamePlaceholder: 'IT support',
+    createTeam: 'Create support team',
+    createFailed: 'Could not create it',
+    loadingTeams: 'Loading support teams',
+    saveFailed: 'Could not save',
+  },
+  identityPanel: {
+    heading: 'Name',
+    formLabel: 'organization name form',
+    name: 'Organization name',
+    /** The slug is rendered as code beside it — see formatParts. */
+    hint: 'This is the name people see. Its internal key, {slug}, does not change — anything that already points at this organization keeps working.',
+    save: 'Save name',
+    failed: 'Could not save the name',
+  },
+  branchPanel: {
+    loadFailed: 'Load failed',
+    requestFailed: 'Request failed',
+    departments: 'Departments',
+    servicePoints: 'Service points',
+    loading: 'Loading…',
+    none: 'None yet.',
+    restore: 'Restore',
+    archive: 'Archive',
+    newDepartment: 'New department',
+    departmentPlaceholder: 'Electronics',
+    code: 'Code',
+    stationCodePlaceholder: 'cashier-2',
+    name: 'Name',
+    stationNamePlaceholder: 'Cashier station 2',
+  },
+  teamPanel: {
+    loadFailed: 'Load failed',
+    requestFailed: 'Request failed',
+    /** `{team}` is the team's name. */
+    peopleLabel: 'People in {team}',
+    people: 'People',
+    nobodyToAdd: 'Nobody to add yet.',
+    savePeople: 'Save people',
+    coverageLabel: 'Coverage of {team}',
+    coverage: 'Coverage',
+  },
+  ownershipPanel: {
+    heading: 'Ownership',
+    loadingPeople: 'Loading people',
+    handItTo: 'Hand it to',
+    choose: 'Choose a member…',
+    /** `{organization}` is the current organization's name. */
+    hint: 'They become the owner immediately, and you become an administrator — you stay in {organization} and keep every permission you have now. Only they will be able to transfer it after that.',
+    transfer: 'Transfer ownership',
+    /** `{person}` and `{organization}` are filled in by the caller. */
+    question: 'Give {person} ownership of {organization}?',
+    confirm: 'Yes, transfer it',
+    subject: 'Transfer ownership of {organization} to {person}',
+    failed: 'Could not transfer ownership',
+  },
   common: {
     /** Shown when a request fails and the server said nothing usable. */
     somethingWentWrong: 'Something went wrong',

@@ -45,9 +45,9 @@ async function parseError(response: Response): Promise<string> {
     if (Array.isArray(body.message)) {
       return body.message.join(', ');
     }
-    return body.message ?? 'Something went wrong';
+    return body.message ?? '';
   } catch {
-    return 'Something went wrong';
+    return '';
   }
 }
 

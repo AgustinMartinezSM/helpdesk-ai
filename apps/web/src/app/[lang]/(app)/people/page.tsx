@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useDictionary } from '../../../../components/dictionary-context';
+import { format, formatParts } from '../../../../lib/dictionaries';
+import type { ProductDictionary } from '../../../../lib/dictionaries/en-US';
 import { useAuth } from '../../../../components/auth-context';
 import { Button, ButtonLink } from '../../../../components/ui/button';
 import { Card } from '../../../../components/ui/card';
@@ -50,12 +52,25 @@ function RowSkeletons({ label }: { label: string }) {
   );
 }
 
-/** pending + expired reads as expired; the row keeps its stored status. */
-function invitationState(invitation: Invitation): string {
+/**
+ * pending + expired reads as expired; the row keeps its stored status.
+ *
+ * Takes the dictionary rather than reading a context: it is module-level, and
+ * making it a hook to reach one would be turning a pure mapping into a
+ * component concern (same reasoning as roleLabel).
+ */
+function invitationState(
+  dict: ProductDictionary,
+  invitation: Invitation,
+): string {
   if (invitation.status === 'pending') {
-    return invitation.expired ? 'Expired' : 'Pending';
+    return invitation.expired
+      ? dict.invitationState.expired
+      : dict.invitationState.pending;
   }
-  return invitation.status === 'accepted' ? 'Accepted' : 'Revoked';
+  return invitation.status === 'accepted'
+    ? dict.invitationState.accepted
+    : dict.invitationState.revoked;
 }
 
 export default function PeoplePage() {
@@ -104,7 +119,11 @@ export default function PeoplePage() {
       );
       setPeopleError(null);
     } catch (error) {
-      setPeopleError(error instanceof Error ? error.message : 'Load failed');
+      setPeopleError(
+        error instanceof Error && error.message
+          ? error.message
+          : dict.people.loadFailed,
+      );
     }
   }, [accessToken, canRead, canAdminister]);
 
@@ -133,7 +152,9 @@ export default function PeoplePage() {
       // was demoted within the last access-token lifetime. Show the message
       // rather than an impossible state (ADR 0020).
       setInvitationsError(
-        error instanceof Error ? error.message : 'Load failed',
+        error instanceof Error && error.message
+          ? error.message
+          : dict.people.loadFailed,
       );
     }
   }, [accessToken, canInvite]);
@@ -194,7 +215,11 @@ export default function PeoplePage() {
       setNote(`Invitation created for ${invitation.inviteeEmail}.`);
       await loadInvitations();
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : 'Could not invite');
+      setFormError(
+        error instanceof Error && error.message
+          ? error.message
+          : dict.people.inviteFailed,
+      );
     } finally {
       setSubmitting(false);
     }
@@ -211,7 +236,9 @@ export default function PeoplePage() {
       await loadInvitations();
     } catch (error) {
       setInvitationsError(
-        error instanceof Error ? error.message : 'Could not revoke',
+        error instanceof Error && error.message
+          ? error.message
+          : dict.people.revokeFailed,
       );
     } finally {
       setRevoking(null);
@@ -219,16 +246,16 @@ export default function PeoplePage() {
   }
 
   if (status === 'loading') {
-    return <RowSkeletons label="Loading people" />;
+    return <RowSkeletons label={dict.people.loading} />;
   }
 
   if (status === 'anonymous' || !session) {
     return (
       <EmptyState
         icon={<LockIcon size={22} />}
-        title="You are not signed in"
-        hint="Sign in to see the people in your organization."
-        action={<ButtonLink href="/login">Sign in</ButtonLink>}
+        title={dict.people.signedOutTitle}
+        hint={dict.people.signedOutBody}
+        action={<ButtonLink href="/login">{dict.people.signIn}</ButtonLink>}
       />
     );
   }
@@ -239,9 +266,9 @@ export default function PeoplePage() {
     return (
       <EmptyState
         icon={<UsersIcon size={22} />}
-        title="You are not part of an organization yet"
-        hint="If somebody gave you an invitation code, you can use it to join."
-        action={<ButtonLink href="/join">Use an invitation code</ButtonLink>}
+        title={dict.people.noOrganizationTitle}
+        hint={dict.people.noOrganizationBody}
+        action={<ButtonLink href="/join">{dict.people.useCode}</ButtonLink>}
       />
     );
   }
@@ -252,8 +279,8 @@ export default function PeoplePage() {
     return (
       <EmptyState
         icon={<LockIcon size={22} />}
-        title="You do not manage people here"
-        hint="Ask an administrator of your organization if you need access to the directory."
+        title={dict.people.forbiddenTitle}
+        hint={dict.people.forbiddenBody}
       />
     );
   }
@@ -265,10 +292,15 @@ export default function PeoplePage() {
       </p>
 
       <header className={styles.header}>
-        <h1 className={styles.title}>People</h1>
+        <h1 className={styles.title}>{dict.people.title}</h1>
         {people ? (
           <span className={styles.count}>
-            {people.length} {people.length === 1 ? 'member' : 'members'}
+            {format(
+              people.length === 1
+                ? dict.people.countOne
+                : dict.people.countOther,
+              { count: people.length },
+            )}
           </span>
         ) : null}
       </header>
@@ -277,24 +309,24 @@ export default function PeoplePage() {
         <Card className={styles.inviteCard}>
           <h2 className={styles.sectionTitle}>
             <UserPlusIcon size={17} />
-            Invite someone
+            {dict.people.inviteHeading}
           </h2>
           <form
             className={styles.inviteForm}
-            aria-label="invite form"
+            aria-label={dict.people.inviteFormLabel}
             onSubmit={(event) => void submitInvite(event)}
           >
             <Input
               id="invitee-email"
-              label="Email address"
+              label={dict.people.email}
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="colleague@company.com"
+              placeholder={dict.people.emailPlaceholder}
             />
             <Select
               id="invitee-role"
-              label="Role"
+              label={dict.people.role}
               value={template}
               onChange={(event) => setTemplate(event.target.value)}
             >
@@ -310,7 +342,7 @@ export default function PeoplePage() {
               loading={submitting}
               className={styles.submit}
             >
-              Create invitation
+              {dict.people.createInvitation}
             </Button>
           </form>
 
@@ -318,23 +350,31 @@ export default function PeoplePage() {
             <div
               className={styles.codePanel}
               role="group"
-              aria-label="Invitation code"
+              aria-label={dict.people.codePanelLabel}
             >
               <p className={styles.codeIntro}>
-                Give this code to <strong>{issued.inviteeEmail}</strong>. It
-                works once and expires on{' '}
-                {new Date(issued.expiresAt).toLocaleDateString()}.
+                {formatParts(dict.people.codeIntro).map((piece, index) =>
+                  'text' in piece ? (
+                    <span key={index}>{piece.text}</span>
+                  ) : piece.slot === 'email' ? (
+                    <strong key={index}>{issued.inviteeEmail}</strong>
+                  ) : (
+                    <span key={index}>
+                      {new Date(issued.expiresAt).toLocaleDateString()}
+                    </span>
+                  ),
+                )}
               </p>
               <code className={styles.code}>{issued.code}</code>
               <div className={styles.codeActions}>
-                <CopyButton value={issued.code} label="Copy code" />
+                <CopyButton value={issued.code} label={dict.people.copyCode} />
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
                   onClick={() => setIssued(null)}
                 >
-                  Done
+                  {dict.people.done}
                 </Button>
               </div>
               {/* The platform sends nothing. Saying so is not a disclaimer,
@@ -343,10 +383,9 @@ export default function PeoplePage() {
                   the invitee waiting for one. */}
               <p className={styles.codeWarning}>
                 <MailIcon size={14} />
-                We did not send this anywhere. Pass it on yourself, and keep it
-                private — anyone holding it can join as{' '}
-                {roleLabel(dict, issued.roleTemplate)}. You will not be able to
-                see it again.
+                {format(dict.people.codeWarning, {
+                  role: roleLabel(dict, issued.roleTemplate),
+                })}
               </p>
             </div>
           ) : null}
@@ -366,14 +405,17 @@ export default function PeoplePage() {
       ) : null}
 
       {canInvite ? (
-        <section className={styles.section} aria-label="Invitations">
-          <h2 className={styles.sectionTitle}>Invitations</h2>
+        <section
+          className={styles.section}
+          aria-label={dict.people.invitations}
+        >
+          <h2 className={styles.sectionTitle}>{dict.people.invitations}</h2>
           {invitationsError ? (
             <FormError>{invitationsError}</FormError>
           ) : invitations === null ? (
-            <RowSkeletons label="Loading invitations" />
+            <RowSkeletons label={dict.people.loadingInvitations} />
           ) : invitations.length === 0 ? (
-            <p className={styles.empty}>No invitations yet.</p>
+            <p className={styles.empty}>{dict.people.noInvitations}</p>
           ) : (
             <ul className={styles.list}>
               {invitations.map((invitation) => (
@@ -385,13 +427,13 @@ export default function PeoplePage() {
                       </span>
                       <span className={styles.meta}>
                         {roleLabel(dict, invitation.roleTemplate)} ·{' '}
-                        {invitationState(invitation)}
+                        {invitationState(dict, invitation)}
                       </span>
                     </div>
                     {invitation.status === 'pending' ? (
                       <ConfirmAction
-                        label="Revoke"
-                        question="Revoke it?"
+                        label={dict.people.revoke}
+                        question={dict.people.revokeQuestion}
                         confirmLabel="Revoke"
                         describedSubject={`the invitation for ${invitation.inviteeEmail}`}
                         loading={revoking === invitation.id}
@@ -407,12 +449,12 @@ export default function PeoplePage() {
       ) : null}
 
       {canRead ? (
-        <section className={styles.section} aria-label="Members">
-          <h2 className={styles.sectionTitle}>Members</h2>
+        <section className={styles.section} aria-label={dict.people.members}>
+          <h2 className={styles.sectionTitle}>{dict.people.members}</h2>
           {peopleError ? (
             <FormError>{peopleError}</FormError>
           ) : people === null ? (
-            <RowSkeletons label="Loading members" />
+            <RowSkeletons label={dict.people.loadingMembers} />
           ) : people.length === 0 ? (
             <p className={styles.empty}>
               Nobody else is here yet. Invitations you create will show above
@@ -436,7 +478,7 @@ export default function PeoplePage() {
                         <div className={styles.rowActions}>
                           {memberStatus !== 'active' ? (
                             <span className={styles.statusTag}>
-                              {statusLabel(memberStatus)}
+                              {statusLabel(dict, memberStatus)}
                             </span>
                           ) : null}
                           <span className={styles.role}>
@@ -460,7 +502,9 @@ export default function PeoplePage() {
                                 )
                               }
                             >
-                              {managing === person.userId ? 'Close' : 'Manage'}
+                              {managing === person.userId
+                                ? dict.people.close
+                                : dict.people.manage}
                             </Button>
                           ) : null}
                         </div>

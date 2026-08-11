@@ -100,7 +100,8 @@ async function call<T>(
   });
 
   if (!response.ok) {
-    let message = 'Something went wrong';
+    // See the note above call(): no invented prose.
+    let message = '';
     try {
       const parsed = (await response.json()) as { message?: string | string[] };
       // Two shapes reach here: a validation pipe answers with string[], a

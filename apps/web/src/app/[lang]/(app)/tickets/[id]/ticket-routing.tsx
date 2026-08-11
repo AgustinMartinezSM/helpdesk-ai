@@ -114,7 +114,11 @@ export function TicketRouting({
       // The server answers one generic 422 for archived, foreign, out of
       // scope and branchless-ticket alike. Render its message; guessing which
       // one it was would put words in its mouth.
-      setError(failure instanceof Error ? failure.message : 'Could not route');
+      setError(
+        failure instanceof Error && failure.message
+          ? failure.message
+          : 'Could not route',
+      );
     } finally {
       setBusy(false);
     }

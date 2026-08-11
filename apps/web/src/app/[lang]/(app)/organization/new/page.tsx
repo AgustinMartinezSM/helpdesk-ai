@@ -67,7 +67,9 @@ export default function NewOrganizationPage() {
       setCreated({ name: organization.name });
     } catch (cause) {
       setError(
-        cause instanceof Error ? cause.message : dict.common.somethingWentWrong,
+        cause instanceof Error && cause.message
+          ? cause.message
+          : dict.common.somethingWentWrong,
       );
     } finally {
       setSubmitting(false);

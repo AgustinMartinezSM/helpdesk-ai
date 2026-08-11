@@ -98,7 +98,9 @@ export function AiSuggestions({
       setPanelError(null);
     } catch (error) {
       setPanelError(
-        error instanceof Error ? error.message : 'AI assistance is unavailable',
+        error instanceof Error && error.message
+          ? error.message
+          : 'AI assistance is unavailable',
       );
     }
   }, [accessToken, ticketId]);
@@ -122,7 +124,7 @@ export function AiSuggestions({
         [task]: {
           loading: false,
           error:
-            error instanceof Error
+            error instanceof Error && error.message
               ? error.message
               : 'The suggestion could not be generated',
         },

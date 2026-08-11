@@ -178,7 +178,7 @@ export default function NewTicketPage() {
         forgetLocation();
       }
       setError(
-        submitError instanceof Error
+        submitError instanceof Error && submitError.message
           ? submitError.message
           : dict.newTicket.failed,
       );
