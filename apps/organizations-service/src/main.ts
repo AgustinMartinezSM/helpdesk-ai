@@ -1,8 +1,8 @@
 import helmet from 'helmet';
-import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { validateEnv } from '@helpdesk-ai/configuration';
+import { createValidationPipe } from '@helpdesk-ai/configuration/http';
 import {
   correlationMiddleware,
   Logger,
@@ -25,13 +25,7 @@ async function bootstrap(): Promise<void> {
   app.useGlobalInterceptors(new LoggerErrorInterceptor());
   app.use(correlationMiddleware);
   app.use(helmet());
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  );
+  app.useGlobalPipes(createValidationPipe());
   // CORS stays intentionally OFF even though the gateway routes
   // /api/organizations here from Sprint 9.8 (ADR 0019): the browser path is
   // web → web-bff → gateway, server to server from there on, so no page ever

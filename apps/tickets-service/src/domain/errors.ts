@@ -1,4 +1,16 @@
 export abstract class TicketDomainError extends Error {
+  /**
+   * A STABLE identifier for this failure, emitted beside the English
+   * message so a client can say the same thing in its own language
+   * (Sprint 10.9). Abstract on purpose: a new error class that forgets one
+   * does not compile, which is the only version of this rule that a future
+   * sprint cannot quietly skip.
+   *
+   * The message stays, and stays English. It is what a developer reads in a
+   * log and what a client falls back to when it does not know the code.
+   */
+  abstract readonly code: string;
+
   protected constructor(message: string) {
     super(message);
     this.name = new.target.name;
@@ -10,18 +22,24 @@ export abstract class TicketDomainError extends Error {
  * answering 403 would confirm the ticket exists, 404 does not.
  */
 export class TicketNotFoundError extends TicketDomainError {
+  readonly code = 'tickets.ticket_not_found';
+
   constructor() {
     super('Ticket not found');
   }
 }
 
 export class ForbiddenTicketActionError extends TicketDomainError {
+  readonly code = 'tickets.forbidden_ticket_action';
+
   constructor() {
     super('You are not allowed to perform this action on the ticket');
   }
 }
 
 export class InvalidStatusTransitionError extends TicketDomainError {
+  readonly code = 'tickets.invalid_status_transition';
+
   constructor(from: string, to: string) {
     super(`A ticket cannot move from '${from}' to '${to}'`);
   }
@@ -38,6 +56,8 @@ export class InvalidStatusTransitionError extends TicketDomainError {
  * like a guessed id.
  */
 export class InvalidAssigneeError extends TicketDomainError {
+  readonly code = 'tickets.invalid_assignee';
+
   constructor() {
     super(
       'The assignee is not an active member who can hold tickets in this organization',
@@ -51,6 +71,8 @@ export class InvalidAssigneeError extends TicketDomainError {
  * assignment is recoverable, a cross-tenant assignment is not.
  */
 export class MembershipVerificationUnavailableError extends TicketDomainError {
+  readonly code = 'tickets.membership_verification_unavailable';
+
   constructor() {
     super('Assignment is temporarily unavailable; try again shortly');
   }
@@ -66,6 +88,8 @@ export class MembershipVerificationUnavailableError extends TicketDomainError {
  * projection, so the cross-tenant case answers exactly like a typo.
  */
 export class InvalidBranchError extends TicketDomainError {
+  readonly code = 'tickets.invalid_branch';
+
   constructor() {
     super('The branch cannot receive tickets in this organization');
   }
@@ -80,6 +104,8 @@ export class InvalidBranchError extends TicketDomainError {
  * means something inside its branch (ADR 0016).
  */
 export class InvalidStationError extends TicketDomainError {
+  readonly code = 'tickets.invalid_station';
+
   constructor() {
     super('The station cannot receive tickets under this branch');
   }
@@ -95,6 +121,8 @@ export class InvalidStationError extends TicketDomainError {
  * into an oracle for another tenant's team ids.
  */
 export class InvalidTeamContextError extends TicketDomainError {
+  readonly code = 'tickets.invalid_team_context';
+
   constructor() {
     super('The support team cannot receive this ticket');
   }
@@ -106,6 +134,8 @@ export class InvalidTeamContextError extends TicketDomainError {
  * the picker's 404 hides existence exactly as the ticket read's does.
  */
 export class BranchNotFoundError extends TicketDomainError {
+  readonly code = 'tickets.branch_not_found';
+
   constructor() {
     super('Branch not found');
   }

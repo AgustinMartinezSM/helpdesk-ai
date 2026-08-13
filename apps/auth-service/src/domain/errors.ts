@@ -4,6 +4,18 @@
  * must stay out of these messages.
  */
 export abstract class AuthDomainError extends Error {
+  /**
+   * A STABLE identifier for this failure, emitted beside the English
+   * message so a client can say the same thing in its own language
+   * (Sprint 10.9). Abstract on purpose: a new error class that forgets one
+   * does not compile, which is the only version of this rule that a future
+   * sprint cannot quietly skip.
+   *
+   * The message stays, and stays English. It is what a developer reads in a
+   * log and what a client falls back to when it does not know the code.
+   */
+  abstract readonly code: string;
+
   protected constructor(message: string) {
     super(message);
     this.name = new.target.name;
@@ -11,12 +23,16 @@ export abstract class AuthDomainError extends Error {
 }
 
 export class EmailAlreadyRegisteredError extends AuthDomainError {
+  readonly code = 'auth.email_already_registered';
+
   constructor() {
     super('An account with this email already exists');
   }
 }
 
 export class InvalidCredentialsError extends AuthDomainError {
+  readonly code = 'auth.invalid_credentials';
+
   constructor() {
     // Deliberately identical for unknown email and wrong password:
     // login must not reveal which accounts exist.
@@ -25,6 +41,8 @@ export class InvalidCredentialsError extends AuthDomainError {
 }
 
 export class InvalidRefreshTokenError extends AuthDomainError {
+  readonly code = 'auth.invalid_refresh_token';
+
   constructor() {
     super('Refresh token is invalid or expired');
   }
@@ -36,6 +54,8 @@ export class InvalidRefreshTokenError extends AuthDomainError {
  * are revoked as a precaution.
  */
 export class RefreshTokenReuseError extends AuthDomainError {
+  readonly code = 'auth.refresh_token_reuse';
+
   constructor() {
     super('Refresh token is invalid or expired');
   }
@@ -57,6 +77,8 @@ export class RefreshTokenReuseError extends AuthDomainError {
  * a password that works.
  */
 export class TenantContextUnavailableError extends AuthDomainError {
+  readonly code = 'auth.tenant_context_unavailable';
+
   constructor() {
     super('Sign-in is temporarily unavailable. Please try again.');
   }
@@ -77,6 +99,8 @@ export class TenantContextUnavailableError extends AuthDomainError {
  * and their session is fine, so it is not a credential failure either.
  */
 export class OrganizationNotAvailableError extends AuthDomainError {
+  readonly code = 'auth.organization_not_available';
+
   constructor() {
     super('That organization is not available to this account');
   }

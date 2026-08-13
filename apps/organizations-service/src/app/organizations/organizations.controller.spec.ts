@@ -658,6 +658,15 @@ describe('Organization identity HTTP API (fakes, real JWT verification)', () => 
       // And it says nothing about the organization the foreign member is
       // actually in.
       expect(foreign.body.message).not.toContain(BOOTSTRAP_ID);
+      /**
+       * The CODE has to keep the same secret (Sprint 10.9). It exists so a
+       * client can say this in its own language, which means it is as visible
+       * as the prose — and two different codes here would tell a caller apart
+       * "belongs to another tenant" from "no such person" while the sentences
+       * carefully did not. The code channel cannot be the one that leaks.
+       */
+      expect(foreign.body.code).toBe(stranger.body.code);
+      expect(foreign.body.code).toBe('organizations.membership_not_found');
     });
 
     it('answers 400 for a target that is not a uuid', async () => {

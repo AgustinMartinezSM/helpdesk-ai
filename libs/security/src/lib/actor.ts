@@ -70,6 +70,14 @@ export function hasPermission(
  * "this person belongs nowhere" is a real answer and still produces a token.
  */
 export class NoOrganizationContextError extends Error {
+  /**
+   * The one shared failure code, and the only one not owned by a service's
+   * own domain (Sprint 10.9). It is `security.` rather than any service's
+   * prefix because SIX filters catch this same class by name — a code naming
+   * whichever service happened to throw would make one fact look like six.
+   */
+  readonly code = 'security.no_organization_context';
+
   constructor() {
     super('Your account is not part of an organization yet');
     this.name = new.target.name;

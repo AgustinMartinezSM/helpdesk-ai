@@ -1,8 +1,8 @@
 import helmet from 'helmet';
-import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { validateEnv } from '@helpdesk-ai/configuration';
+import { createValidationPipe } from '@helpdesk-ai/configuration/http';
 import {
   correlationMiddleware,
   Logger,
@@ -25,13 +25,7 @@ async function bootstrap(): Promise<void> {
   app.useGlobalInterceptors(new LoggerErrorInterceptor());
   app.use(correlationMiddleware);
   app.use(helmet());
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  );
+  app.useGlobalPipes(createValidationPipe());
   // CORS is intentionally NOT enabled: only the api-gateway calls this
   // service, server to server. Browsers never reach it directly.
   app.enableShutdownHooks();

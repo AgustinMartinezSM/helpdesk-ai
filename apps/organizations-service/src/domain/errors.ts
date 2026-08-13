@@ -1,6 +1,18 @@
 import type { MembershipStatus } from './membership';
 
 export abstract class OrganizationDomainError extends Error {
+  /**
+   * A STABLE identifier for this failure, emitted beside the English
+   * message so a client can say the same thing in its own language
+   * (Sprint 10.9). Abstract on purpose: a new error class that forgets one
+   * does not compile, which is the only version of this rule that a future
+   * sprint cannot quietly skip.
+   *
+   * The message stays, and stays English. It is what a developer reads in a
+   * log and what a client falls back to when it does not know the code.
+   */
+  abstract readonly code: string;
+
   protected constructor(message: string) {
     super(message);
     this.name = new.target.name;
@@ -16,12 +28,16 @@ export abstract class OrganizationDomainError extends Error {
  * database has never seen.
  */
 export class OrganizationNotFoundError extends OrganizationDomainError {
+  readonly code = 'organizations.organization_not_found';
+
   constructor(slugOrId: string) {
     super(`organization "${slugOrId}" not found`);
   }
 }
 
 export class MembershipNotFoundError extends OrganizationDomainError {
+  readonly code = 'organizations.membership_not_found';
+
   constructor(organizationId: string, userId: string) {
     super(
       `user "${userId}" has no membership in organization "${organizationId}"`,
@@ -48,6 +64,8 @@ export class MembershipNotFoundError extends OrganizationDomainError {
  * self-loops, so "already there" is a stale caller, not a success.
  */
 export class InvalidMembershipTransitionError extends OrganizationDomainError {
+  readonly code = 'organizations.invalid_membership_transition';
+
   constructor(from: MembershipStatus, to: MembershipStatus) {
     super(`membership status cannot change from "${from}" to "${to}"`);
   }
@@ -69,6 +87,8 @@ export class InvalidMembershipTransitionError extends OrganizationDomainError {
  * that gets forgotten.
  */
 export class ForbiddenMembershipActionError extends OrganizationDomainError {
+  readonly code = 'organizations.forbidden_membership_action';
+
   constructor() {
     super('you are not allowed to manage memberships here');
   }
@@ -84,6 +104,8 @@ export class ForbiddenMembershipActionError extends OrganizationDomainError {
  * requests; making the bad state unreachable does not (ADR 0021).
  */
 export class SelfMembershipAdministrationError extends OrganizationDomainError {
+  readonly code = 'organizations.self_membership_administration';
+
   constructor() {
     super('you cannot change your own membership');
   }
@@ -99,6 +121,8 @@ export class SelfMembershipAdministrationError extends OrganizationDomainError {
  * the directory.
  */
 export class MembershipNotAdministrableError extends OrganizationDomainError {
+  readonly code = 'organizations.membership_not_administrable';
+
   constructor(template: string) {
     super(`you cannot manage a member whose role template is "${template}"`);
   }
@@ -113,6 +137,8 @@ export class MembershipNotAdministrableError extends OrganizationDomainError {
 
 /** Raised when the actor's token carries no `teams.manage`. */
 export class ForbiddenTeamActionError extends OrganizationDomainError {
+  readonly code = 'organizations.forbidden_team_action';
+
   constructor() {
     super('you are not allowed to manage support teams here');
   }
@@ -124,6 +150,8 @@ export class ForbiddenTeamActionError extends OrganizationDomainError {
  * team with this id is the leak.
  */
 export class SupportTeamNotFoundError extends OrganizationDomainError {
+  readonly code = 'organizations.support_team_not_found';
+
   constructor(organizationId: string, teamId: string) {
     super(
       `support team "${teamId}" not found in organization "${organizationId}"`,
@@ -132,6 +160,8 @@ export class SupportTeamNotFoundError extends OrganizationDomainError {
 }
 
 export class DuplicateSupportTeamCodeError extends OrganizationDomainError {
+  readonly code = 'organizations.duplicate_support_team_code';
+
   constructor(organizationId: string, code: string) {
     super(
       `organization "${organizationId}" already has a support team with code "${code}"`,
@@ -148,6 +178,8 @@ export class DuplicateSupportTeamCodeError extends OrganizationDomainError {
  * them together would produce an error that lies about which one applied.
  */
 export class ForbiddenStructureActionError extends OrganizationDomainError {
+  readonly code = 'organizations.forbidden_structure_action';
+
   constructor() {
     super('you are not allowed to manage this organization structure');
   }
@@ -161,12 +193,16 @@ export class ForbiddenStructureActionError extends OrganizationDomainError {
 // ---------------------------------------------------------------------------
 
 export class BranchNotFoundError extends OrganizationDomainError {
+  readonly code = 'organizations.branch_not_found';
+
   constructor(organizationId: string, branchId: string) {
     super(`branch "${branchId}" not found in organization "${organizationId}"`);
   }
 }
 
 export class DuplicateBranchCodeError extends OrganizationDomainError {
+  readonly code = 'organizations.duplicate_branch_code';
+
   constructor(organizationId: string, code: string) {
     super(
       `organization "${organizationId}" already has a branch with code "${code}"`,
@@ -175,6 +211,8 @@ export class DuplicateBranchCodeError extends OrganizationDomainError {
 }
 
 export class DepartmentNotFoundError extends OrganizationDomainError {
+  readonly code = 'organizations.department_not_found';
+
   constructor(organizationId: string, departmentId: string) {
     super(
       `department "${departmentId}" not found in organization "${organizationId}"`,
@@ -183,12 +221,16 @@ export class DepartmentNotFoundError extends OrganizationDomainError {
 }
 
 export class DuplicateDepartmentNameError extends OrganizationDomainError {
+  readonly code = 'organizations.duplicate_department_name';
+
   constructor(branchId: string, name: string) {
     super(`branch "${branchId}" already has a department named "${name}"`);
   }
 }
 
 export class StationNotFoundError extends OrganizationDomainError {
+  readonly code = 'organizations.station_not_found';
+
   constructor(organizationId: string, stationId: string) {
     super(
       `station "${stationId}" not found in organization "${organizationId}"`,
@@ -197,6 +239,8 @@ export class StationNotFoundError extends OrganizationDomainError {
 }
 
 export class DuplicateStationCodeError extends OrganizationDomainError {
+  readonly code = 'organizations.duplicate_station_code';
+
   constructor(branchId: string, code: string) {
     super(`branch "${branchId}" already has a station with code "${code}"`);
   }
@@ -208,6 +252,8 @@ export class DuplicateStationCodeError extends OrganizationDomainError {
  * callers that never went through HTTP validation.
  */
 export class InvalidRoleTemplateError extends OrganizationDomainError {
+  readonly code = 'organizations.invalid_role_template';
+
   constructor(template: string) {
     super(`"${template}" is not a role template`);
   }
@@ -230,6 +276,8 @@ export class InvalidRoleTemplateError extends OrganizationDomainError {
 // ---------------------------------------------------------------------------
 
 export class InvitationNotFoundError extends OrganizationDomainError {
+  readonly code = 'organizations.invitation_not_found';
+
   constructor() {
     super('invitation not found');
   }
@@ -242,12 +290,16 @@ export class InvitationNotFoundError extends OrganizationDomainError {
  * that has to be remembered per route is a guard that gets forgotten.
  */
 export class ForbiddenInvitationActionError extends OrganizationDomainError {
+  readonly code = 'organizations.forbidden_invitation_action';
+
   constructor() {
     super('you are not allowed to manage invitations here');
   }
 }
 
 export class InvitationNotRedeemableError extends OrganizationDomainError {
+  readonly code = 'organizations.invitation_not_redeemable';
+
   constructor() {
     super('this invitation cannot be used');
   }
@@ -263,6 +315,8 @@ export class InvitationNotRedeemableError extends OrganizationDomainError {
  * could not deduce. It deliberately never names the address it expected.
  */
 export class InvitationAddresseeMismatchError extends OrganizationDomainError {
+  readonly code = 'organizations.invitation_addressee_mismatch';
+
   constructor() {
     super('this invitation was sent to a different address');
   }
@@ -274,6 +328,8 @@ export class InvitationAddresseeMismatchError extends OrganizationDomainError {
  * advisory under concurrency — the database refuses the second one.
  */
 export class DuplicatePendingInvitationError extends OrganizationDomainError {
+  readonly code = 'organizations.duplicate_pending_invitation';
+
   constructor(organizationId: string) {
     super(
       `organization "${organizationId}" already has a pending invitation for that address`,
@@ -288,6 +344,8 @@ export class DuplicatePendingInvitationError extends OrganizationDomainError {
  * leaks nothing and refusing silently would be unhelpful.
  */
 export class RoleTemplateNotGrantableError extends OrganizationDomainError {
+  readonly code = 'organizations.role_template_not_grantable';
+
   constructor(template: string) {
     super(`you cannot grant the role template "${template}"`);
   }
@@ -302,6 +360,8 @@ export class RoleTemplateNotGrantableError extends OrganizationDomainError {
  * a non-change.
  */
 export class SameRoleTemplateError extends OrganizationDomainError {
+  readonly code = 'organizations.same_role_template';
+
   constructor(template: string) {
     super(`membership already has the role template "${template}"`);
   }
@@ -335,6 +395,8 @@ export class SameRoleTemplateError extends OrganizationDomainError {
  * case rather than a route decorator, per ADR 0015 rule 1.
  */
 export class ForbiddenOrganizationActionError extends OrganizationDomainError {
+  readonly code = 'organizations.forbidden_organization_action';
+
   constructor() {
     super('you are not allowed to change this organization');
   }
@@ -354,6 +416,8 @@ export class ForbiddenOrganizationActionError extends OrganizationDomainError {
  * be a provisioning fault rather than a transfer to honour.
  */
 export class NotOrganizationOwnerError extends OrganizationDomainError {
+  readonly code = 'organizations.not_organization_owner';
+
   constructor() {
     super("only this organization's owner can transfer ownership");
   }
@@ -369,6 +433,8 @@ export class NotOrganizationOwnerError extends OrganizationDomainError {
  * living on an endpoint that has no business teaching it.
  */
 export class OwnershipTargetNotEligibleError extends OrganizationDomainError {
+  readonly code = 'organizations.ownership_target_not_eligible';
+
   constructor() {
     super(
       'ownership can only be transferred to an active member of this organization',
@@ -386,6 +452,8 @@ export class OwnershipTargetNotEligibleError extends OrganizationDomainError {
  * this organization".
  */
 export class OwnershipAlreadyHeldError extends OrganizationDomainError {
+  readonly code = 'organizations.ownership_already_held';
+
   constructor() {
     super('that person already owns this organization');
   }
@@ -401,6 +469,8 @@ export class OwnershipAlreadyHeldError extends OrganizationDomainError {
  * the same stale picture.
  */
 export class OwnershipTransferConflictError extends OrganizationDomainError {
+  readonly code = 'organizations.ownership_transfer_conflict';
+
   constructor() {
     super(
       "this organization's ownership changed while you were deciding; read it again and start over",

@@ -16,6 +16,18 @@ import { redactSecrets } from './redaction';
  * `describeExternalError`.
  */
 export abstract class AiDomainError extends Error {
+  /**
+   * A STABLE identifier for this failure, emitted beside the English
+   * message so a client can say the same thing in its own language
+   * (Sprint 10.9). Abstract on purpose: a new error class that forgets one
+   * does not compile, which is the only version of this rule that a future
+   * sprint cannot quietly skip.
+   *
+   * The message stays, and stays English. It is what a developer reads in a
+   * log and what a client falls back to when it does not know the code.
+   */
+  abstract readonly code: string;
+
   protected constructor(message: string) {
     super(redactSecrets(message));
     this.name = new.target.name;
@@ -29,6 +41,8 @@ export abstract class AiDomainError extends Error {
  * transport reaches it.
  */
 export class ForbiddenAiActionError extends AiDomainError {
+  readonly code = 'ai.forbidden_ai_action';
+
   constructor() {
     super('AI suggestions are available to staff only');
   }
@@ -41,6 +55,8 @@ export class ForbiddenAiActionError extends AiDomainError {
  * become the side channel that does.
  */
 export class TicketNotFoundError extends AiDomainError {
+  readonly code = 'ai.ticket_not_found';
+
   constructor() {
     super('ticket not found');
   }
@@ -53,6 +69,8 @@ export class TicketNotFoundError extends AiDomainError {
  * than no suggestion.
  */
 export class TicketSourceUnavailableError extends AiDomainError {
+  readonly code = 'ai.ticket_source_unavailable';
+
   constructor(detail: string) {
     super(`ticket content is temporarily unavailable (${detail})`);
   }
@@ -64,6 +82,8 @@ export class TicketSourceUnavailableError extends AiDomainError {
  * fault.
  */
 export class TicketAccessUnauthorizedError extends AiDomainError {
+  readonly code = 'ai.ticket_access_unauthorized';
+
   constructor() {
     super('the access token was rejected while reading the ticket');
   }
@@ -71,6 +91,8 @@ export class TicketAccessUnauthorizedError extends AiDomainError {
 
 /** The provider failed, timed out, or is misconfigured. */
 export class ProviderUnavailableError extends AiDomainError {
+  readonly code = 'ai.provider_unavailable';
+
   constructor(provider: string, detail: string) {
     super(`the ${provider} provider could not answer (${detail})`);
   }
@@ -83,6 +105,8 @@ export class ProviderUnavailableError extends AiDomainError {
  * prompt problem, and conflating them hides both.
  */
 export class ProviderOutputError extends AiDomainError {
+  readonly code = 'ai.provider_output';
+
   constructor(provider: string, task: string, detail: string) {
     super(`the ${provider} provider answered ${task} off-schema (${detail})`);
   }

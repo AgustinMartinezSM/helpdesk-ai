@@ -13,10 +13,19 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
+    },
+    "./http": {
+      "@helpdesk-ai/source": "./src/lib/validation-pipe.ts",
+      "types": "./dist/lib/validation-pipe.d.ts",
+      "import": "./dist/lib/validation-pipe.js",
+      "default": "./dist/lib/validation-pipe.js"
     }
   },
   "dependencies": {
     "tslib": "^2.3.0",
     "zod": "^4.4.3"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "*"
   }
 }
