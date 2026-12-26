@@ -1,5 +1,6 @@
 'use client';
 
+import { describeError } from '../../../../lib/api-error';
 import { formatDate } from '../../../../lib/format';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useDictionary } from '../../../../components/dictionary-context';
@@ -120,11 +121,7 @@ export default function PeoplePage() {
       );
       setPeopleError(null);
     } catch (error) {
-      setPeopleError(
-        error instanceof Error && error.message
-          ? error.message
-          : dict.people.loadFailed,
-      );
+      setPeopleError(describeError(dict, error, dict.people.loadFailed));
     }
   }, [accessToken, canRead, canAdminister]);
 
@@ -152,11 +149,7 @@ export default function PeoplePage() {
       // A 403 lands here when the permission snapshot is stale — the person
       // was demoted within the last access-token lifetime. Show the message
       // rather than an impossible state (ADR 0020).
-      setInvitationsError(
-        error instanceof Error && error.message
-          ? error.message
-          : dict.people.loadFailed,
-      );
+      setInvitationsError(describeError(dict, error, dict.people.loadFailed));
     }
   }, [accessToken, canInvite]);
 
@@ -220,11 +213,7 @@ export default function PeoplePage() {
       );
       await loadInvitations();
     } catch (error) {
-      setFormError(
-        error instanceof Error && error.message
-          ? error.message
-          : dict.people.inviteFailed,
-      );
+      setFormError(describeError(dict, error, dict.people.inviteFailed));
     } finally {
       setSubmitting(false);
     }
@@ -244,11 +233,7 @@ export default function PeoplePage() {
       );
       await loadInvitations();
     } catch (error) {
-      setInvitationsError(
-        error instanceof Error && error.message
-          ? error.message
-          : dict.people.revokeFailed,
-      );
+      setInvitationsError(describeError(dict, error, dict.people.revokeFailed));
     } finally {
       setRevoking(null);
     }

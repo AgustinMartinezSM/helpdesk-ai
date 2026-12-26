@@ -7,6 +7,8 @@
  * credential the page holds, in memory only.
  */
 
+import { ApiError, apiFetch, readErrorMessage } from './api-error';
+
 const BFF_URL = process.env.NEXT_PUBLIC_BFF_URL ?? 'http://localhost:3001';
 
 export interface SessionUser {
@@ -39,24 +41,12 @@ export interface BrowserSession {
   user: SessionUser;
 }
 
-async function parseError(response: Response): Promise<string> {
-  try {
-    const body = (await response.json()) as { message?: string | string[] };
-    if (Array.isArray(body.message)) {
-      return body.message.join(', ');
-    }
-    return body.message ?? '';
-  } catch {
-    return '';
-  }
-}
-
 export async function loginRequest(
   email: string,
   password: string,
   sharedWorkstation = false,
 ): Promise<BrowserSession> {
-  const response = await fetch(`${BFF_URL}/session/login`, {
+  const response = await apiFetch(`${BFF_URL}/session/login`, {
     method: 'POST',
     credentials: 'include',
     headers: { 'content-type': 'application/json' },
@@ -70,7 +60,7 @@ export async function loginRequest(
     }),
   });
   if (!response.ok) {
-    throw new Error(await parseError(response));
+    throw new ApiError(await readErrorMessage(response), response.status);
   }
   return (await response.json()) as BrowserSession;
 }
@@ -85,20 +75,20 @@ export async function registerRequest(
   email: string,
   password: string,
 ): Promise<{ id: string; email: string }> {
-  const response = await fetch(`${BFF_URL}/session/register`, {
+  const response = await apiFetch(`${BFF_URL}/session/register`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ email, password }),
   });
   if (!response.ok) {
-    throw new Error(await parseError(response));
+    throw new ApiError(await readErrorMessage(response), response.status);
   }
   return (await response.json()) as { id: string; email: string };
 }
 
 /** Returns null when there is no recoverable session (no/expired cookie). */
 export async function refreshRequest(): Promise<BrowserSession | null> {
-  const response = await fetch(`${BFF_URL}/session/refresh`, {
+  const response = await apiFetch(`${BFF_URL}/session/refresh`, {
     method: 'POST',
     credentials: 'include',
   });
@@ -124,7 +114,7 @@ export async function chooseOrganizationRequest(
   accessToken: string,
   organizationId: string,
 ): Promise<BrowserSession> {
-  const response = await fetch(`${BFF_URL}/session/organization`, {
+  const response = await apiFetch(`${BFF_URL}/session/organization`, {
     method: 'POST',
     credentials: 'include',
     headers: {
@@ -134,13 +124,13 @@ export async function chooseOrganizationRequest(
     body: JSON.stringify({ organizationId }),
   });
   if (!response.ok) {
-    throw new Error(await parseError(response));
+    throw new ApiError(await readErrorMessage(response), response.status);
   }
   return (await response.json()) as BrowserSession;
 }
 
 export async function logoutRequest(): Promise<void> {
-  await fetch(`${BFF_URL}/session/logout`, {
+  await apiFetch(`${BFF_URL}/session/logout`, {
     method: 'POST',
     credentials: 'include',
   });

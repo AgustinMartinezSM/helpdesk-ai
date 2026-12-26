@@ -42,6 +42,7 @@ export const enUS = {
     loading: 'Loading account',
   },
   login: {
+    wrongCredentials: 'Invalid credentials. Check your email and password.',
     title: 'Sign in',
     subtitle: 'Welcome back — use your work account.',
     formLabel: 'login form',
@@ -477,6 +478,7 @@ export const enUS = {
     closed: 'Close',
   },
   ticketDetail: {
+    notFound: 'This request does not exist, or you cannot see it.',
     loading: 'Loading ticket',
     loadFailed: 'Load failed',
     signedOutTitle: 'You are not signed in',
@@ -607,6 +609,11 @@ export const enUS = {
     copyFailedHelp:
       'Could not reach the clipboard. Select the text and copy it manually.',
     copyFailed: 'Copy failed.',
+    offline: 'No connection. Check your internet and try again.',
+    tooManyAttempts: 'Too many attempts. Wait a minute and try again.',
+    unavailable:
+      'The service is not answering right now. Try again in a moment.',
+    retry: 'Try again',
     languageTag: 'en-US',
   },
 } as const;

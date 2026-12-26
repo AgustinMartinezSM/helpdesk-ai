@@ -1,5 +1,6 @@
 'use client';
 
+import { describeError } from '../../../../../lib/api-error';
 import { LocaleLink } from '../../../../../components/locale-link';
 import { useDictionary } from '../../../../../components/dictionary-context';
 import { format } from '../../../../../lib/dictionaries';
@@ -70,11 +71,7 @@ function RegisterForm() {
       await login(email, password);
       router.push(withLocale(joining ? '/join' : '/tickets', locale));
     } catch (registerError) {
-      setError(
-        registerError instanceof Error && registerError.message
-          ? registerError.message
-          : dict.register.failed,
-      );
+      setError(describeError(dict, registerError, dict.register.failed));
     } finally {
       setSubmitting(false);
     }

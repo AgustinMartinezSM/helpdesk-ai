@@ -7,6 +7,8 @@
  * these types describe what the UI can rely on rather than re-checking it.
  */
 
+import { ApiError, apiFetch, readErrorMessage } from './api-error';
+
 const BFF_URL = process.env.NEXT_PUBLIC_BFF_URL ?? 'http://localhost:3001';
 
 export const SUGGESTION_TASKS = [
@@ -61,15 +63,7 @@ export interface AiProviderInfo {
   model: string;
 }
 
-export class AiApiError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-  ) {
-    super(message);
-    this.name = 'AiApiError';
-  }
-}
+export class AiApiError extends ApiError {}
 
 async function call<T>(
   accessToken: string,
@@ -77,7 +71,7 @@ async function call<T>(
   path: string,
   body?: unknown,
 ): Promise<T> {
-  const response = await fetch(`${BFF_URL}${path}`, {
+  const response = await apiFetch(`${BFF_URL}${path}`, {
     method,
     headers: {
       authorization: `Bearer ${accessToken}`,
@@ -87,17 +81,7 @@ async function call<T>(
   });
 
   if (!response.ok) {
-    // See the note above call(): no invented prose.
-    let message = '';
-    try {
-      const parsed = (await response.json()) as { message?: string | string[] };
-      message = Array.isArray(parsed.message)
-        ? parsed.message.join(', ')
-        : (parsed.message ?? message);
-    } catch {
-      // keep the generic message
-    }
-    throw new AiApiError(message, response.status);
+    throw new AiApiError(await readErrorMessage(response), response.status);
   }
 
   return (await response.json()) as T;

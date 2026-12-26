@@ -1,5 +1,6 @@
 'use client';
 
+import { describeError } from '../../../../../lib/api-error';
 import { useRouter } from 'next/navigation';
 import { useDictionary } from '../../../../../components/dictionary-context';
 import { withLocale } from '../../../../../lib/locale';
@@ -177,11 +178,7 @@ export default function NewTicketPage() {
       ) {
         forgetLocation();
       }
-      setError(
-        submitError instanceof Error && submitError.message
-          ? submitError.message
-          : dict.newTicket.failed,
-      );
+      setError(describeError(dict, submitError, dict.newTicket.failed));
     } finally {
       setSubmitting(false);
     }

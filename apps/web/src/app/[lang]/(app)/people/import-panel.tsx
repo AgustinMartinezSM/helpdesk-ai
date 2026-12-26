@@ -1,5 +1,6 @@
 'use client';
 
+import { describeError } from '../../../../lib/api-error';
 import { useState, type ChangeEvent } from 'react';
 import { useDictionary } from '../../../../components/dictionary-context';
 import { format, formatParts } from '../../../../lib/dictionaries';
@@ -74,11 +75,7 @@ export function ImportPanel({ accessToken, onImported }: ImportPanelProps) {
       // A refused FILE arrives as a 4xx with the server's message — an unknown
       // column, too many rows. Rendered as it came rather than summarized,
       // because the administrator has to change the file to fix it.
-      setError(
-        failure instanceof Error && failure.message
-          ? failure.message
-          : dict.importPanel.failed,
-      );
+      setError(describeError(dict, failure, dict.importPanel.failed));
     } finally {
       setBusy(false);
     }

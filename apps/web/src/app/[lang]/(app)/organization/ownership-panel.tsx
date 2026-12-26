@@ -1,5 +1,6 @@
 'use client';
 
+import { describeError } from '../../../../lib/api-error';
 import { useState } from 'react';
 import { useDictionary } from '../../../../components/dictionary-context';
 import { format } from '../../../../lib/dictionaries';
@@ -83,11 +84,7 @@ export function OwnershipPanel({
       // means it already had. Both are shown as the server worded them: a
       // friendlier rewrite here would flatten the difference between "try
       // again" and "this is no longer yours".
-      setError(
-        failure instanceof Error && failure.message
-          ? failure.message
-          : dict.ownershipPanel.failed,
-      );
+      setError(describeError(dict, failure, dict.ownershipPanel.failed));
     } finally {
       setWorking(false);
     }

@@ -14,6 +14,7 @@
  * the next few minutes, because the session's permission list is a snapshot
  * (ADR 0020).
  */
+import { apiFetch, readErrorMessage } from './api-error';
 import { PeopleApiError } from './people';
 
 const BFF_URL = process.env.NEXT_PUBLIC_BFF_URL ?? 'http://localhost:3001';
@@ -41,7 +42,7 @@ async function call<T>(
   path: string,
   body?: unknown,
 ): Promise<T> {
-  const response = await fetch(`${BFF_URL}${path}`, {
+  const response = await apiFetch(`${BFF_URL}${path}`, {
     method,
     headers: {
       authorization: `Bearer ${accessToken}`,
@@ -51,17 +52,7 @@ async function call<T>(
   });
 
   if (!response.ok) {
-    // See the note above call(): no invented prose.
-    let message = '';
-    try {
-      const parsed = (await response.json()) as { message?: string | string[] };
-      message = Array.isArray(parsed.message)
-        ? parsed.message.join(', ')
-        : (parsed.message ?? message);
-    } catch {
-      // keep the generic message
-    }
-    throw new PeopleApiError(message, response.status);
+    throw new PeopleApiError(await readErrorMessage(response), response.status);
   }
 
   return (await response.json()) as T;

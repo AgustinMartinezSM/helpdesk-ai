@@ -1,5 +1,6 @@
 'use client';
 
+import { describeError } from '../../../../lib/api-error';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useDictionary } from '../../../../components/dictionary-context';
 import { format } from '../../../../lib/dictionaries';
@@ -126,11 +127,7 @@ export default function OrganizationPage() {
       setError(null);
     } catch (failure) {
       // A 403 lands here when the permission snapshot is stale (ADR 0020).
-      setError(
-        failure instanceof Error && failure.message
-          ? failure.message
-          : dict.organization.loadFailed,
-      );
+      setError(describeError(dict, failure, dict.organization.loadFailed));
     }
   }, [accessToken, canRead]);
 
@@ -142,11 +139,7 @@ export default function OrganizationPage() {
       setTeams(await listTeams(accessToken));
       setTeamsError(null);
     } catch (failure) {
-      setTeamsError(
-        failure instanceof Error && failure.message
-          ? failure.message
-          : dict.organization.loadFailed,
-      );
+      setTeamsError(describeError(dict, failure, dict.organization.loadFailed));
     }
   }, [accessToken, canManageTeams]);
 
@@ -203,9 +196,7 @@ export default function OrganizationPage() {
       await load();
     } catch (failure) {
       setFormError(
-        failure instanceof Error && failure.message
-          ? failure.message
-          : dict.organization.registerFailed,
+        describeError(dict, failure, dict.organization.registerFailed),
       );
     } finally {
       setSubmitting(false);
@@ -234,9 +225,7 @@ export default function OrganizationPage() {
       await loadTeams();
     } catch (failure) {
       setTeamFormError(
-        failure instanceof Error && failure.message
-          ? failure.message
-          : dict.organization.createFailed,
+        describeError(dict, failure, dict.organization.createFailed),
       );
     } finally {
       setCreatingTeam(false);
@@ -259,11 +248,7 @@ export default function OrganizationPage() {
       );
       await loadTeams();
     } catch (failure) {
-      setTeamsError(
-        failure instanceof Error && failure.message
-          ? failure.message
-          : dict.organization.saveFailed,
-      );
+      setTeamsError(describeError(dict, failure, dict.organization.saveFailed));
     }
   }
 
@@ -280,11 +265,7 @@ export default function OrganizationPage() {
       );
       await load();
     } catch (failure) {
-      setError(
-        failure instanceof Error && failure.message
-          ? failure.message
-          : dict.organization.saveFailed,
-      );
+      setError(describeError(dict, failure, dict.organization.saveFailed));
     }
   }
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { ApiError, describeError } from '../../../../../lib/api-error';
 import { useRouter } from 'next/navigation';
 import { useDictionary } from '../../../../../components/dictionary-context';
 import { withLocale } from '../../../../../lib/locale';
@@ -36,9 +37,9 @@ export default function LoginPage() {
       router.push(withLocale('/account', locale));
     } catch (loginError) {
       setError(
-        loginError instanceof Error && loginError.message
-          ? loginError.message
-          : dict.login.failed,
+        loginError instanceof ApiError && loginError.status === 401
+          ? dict.login.wrongCredentials
+          : describeError(dict, loginError, dict.login.failed),
       );
     } finally {
       setSubmitting(false);

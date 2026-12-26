@@ -47,6 +47,7 @@ export const esAR: ProductDictionary = {
     loading: 'Cargando la cuenta',
   },
   login: {
+    wrongCredentials: 'El email o la contraseña no coinciden.',
     title: 'Iniciar sesión',
     // "Bienvenido" would gender the reader; the warmth survives without it.
     subtitle: 'Qué bueno verte de nuevo: usá tu cuenta de trabajo.',
@@ -478,6 +479,7 @@ export const esAR: ProductDictionary = {
     closed: 'Cerrar',
   },
   ticketDetail: {
+    notFound: 'Este pedido no existe o no tenés acceso.',
     loading: 'Cargando el pedido',
     loadFailed: 'No se pudo cargar',
     signedOutTitle: 'No iniciaste sesión',
@@ -593,6 +595,11 @@ export const esAR: ProductDictionary = {
     copyFailedHelp:
       'No se pudo usar el portapapeles. Seleccioná el texto y copialo a mano.',
     copyFailed: 'No se pudo copiar.',
+    offline: 'Sin conexión. Fijate si tenés internet y probá de nuevo.',
+    tooManyAttempts: 'Demasiados intentos. Esperá un minuto y probá de nuevo.',
+    unavailable:
+      'El servicio no responde en este momento. Probá de nuevo en un rato.',
+    retry: 'Reintentar',
     languageTag: 'es-AR',
   },
 };

@@ -1,5 +1,6 @@
 'use client';
 
+import { ApiError, describeError } from '../../../../../lib/api-error';
 import { LocaleLink } from '../../../../../components/locale-link';
 import { useDictionary } from '../../../../../components/dictionary-context';
 import {
@@ -22,6 +23,7 @@ import { Button, ButtonLink } from '../../../../../components/ui/button';
 import { Card } from '../../../../../components/ui/card';
 import { EmptyState } from '../../../../../components/ui/empty-state';
 import { FormError, Textarea } from '../../../../../components/ui/field';
+import { LoadError } from '../../../../../components/ui/load-error';
 import {
   ArrowLeftIcon,
   CheckIcon,
@@ -91,12 +93,12 @@ export default function TicketDetailPage() {
       setError(null);
     } catch (loadError) {
       setError(
-        loadError instanceof Error && loadError.message
-          ? loadError.message
-          : dict.ticketDetail.loadFailed,
+        loadError instanceof ApiError && loadError.status === 404
+          ? dict.ticketDetail.notFound
+          : describeError(dict, loadError, dict.ticketDetail.loadFailed),
       );
     }
-  }, [session, params.id]);
+  }, [session, params.id, dict]);
 
   useEffect(() => {
     if (status === 'authenticated') {
@@ -132,9 +134,7 @@ export default function TicketDetailPage() {
       await load();
     } catch (commentError) {
       setError(
-        commentError instanceof Error && commentError.message
-          ? commentError.message
-          : dict.ticketDetail.commentFailed,
+        describeError(dict, commentError, dict.ticketDetail.commentFailed),
       );
     }
   }
@@ -154,9 +154,7 @@ export default function TicketDetailPage() {
       titleRef.current?.focus();
     } catch (statusError) {
       setError(
-        statusError instanceof Error && statusError.message
-          ? statusError.message
-          : dict.ticketDetail.updateFailed,
+        describeError(dict, statusError, dict.ticketDetail.updateFailed),
       );
     }
   }
@@ -180,7 +178,16 @@ export default function TicketDetailPage() {
         {dict.ticketDetail.back}
       </LocaleLink>
 
-      {error ? <FormError>{error}</FormError> : null}
+      {error && details ? <FormError>{error}</FormError> : null}
+      {error && !details ? (
+        <LoadError
+          message={error}
+          onRetry={() => {
+            setError(null);
+            void load();
+          }}
+        />
+      ) : null}
       {!details && !error ? <DetailSkeleton /> : null}
       <p className="sr-only" role="status">
         {statusNote}

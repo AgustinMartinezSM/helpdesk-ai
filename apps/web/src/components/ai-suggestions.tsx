@@ -1,5 +1,6 @@
 'use client';
 
+import { describeError } from '../lib/api-error';
 import { useCallback, useEffect, useState } from 'react';
 import {
   generateSuggestion,
@@ -85,11 +86,7 @@ export function AiSuggestions({
       );
       setPanelError(null);
     } catch (error) {
-      setPanelError(
-        error instanceof Error && error.message
-          ? error.message
-          : dict.ai.unavailable,
-      );
+      setPanelError(describeError(dict, error, dict.ai.unavailable));
     }
   }, [accessToken, ticketId]);
 
@@ -111,10 +108,7 @@ export function AiSuggestions({
         ...current,
         [task]: {
           loading: false,
-          error:
-            error instanceof Error && error.message
-              ? error.message
-              : dict.ai.failed,
+          error: describeError(dict, error, dict.ai.failed),
         },
       }));
     }

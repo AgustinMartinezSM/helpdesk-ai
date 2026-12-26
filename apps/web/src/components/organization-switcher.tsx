@@ -1,5 +1,6 @@
 'use client';
 
+import { describeError } from '../lib/api-error';
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from './auth-context';
 import { useDictionary } from './dictionary-context';
@@ -86,11 +87,7 @@ export function OrganizationSwitcher() {
       // A 404 means the organization stopped being available while this
       // header was open. Shown rather than swallowed: the person is still
       // where they were, and the list is re-read so it stops offering it.
-      setError(
-        failure instanceof Error && failure.message
-          ? failure.message
-          : dict.shell.switchFailed,
-      );
+      setError(describeError(dict, failure, dict.shell.switchFailed));
       await load();
     } finally {
       setSwitching(false);

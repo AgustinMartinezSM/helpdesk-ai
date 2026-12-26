@@ -1,5 +1,6 @@
 'use client';
 
+import { describeError } from '../../../../lib/api-error';
 import { useState, type FormEvent } from 'react';
 import { useDictionary } from '../../../../components/dictionary-context';
 import { formatParts } from '../../../../lib/dictionaries';
@@ -65,11 +66,7 @@ export function IdentityPanel({
       onRenamed(`This organization is called ${renamed.name} now.`);
     } catch (failure) {
       // A 403 lands here when the permission snapshot is stale (ADR 0020).
-      setError(
-        failure instanceof Error && failure.message
-          ? failure.message
-          : dict.identityPanel.failed,
-      );
+      setError(describeError(dict, failure, dict.identityPanel.failed));
     } finally {
       setSaving(false);
     }

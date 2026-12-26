@@ -1,5 +1,6 @@
 'use client';
 
+import { describeError } from '../../../../lib/api-error';
 import { useCallback, useEffect, useState } from 'react';
 import { useDictionary } from '../../../../components/dictionary-context';
 import { format } from '../../../../lib/dictionaries';
@@ -65,11 +66,7 @@ export function TeamPanel({
       setScope(loaded.branchIds);
       setError(null);
     } catch (failure) {
-      setError(
-        failure instanceof Error && failure.message
-          ? failure.message
-          : dict.teamPanel.loadFailed,
-      );
+      setError(describeError(dict, failure, dict.teamPanel.loadFailed));
     }
   }, [accessToken, teamId]);
 
@@ -84,11 +81,7 @@ export function TeamPanel({
       await action();
       await load();
     } catch (failure) {
-      setError(
-        failure instanceof Error && failure.message
-          ? failure.message
-          : dict.teamPanel.requestFailed,
-      );
+      setError(describeError(dict, failure, dict.teamPanel.requestFailed));
     } finally {
       setBusy(false);
     }

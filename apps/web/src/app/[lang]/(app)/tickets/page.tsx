@@ -1,5 +1,6 @@
 'use client';
 
+import { describeError } from '../../../../lib/api-error';
 import { LocaleLink } from '../../../../components/locale-link';
 import { useDictionary } from '../../../../components/dictionary-context';
 import { format } from '../../../../lib/dictionaries';
@@ -8,7 +9,7 @@ import { useAuth } from '../../../../components/auth-context';
 import { ButtonLink } from '../../../../components/ui/button';
 import { Card } from '../../../../components/ui/card';
 import { EmptyState } from '../../../../components/ui/empty-state';
-import { FormError } from '../../../../components/ui/field';
+import { LoadError } from '../../../../components/ui/load-error';
 import {
   ChevronRightIcon,
   LockIcon,
@@ -65,6 +66,7 @@ export default function TicketsPage() {
   const [tickets, setTickets] = useState<Ticket[] | null>(null);
   const [total, setTotal] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [teams, setTeams] = useState<SupportTeam[]>([]);
 
   const canReadTeams = can(session, PERMISSIONS.TICKETS_READ_TEAM);
@@ -115,13 +117,15 @@ export default function TicketsPage() {
       })
       .catch((loadError: Error) => {
         if (!cancelled) {
-          setError(loadError.message);
+          setError(
+            describeError(dict, loadError, dict.ticketDetail.loadFailed),
+          );
         }
       });
     return () => {
       cancelled = true;
     };
-  }, [status, session, filter, team]);
+  }, [status, session, filter, team, attempt, dict]);
 
   if (status === 'loading') {
     return <RowSkeletons />;
@@ -233,7 +237,9 @@ export default function TicketsPage() {
         <p className={styles.scopeNote}>{dict.tickets.teamScopeNote}</p>
       ) : null}
 
-      {error ? <FormError>{error}</FormError> : null}
+      {error ? (
+        <LoadError message={error} onRetry={() => setAttempt((n) => n + 1)} />
+      ) : null}
 
       {tickets === null && !error ? <RowSkeletons /> : null}
 

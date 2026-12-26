@@ -3,6 +3,8 @@
  * in-memory access token; a 401 signals the caller to refresh or re-login.
  */
 
+import { ApiError, apiFetch, readErrorMessage } from './api-error';
+
 const BFF_URL = process.env.NEXT_PUBLIC_BFF_URL ?? 'http://localhost:3001';
 
 export type TicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
@@ -54,15 +56,7 @@ export interface TicketPage {
   total: number;
 }
 
-export class TicketsApiError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-  ) {
-    super(message);
-    this.name = 'TicketsApiError';
-  }
-}
+export class TicketsApiError extends ApiError {}
 
 async function call<T>(
   accessToken: string,
@@ -70,7 +64,7 @@ async function call<T>(
   path: string,
   body?: unknown,
 ): Promise<T> {
-  const response = await fetch(`${BFF_URL}${path}`, {
+  const response = await apiFetch(`${BFF_URL}${path}`, {
     method,
     headers: {
       authorization: `Bearer ${accessToken}`,
@@ -80,17 +74,10 @@ async function call<T>(
   });
 
   if (!response.ok) {
-    // See the note above call(): no invented prose.
-    let message = '';
-    try {
-      const parsed = (await response.json()) as { message?: string | string[] };
-      message = Array.isArray(parsed.message)
-        ? parsed.message.join(', ')
-        : (parsed.message ?? message);
-    } catch {
-      // keep the generic message
-    }
-    throw new TicketsApiError(message, response.status);
+    throw new TicketsApiError(
+      await readErrorMessage(response),
+      response.status,
+    );
   }
 
   return (await response.json()) as T;

@@ -1,5 +1,6 @@
 'use client';
 
+import { describeError } from '../../../../lib/api-error';
 import { useState, type FormEvent } from 'react';
 import { format, formatParts } from '../../../../lib/dictionaries';
 import { useDictionary } from '../../../../components/dictionary-context';
@@ -51,11 +52,7 @@ export default function JoinPage() {
       // joining it.
       setPreview(await previewInvitation(session.accessToken, code.trim()));
     } catch (previewError) {
-      setError(
-        previewError instanceof Error && previewError.message
-          ? previewError.message
-          : dict.join.readFailed,
-      );
+      setError(describeError(dict, previewError, dict.join.readFailed));
     } finally {
       setSubmitting(false);
     }
@@ -81,11 +78,7 @@ export default function JoinPage() {
       // would join and then appear to belong nowhere.
       await refresh();
     } catch (acceptError) {
-      setError(
-        acceptError instanceof Error && acceptError.message
-          ? acceptError.message
-          : dict.join.useFailed,
-      );
+      setError(describeError(dict, acceptError, dict.join.useFailed));
       // The invitation may have been spent or revoked between the preview
       // and now — a successful preview was never a promise.
       setPreview(null);

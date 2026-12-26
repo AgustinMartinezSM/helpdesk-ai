@@ -1,5 +1,6 @@
 'use client';
 
+import { describeError } from '../../../../lib/api-error';
 import { format } from '../../../../lib/dictionaries';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useDictionary } from '../../../../components/dictionary-context';
@@ -66,11 +67,7 @@ export function BranchPanel({
       setStructure(await getBranchStructure(accessToken, branchId));
       setError(null);
     } catch (failure) {
-      setError(
-        failure instanceof Error && failure.message
-          ? failure.message
-          : dict.branchPanel.loadFailed,
-      );
+      setError(describeError(dict, failure, dict.branchPanel.loadFailed));
     }
   }, [accessToken, branchId]);
 
@@ -85,11 +82,7 @@ export function BranchPanel({
       await action();
       await load();
     } catch (failure) {
-      setError(
-        failure instanceof Error && failure.message
-          ? failure.message
-          : dict.branchPanel.requestFailed,
-      );
+      setError(describeError(dict, failure, dict.branchPanel.requestFailed));
     } finally {
       setBusy(false);
     }

@@ -1,5 +1,6 @@
 'use client';
 
+import { describeError } from '../../../../../lib/api-error';
 import { useCallback, useEffect, useState } from 'react';
 import { useDictionary } from '../../../../../components/dictionary-context';
 import { format } from '../../../../../lib/dictionaries';
@@ -121,11 +122,7 @@ export function TicketRouting({
       // The server answers one generic 422 for archived, foreign, out of
       // scope and branchless-ticket alike. Render its message; guessing which
       // one it was would put words in its mouth.
-      setError(
-        failure instanceof Error && failure.message
-          ? failure.message
-          : dict.ticketRouting.routeFailed,
-      );
+      setError(describeError(dict, failure, dict.ticketRouting.routeFailed));
     } finally {
       setBusy(false);
     }

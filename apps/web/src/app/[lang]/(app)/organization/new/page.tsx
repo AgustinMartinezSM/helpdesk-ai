@@ -1,5 +1,6 @@
 'use client';
 
+import { describeError } from '../../../../../lib/api-error';
 import { useState, type FormEvent } from 'react';
 import { useDictionary } from '../../../../../components/dictionary-context';
 import { useAuth } from '../../../../../components/auth-context';
@@ -66,11 +67,7 @@ export default function NewOrganizationPage() {
       await switchOrganization(organization.organizationId);
       setCreated({ name: organization.name });
     } catch (cause) {
-      setError(
-        cause instanceof Error && cause.message
-          ? cause.message
-          : dict.common.somethingWentWrong,
-      );
+      setError(describeError(dict, cause, dict.common.somethingWentWrong));
     } finally {
       setSubmitting(false);
     }

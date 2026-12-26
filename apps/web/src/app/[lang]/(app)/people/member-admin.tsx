@@ -1,5 +1,6 @@
 'use client';
 
+import { describeError } from '../../../../lib/api-error';
 import { useCallback, useEffect, useState } from 'react';
 import { format } from '../../../../lib/dictionaries';
 import type { ProductDictionary } from '../../../../lib/dictionaries/en-US';
@@ -73,11 +74,7 @@ export function MemberAdmin({
       const current = await listMemberBranches(accessToken, userId);
       setCovered(current.branchIds);
     } catch (failure) {
-      setError(
-        failure instanceof Error && failure.message
-          ? failure.message
-          : dict.memberAdmin.loadFailed,
-      );
+      setError(describeError(dict, failure, dict.memberAdmin.loadFailed));
     }
   }, [accessToken, canManageBranches, userId]);
 
@@ -93,11 +90,7 @@ export function MemberAdmin({
     } catch (failure) {
       // A 403 lands here when the permission snapshot is stale, and a 404
       // when the row moved. Both are real answers, not impossible states.
-      setError(
-        failure instanceof Error && failure.message
-          ? failure.message
-          : dict.memberAdmin.requestFailed,
-      );
+      setError(describeError(dict, failure, dict.memberAdmin.requestFailed));
     } finally {
       setBusy(null);
     }
