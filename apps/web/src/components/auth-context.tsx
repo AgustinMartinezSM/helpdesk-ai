@@ -25,7 +25,7 @@ export interface AuthContextValue {
     email: string,
     password: string,
     sharedWorkstation?: boolean,
-  ): Promise<void>;
+  ): Promise<BrowserSession>;
   logout(): Promise<void>;
   /**
    * Re-mints the session from the refresh cookie.
@@ -86,6 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const next = await loginRequest(email, password, sharedWorkstation);
       setSession(next);
       setStatus('authenticated');
+      return next;
     },
     [],
   );

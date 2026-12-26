@@ -37,6 +37,8 @@ import {
   addComment,
   changeStatus,
   getTicket,
+  listBranches,
+  listStations,
   type TicketDetails,
   type TicketStatus,
 } from '../../../../../lib/tickets';
@@ -72,6 +74,7 @@ export default function TicketDetailPage() {
   const { status, session } = useAuth();
   const [details, setDetails] = useState<TicketDetails | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [place, setPlace] = useState('');
   const [comment, setComment] = useState('');
   const [statusNote, setStatusNote] = useState('');
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -105,6 +108,37 @@ export default function TicketDetailPage() {
       void load();
     }
   }, [status, load]);
+
+  const accessToken = session?.accessToken;
+  const branchId = details?.ticket.branchId;
+  const stationId = details?.ticket.operationalStationId;
+
+  useEffect(() => {
+    if (!accessToken || !branchId) {
+      return;
+    }
+    let cancelled = false;
+    // Where to go is worth showing but never worth an error: an archived
+    // branch is no longer in these lists, and then the line is left out.
+    Promise.all([
+      listBranches(accessToken),
+      stationId ? listStations(accessToken, branchId).catch(() => []) : [],
+    ])
+      .then(([branches, stations]) => {
+        if (cancelled) {
+          return;
+        }
+        const names = [
+          branches.find(({ id }) => id === branchId)?.name,
+          stations.find(({ id }) => id === stationId)?.name,
+        ];
+        setPlace(names.filter(Boolean).join(' · '));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [accessToken, branchId, stationId]);
 
   if (status === 'loading') {
     return <DetailSkeleton />;
@@ -202,6 +236,7 @@ export default function TicketDetailPage() {
             <div className={styles.badges}>
               <StatusBadge status={ticket.status} />
               <PriorityDot priority={ticket.priority} />
+              {place ? <span className={styles.place}>{place}</span> : null}
               <span className={styles.meta}>
                 {ticket.assigneeId
                   ? dict.ticketDetail.assigned

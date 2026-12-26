@@ -21,6 +21,8 @@ export interface Ticket {
   assigneeId: string | null;
   /** Where the request was filed. Null forever is legitimate (ADR 0016). */
   branchId: string | null;
+  /** The exact spot inside the branch: a till, a counter. */
+  operationalStationId: string | null;
   /**
    * The SUPPORT TEAM that owns resolving this, never the requester's
    * department (ADR 0022). Null means nobody has routed it yet, which is an

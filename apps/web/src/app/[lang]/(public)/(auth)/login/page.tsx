@@ -33,8 +33,12 @@ export default function LoginPage() {
     setError(null);
     setSubmitting(true);
     try {
-      await login(email, password, sharedWorkstation);
-      router.push(withLocale('/account', locale));
+      const session = await login(email, password, sharedWorkstation);
+      // Straight to the work. Somebody without an organization has no tickets
+      // to see, and the account page is what tells them how to get one.
+      router.push(
+        withLocale(session.organizationId ? '/tickets' : '/account', locale),
+      );
     } catch (loginError) {
       setError(
         loginError instanceof ApiError && loginError.status === 401

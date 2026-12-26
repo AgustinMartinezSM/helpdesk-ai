@@ -52,6 +52,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+.place {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
 .description {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

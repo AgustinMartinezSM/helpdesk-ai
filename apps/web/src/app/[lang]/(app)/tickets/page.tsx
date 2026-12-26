@@ -22,6 +22,7 @@ import { relativeTime } from '../../../../lib/format';
 import { can, PERMISSIONS } from '../../../../lib/permissions';
 import { listMyTeams, type SupportTeam } from '../../../../lib/teams';
 import {
+  listBranches,
   listTickets,
   type Ticket,
   type TicketStatus,
@@ -69,6 +70,10 @@ export default function TicketsPage() {
   const [attempt, setAttempt] = useState(0);
   const [teams, setTeams] = useState<SupportTeam[]>([]);
 
+  const [branchNames, setBranchNames] = useState<Map<string, string>>(
+    new Map(),
+  );
+
   const canReadTeams = can(session, PERMISSIONS.TICKETS_READ_TEAM);
   const accessToken = session?.accessToken;
 
@@ -96,6 +101,25 @@ export default function TicketsPage() {
       cancelled = true;
     };
   }, [status, accessToken, canReadTeams]);
+
+  useEffect(() => {
+    if (status !== 'authenticated' || !accessToken) {
+      return;
+    }
+    let cancelled = false;
+    listBranches(accessToken)
+      .then((branches) => {
+        if (!cancelled) {
+          setBranchNames(new Map(branches.map(({ id, name }) => [id, name])));
+        }
+      })
+      .catch(() => {
+        // Rows go without the place; the listing itself is unaffected.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [status, accessToken]);
 
   useEffect(() => {
     if (status !== 'authenticated' || !session) {
@@ -272,6 +296,9 @@ export default function TicketsPage() {
               ticket.createdAt,
               dict.common.languageTag,
             );
+            const branch = ticket.branchId
+              ? branchNames.get(ticket.branchId)
+              : undefined;
             return (
               <li key={ticket.id}>
                 <LocaleLink
@@ -281,9 +308,15 @@ export default function TicketsPage() {
                   <Card interactive className={styles.row}>
                     <div className={styles.rowMain}>
                       <span className={styles.rowTitle}>{ticket.title}</span>
-                      {created ? (
+                      {branch || created ? (
                         <span className={styles.rowMeta}>
-                          {format(dict.ticketDetail.created, { when: created })}
+                          {branch}
+                          {branch && created ? ' · ' : null}
+                          {created
+                            ? format(dict.ticketDetail.created, {
+                                when: created,
+                              })
+                            : null}
                         </span>
                       ) : null}
                     </div>

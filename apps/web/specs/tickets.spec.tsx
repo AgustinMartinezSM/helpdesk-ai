@@ -88,6 +88,73 @@ describe('TicketsPage', () => {
     expect(within(row as HTMLElement).getByText('High')).toBeTruthy();
   });
 
+  it('says which branch each ticket belongs to', async () => {
+    mockFetch([
+      [/\/session\/refresh$/, { status: 200, body: SESSION }],
+      [
+        /\/tickets\/branches$/,
+        { status: 200, body: [{ id: 'b1', code: 'PUE', name: 'Puerto' }] },
+      ],
+      [
+        /\/tickets$/,
+        {
+          status: 200,
+          body: {
+            total: 1,
+            items: [
+              {
+                id: 't1',
+                title: 'Broken printer',
+                status: 'open',
+                priority: 'high',
+                branchId: 'b1',
+                createdAt: '2026-07-27T10:00:00.000Z',
+              },
+            ],
+          },
+        },
+      ],
+    ]);
+
+    render(
+      <AuthProvider>
+        <TicketsPage />
+      </AuthProvider>,
+    );
+
+    expect(await screen.findByText(/^Puerto · Created/)).toBeTruthy();
+  });
+
+  it('explains a lost connection and loads the list on retry', async () => {
+    let connected = false;
+    global.fetch = jest.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (/\/tickets$/.test(url) && !connected) {
+        throw new TypeError('Failed to fetch');
+      }
+      const body = /\/session\/refresh$/.test(url)
+        ? SESSION
+        : /\/tickets$/.test(url)
+          ? { total: 0, items: [] }
+          : [];
+      return { ok: true, status: 200, json: async () => body } as Response;
+    }) as unknown as typeof fetch;
+
+    render(
+      <AuthProvider>
+        <TicketsPage />
+      </AuthProvider>,
+    );
+
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'No connection',
+    );
+    connected = true;
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('No tickets yet')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('shows a loading skeleton while tickets are being fetched', async () => {
     global.fetch = jest.fn(async (input: RequestInfo | URL) => {
       const url = String(input);

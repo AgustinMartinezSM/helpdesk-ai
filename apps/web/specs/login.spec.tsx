@@ -42,10 +42,36 @@ describe('LoginPage', () => {
     push.mockClear();
   });
 
-  it('signs in through the BFF and navigates to the account page', async () => {
+  it('signs in through the BFF and goes straight to the tickets', async () => {
     mockFetchRoutes({
       '/session/refresh': { status: 401, body: {} },
       '/session/login': { status: 200, body: SESSION },
+    });
+
+    render(
+      <AuthProvider>
+        <LoginPage />
+      </AuthProvider>,
+    );
+
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'a@b.com' },
+    });
+    fireEvent.change(screen.getByLabelText('Password'), {
+      target: { value: 'a-valid-password' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/es/tickets'));
+  });
+
+  it('sends somebody without an organization to their account', async () => {
+    mockFetchRoutes({
+      '/session/refresh': { status: 401, body: {} },
+      '/session/login': {
+        status: 200,
+        body: { ...SESSION, organizationId: null },
+      },
     });
 
     render(
@@ -86,7 +112,7 @@ describe('LoginPage', () => {
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/es/account'));
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/es/tickets'));
     const loginCall = (global.fetch as jest.Mock).mock.calls.find(([url]) =>
       String(url).endsWith('/session/login'),
     );
