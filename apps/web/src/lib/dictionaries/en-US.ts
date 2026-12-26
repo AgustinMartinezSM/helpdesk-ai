@@ -154,6 +154,9 @@ export const enUS = {
     priority: 'Priority',
     submit: 'Create ticket',
     failed: 'Creation failed',
+    similarTitle: 'There may already be a ticket for this',
+    similarHint:
+      'If it is the same problem, add a comment there. If not, carry on.',
   },
   join: {
     title: 'Join an organization',
@@ -492,6 +495,8 @@ export const enUS = {
     unassigned: 'Unassigned',
     progress: 'Progress',
     /** Under a stage the request has not reached. */
+    similarTitle: 'It may be the same problem as',
+    similarHint: 'They share words and place. Check before working twice.',
     stagePending: 'Not yet',
     changeStatus: 'Change status',
     confirmAndClose: 'Confirm fix and close',

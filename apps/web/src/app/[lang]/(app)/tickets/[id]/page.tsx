@@ -47,6 +47,7 @@ import {
   type TicketStatus,
 } from '../../../../../lib/tickets';
 import { TicketRouting } from './ticket-routing';
+import { SimilarTickets } from '../../../../../components/similar-tickets';
 import { PageBand } from '../../../../../components/ui/page-band';
 import { RequestProgress } from '../../../../../components/ui/request-route';
 import styles from './page.module.css';
@@ -322,6 +323,17 @@ export default function TicketDetailPage() {
           </Card>
 
           <Card className={styles.description}>{ticket.description}</Card>
+
+          {session &&
+          canAssign &&
+          (ticket.status === 'open' || ticket.status === 'in_progress') ? (
+            <SimilarTickets
+              accessToken={session.accessToken}
+              described={ticket}
+              title={dict.ticketDetail.similarTitle}
+              hint={dict.ticketDetail.similarHint}
+            />
+          ) : null}
 
           {session && canAssign && ticket.status !== 'closed' ? (
             <Card className={styles.assignee}>

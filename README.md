@@ -39,6 +39,8 @@ the example requests, and the screen says so.
   the work, the owner also sees people, branches and support teams.
 - **Today.** One screen with what still needs somebody, what has had no news for
   a day, and who has what. Assigning takes two taps.
+- **Repeated requests.** While somebody writes, it points at open requests that
+  look the same. Support sees the same hint on each request.
 - **Helpi, the AI help.** It sums up a request, suggests a category and a
   priority, and drafts a reply, in the language of whoever asks. A person applies
   the priority or takes the draft with one tap; nothing is sent by itself.
@@ -65,7 +67,7 @@ the example requests, and the screen says so.
 
 - The full platform is not deployed anywhere.
 - Notifications and metrics have an API but no screen.
-- Duplicate detection is designed, not built.
+- Repeated requests are spotted by the words they share, not by meaning.
 - Before exposing the AI help publicly it needs usage ceilings and rate limits.
 - The product pages other than the landing are only in English.
 

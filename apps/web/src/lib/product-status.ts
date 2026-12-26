@@ -98,6 +98,13 @@ export const CAPABILITY_AREAS: CapabilityArea[] = [
         note: 'From the ticket or from the Today screen, which also shows how much each person already has.',
       },
       {
+        name: 'Repeated requests',
+        description:
+          'Points at open tickets that look like the one being written or read, before two people work on the same thing.',
+        status: 'available',
+        note: 'It compares words and place, not meaning, and only among tickets the reader may already see.',
+      },
+      {
         name: 'Categories',
         description:
           'Organize tickets by area — designed to pair with AI classification.',
@@ -426,7 +433,7 @@ export const PROJECT_STATUS: ProjectStatusGroup[] = [
   {
     title: 'Planned',
     items: [
-      'Duplicate detection, which needs embeddings and similarity search',
+      'Duplicate detection by meaning, which needs embeddings and similarity search',
       'Usage ceilings, key rotation and rate limiting, which the AI provider needs before a public deployment',
       'Notifications and analytics product UI',
       'Transactional outbox for event publishing',

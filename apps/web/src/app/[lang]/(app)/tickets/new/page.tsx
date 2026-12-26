@@ -32,6 +32,7 @@ import {
   type StationOption,
   type TicketPriority,
 } from '../../../../../lib/tickets';
+import { SimilarTickets } from '../../../../../components/similar-tickets';
 import { PageBand } from '../../../../../components/ui/page-band';
 import styles from './page.module.css';
 
@@ -293,6 +294,15 @@ export default function NewTicketPage() {
               ))}
             </div>
           </fieldset>
+
+          {session ? (
+            <SimilarTickets
+              accessToken={session.accessToken}
+              described={{ title, branchId: branchId || null }}
+              title={dict.newTicket.similarTitle}
+              hint={dict.newTicket.similarHint}
+            />
+          ) : null}
 
           {error ? <FormError>{error}</FormError> : null}
 

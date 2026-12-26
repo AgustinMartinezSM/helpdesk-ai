@@ -164,6 +164,8 @@ export const esAR: ProductDictionary = {
     priority: 'Prioridad',
     submit: 'Crear el pedido',
     failed: 'No se pudo crear el pedido',
+    similarTitle: 'Puede que ya haya un pedido por esto',
+    similarHint: 'Si es el mismo problema, comentá ahí. Si no, seguí con este.',
   },
   join: {
     title: 'Sumate a una organización',
@@ -491,6 +493,9 @@ export const esAR: ProductDictionary = {
     assigned: 'Asignado',
     unassigned: 'Sin asignar',
     progress: 'Avance',
+    similarTitle: 'Puede ser el mismo problema que',
+    similarHint:
+      'Comparten palabras y lugar. Fijate antes de trabajarlo dos veces.',
     stagePending: 'Falta',
     changeStatus: 'Cambiar el estado',
     confirmAndClose: 'Confirmar que se resolvió y cerrar',
