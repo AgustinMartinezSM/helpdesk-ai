@@ -6,11 +6,14 @@ ends. The person who asked is the one who confirms it works again.
 
 ![The landing page, with three ways into the demo](docs/images/landing.png)
 
-_En español: mesa de ayuda para los pedidos internos de un comercio con varias
-sucursales. La aplicación está en español y en inglés, y la demo se prueba con
-`pnpm install` y `pnpm demo`, sin levantar ningún servicio._
+**[Open the demo](https://helpdesk-ai-three.vercel.app)** · nothing to install,
+no sign-up, invented data.
 
-## Try it in two commands
+_En español: mesa de ayuda para los pedidos internos de un comercio con varias
+sucursales. La aplicación está en español y en inglés, y la demo se abre en
+[helpdesk-ai-three.vercel.app](https://helpdesk-ai-three.vercel.app/es)._
+
+## Run the demo on your computer
 
 ```sh
 pnpm install
@@ -34,6 +37,8 @@ the example requests, and the screen says so.
   priority, a conversation, internal notes and a full history.
 - **Roles that mean something.** The till sees its own requests, support sees
   the work, the owner also sees people, branches and support teams.
+- **Today.** One screen with what still needs somebody, what has had no news for
+  a day, and who has what. Assigning takes two taps.
 - **Helpi, the AI help.** It sums up a request, suggests a category and a
   priority, and drafts a reply. It never sends or changes anything by itself.
 - **More than one company.** Each organization is isolated by PostgreSQL
@@ -59,7 +64,6 @@ the example requests, and the screen says so.
 
 - The full platform is not deployed anywhere.
 - Notifications and metrics have an API but no screen.
-- A request goes to a team; giving it to one person has no screen yet.
 - Duplicate detection is designed, not built.
 - Before exposing the AI help publicly it needs usage ceilings and rate limits.
 - The product pages other than the landing are only in English.
