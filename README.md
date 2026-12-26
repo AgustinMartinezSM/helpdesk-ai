@@ -40,7 +40,8 @@ the example requests, and the screen says so.
 - **Today.** One screen with what still needs somebody, what has had no news for
   a day, and who has what. Assigning takes two taps.
 - **Helpi, the AI help.** It sums up a request, suggests a category and a
-  priority, and drafts a reply. It never sends or changes anything by itself.
+  priority, and drafts a reply, in the language of whoever asks. A person applies
+  the priority or takes the draft with one tap; nothing is sent by itself.
 - **More than one company.** Each organization is isolated by PostgreSQL
   row-level security, not only by application code.
 - **Spanish and English, light and dark, phone and desktop.**

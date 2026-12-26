@@ -277,7 +277,7 @@ describe('AI suggestions panel', () => {
         call.method === 'POST' &&
         call.url.endsWith('/ai/tickets/t1/suggestions'),
     );
-    expect(post?.body).toEqual({ task: 'summary' });
+    expect(post?.body).toEqual({ task: 'summary', language: 'es' });
     // The panel is advisory: nothing it does writes to the ticket. Only the
     // tickets API counts here — /ai/tickets/... is this panel's own route.
     expect(
@@ -287,6 +287,73 @@ describe('AI suggestions panel', () => {
           new URL(call.url).pathname.startsWith('/tickets/'),
       ),
     ).toEqual([]);
+  });
+
+  const answer = (task: string, output: unknown) => ({
+    ...SUMMARY_SUGGESTION,
+    id: task,
+    task,
+    output,
+  });
+
+  it('applies the suggested priority only when somebody presses the button', async () => {
+    const calls = mockFetch([
+      ...baseRoutes(AGENT_SESSION, [
+        answer('priority', {
+          priority: 'urgent',
+          confidence: 0.6,
+          rationale: 'x',
+        }),
+      ]),
+      {
+        method: 'PATCH',
+        pattern: /\/tickets\/t1\/priority$/,
+        status: 200,
+        body: DETAILS.ticket,
+      },
+    ]);
+    renderPage();
+    const apply = await screen.findByRole('button', { name: 'Set to urgent' });
+    expect(calls.some(({ method }) => method === 'PATCH')).toBe(false);
+
+    fireEvent.click(apply);
+    await screen.findByText('Priority changed to urgent.');
+    expect(calls.find(({ method }) => method === 'PATCH')?.body).toEqual({
+      priority: 'urgent',
+    });
+  });
+
+  it('puts the draft under what was already written, and sends nothing', async () => {
+    const calls = mockFetch(
+      baseRoutes(AGENT_SESSION, [
+        answer('reply', { body: 'On it.', followUpQuestion: 'Since when?' }),
+      ]),
+    );
+    renderPage();
+    const use = await screen.findByRole('button', { name: 'Use this draft' });
+    const box = screen.getByLabelText('Add a comment') as HTMLTextAreaElement;
+    fireEvent.change(box, { target: { value: 'Hi!' } });
+    fireEvent.click(use);
+
+    expect(box.value).toBe('Hi!\n\nOn it.\n\nSince when?');
+    expect(document.activeElement).toBe(box);
+    expect(calls.some(({ url }) => url.endsWith('/comments'))).toBe(false);
+  });
+
+  it('asks for everything that is missing with one button', async () => {
+    const calls = mockFetch(baseRoutes(AGENT_SESSION, [SUMMARY_SUGGESTION]));
+    renderPage();
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Have Helpi read it' }),
+    );
+    const asked = calls.filter(
+      ({ method, url }) => method === 'POST' && url.endsWith('/suggestions'),
+    );
+    expect(asked.map(({ body }) => (body as { task: string }).task)).toEqual([
+      'classification',
+      'priority',
+      'reply',
+    ]);
   });
 
   it('reports a failure on the task that failed, and keeps the others usable', async () => {

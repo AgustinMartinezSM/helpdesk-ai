@@ -135,7 +135,7 @@ export const CAPABILITY_AREAS: CapabilityArea[] = [
         description:
           'Estimate urgency from the request so triage starts pre-sorted.',
         status: 'api-ready',
-        note: 'Suggests a priority for a technician to accept or ignore; it never changes the ticket.',
+        note: 'Suggests a priority, and a technician applies it with one tap or ignores it.',
       },
       {
         name: 'Suggested replies',

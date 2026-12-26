@@ -195,6 +195,19 @@ export function routeTicket(
   });
 }
 
+export function changePriority(
+  accessToken: string,
+  id: string,
+  priority: TicketPriority,
+): Promise<Ticket> {
+  return call(
+    accessToken,
+    'PATCH',
+    `/tickets/${encodeURIComponent(id)}/priority`,
+    { priority },
+  );
+}
+
 /** Gives the ticket to a person, or to nobody with null. */
 export function assignTicket(
   accessToken: string,

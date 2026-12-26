@@ -37,11 +37,13 @@ import { PriorityDot } from '../../../../../components/ui/status';
 import { formatDateTime, relativeTime } from '../../../../../lib/format';
 import {
   addComment,
+  changePriority,
   changeStatus,
   getTicket,
   listBranches,
   listStations,
   type TicketDetails,
+  type TicketPriority,
   type TicketStatus,
 } from '../../../../../lib/tickets';
 import { TicketRouting } from './ticket-routing';
@@ -223,6 +225,32 @@ export default function TicketDetailPage() {
     }
   }
 
+  async function applyPriority(priority: TicketPriority) {
+    if (!session) {
+      return;
+    }
+    try {
+      await changePriority(session.accessToken, params.id, priority);
+      await load();
+      setStatusNote(
+        format(dict.ai.priorityApplied, {
+          priority: dict.ticketPriority[priority].toLowerCase(),
+        }),
+      );
+    } catch (failure) {
+      setError(describeError(dict, failure, dict.ticketDetail.updateFailed));
+    }
+  }
+
+  function takeDraft(text: string) {
+    // Added below whatever was already written, never over it.
+    setComment((written) =>
+      written.trim() ? `${written.trimEnd()}\n\n${text}` : text,
+    );
+    setStatusNote(dict.ai.draftUsed);
+    document.getElementById('comment')?.focus();
+  }
+
   const ticket = details?.ticket;
   // Requesters get exactly one lifecycle action: closing their resolved ticket.
   const requesterCanClose =
@@ -360,6 +388,13 @@ export default function TicketDetailPage() {
             <AiSuggestions
               ticketId={params.id}
               accessToken={session.accessToken}
+              currentPriority={ticket.priority}
+              onApplyPriority={
+                canChangeStatus && ticket.status !== 'closed'
+                  ? applyPriority
+                  : undefined
+              }
+              onUseDraft={takeDraft}
             />
           ) : null}
 

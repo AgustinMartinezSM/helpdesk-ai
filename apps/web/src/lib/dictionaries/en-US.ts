@@ -517,6 +517,7 @@ export const enUS = {
   ticketHistory: {
     created: 'Created',
     status_changed: 'Status changed',
+    priority_changed: 'Priority changed',
     assigned: 'Assigned',
     comment_added: 'Comment added',
   },
@@ -591,7 +592,7 @@ export const enUS = {
   },
   ai: {
     heading: 'Help from Helpi',
-    lead: 'Suggestions for you to review. Nothing here changes the ticket, and nothing runs until you ask for it.',
+    lead: 'Suggestions for you to review. Nothing changes on the ticket until you decide it.',
     generate: 'Generate',
     regenerate: 'Regenerate',
     /** `{action}` is Generate/Regenerate, `{task}` the task's name. */
@@ -620,11 +621,14 @@ export const enUS = {
       'Answers come from {provider} using {model}. Every suggestion is reviewed by you before it reaches anyone.',
     pending: 'Asking the provider…',
     notGenerated: 'Not generated yet.',
-    priorityNote:
-      'Change the priority yourself if you agree — this panel never does.',
+    readAll: 'Have Helpi read it',
+    readAllNote: 'Asks for whatever is missing, all at once.',
+    applyPriority: 'Set to {priority}',
+    prioritySame: 'It is the priority the ticket already has.',
+    priorityApplied: 'Priority changed to {priority}.',
+    useDraft: 'Use this draft',
+    draftUsed: 'The draft is in the comment box. Read it before sending it.',
     followUp: 'Suggested question: {question}',
-    replyNote:
-      'Copy it into the comment box below, edit it, and send it as yourself.',
     confidence: 'provider confidence {percent}%',
     noTokens: 'no tokens',
   },

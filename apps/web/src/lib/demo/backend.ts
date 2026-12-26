@@ -293,6 +293,16 @@ function tickets(call: Call): unknown {
       record(entry, 'status_changed', `${from} -> ${next}`);
       return entry.ticket;
     }
+    case 'priority': {
+      if (!call.allows('tickets.change_status')) forbidden();
+      const from = entry.ticket.priority;
+      const to = body['priority'] as TicketPriority;
+      if (from !== to) {
+        entry.ticket.priority = to;
+        record(entry, 'priority_changed', `${from} -> ${to}`);
+      }
+      return entry.ticket;
+    }
     case 'assignee': {
       const assigneeId = (body['assigneeId'] as string) ?? null;
       const needed =

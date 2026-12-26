@@ -82,6 +82,13 @@ export function historyLabel(
   return (dictionary.ticketHistory as Record<string, string>)[action] ?? action;
 }
 
+function fromTo(detail: string, names: Record<string, string>): string {
+  return detail
+    .split(' -> ')
+    .map((key) => names[key] ?? key)
+    .join(' → ');
+}
+
 /**
  * The rest of a history entry, or null when the label already says it all.
  *
@@ -99,11 +106,10 @@ export function historyDetail(
     return null;
   }
   if (action === 'status_changed') {
-    const names = dictionary.ticketStatus as Record<string, string>;
-    return detail
-      .split(' -> ')
-      .map((status) => names[status] ?? status)
-      .join(' → ');
+    return fromTo(detail, dictionary.ticketStatus);
+  }
+  if (action === 'priority_changed') {
+    return fromTo(detail, dictionary.ticketPriority);
   }
   if (action === 'comment_added') {
     return detail === 'internal' ? words.internal : null;

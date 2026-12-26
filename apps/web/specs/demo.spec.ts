@@ -1,5 +1,6 @@
 import {
   assignTicket,
+  changePriority,
   changeStatus,
   createTicket,
   getTicket,
@@ -75,8 +76,17 @@ describe('the demo backend', () => {
       status: 403,
     });
     await expect(
-      generateSuggestion(accessToken, mine.items[0].id, 'summary'),
+      generateSuggestion(accessToken, mine.items[0].id, 'summary', 'es'),
     ).rejects.toMatchObject({ status: 403 });
+  });
+
+  it('changes a priority for staff and writes it down', async () => {
+    const id = 'tickets-caja-2';
+    const { accessToken } = await signIn(support);
+    await changePriority(accessToken, id, 'high');
+    const { ticket, history } = await getTicket(accessToken, id);
+    expect(ticket.priority).toBe('high');
+    expect(history.at(-1)?.detail).toBe('urgent -> high');
   });
 
   it('assigns requests only to people who can take them', async () => {

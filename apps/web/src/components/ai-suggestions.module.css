@@ -167,3 +167,23 @@
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
+
+.readAll {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.875rem;
+}
+
+.act {
+  align-self: flex-start;
+}
+
+@media (max-width: 560px) {
+  .readAll button,
+  .act {
+    flex: 1 1 100%;
+    align-self: stretch;
+    min-height: 2.75rem;
+  }
+}

@@ -17,6 +17,7 @@ import {
 } from '../lib/ai';
 import { relativeTime } from '../lib/format';
 import { useDictionary } from './dictionary-context';
+import { useLocale } from './locale-link';
 import { format, formatParts, taskHint, taskLabel } from '../lib/dictionaries';
 import type { TicketPriority } from '../lib/tickets';
 import { Button } from './ui/button';
@@ -30,8 +31,9 @@ import styles from './ai-suggestions.module.css';
  *
  * Three product rules are visible in this component, not just implied:
  *
- * - **Nothing is applied.** Every panel shows text a technician reads,
- *   edits and uses; no button here changes the ticket.
+ * - **A person decides.** Helpi proposes; the two buttons that act on an
+ *   answer apply exactly what is on screen, and the draft only reaches the
+ *   comment box, never the requester.
  * - **The source is always named.** The provider and model that answered
  *   are shown next to each suggestion, and when the provider is the local
  *   deterministic one the panel says plainly that no language model is
@@ -55,11 +57,19 @@ const IDLE: TaskState = { loading: false, error: null };
 export function AiSuggestions({
   ticketId,
   accessToken,
+  currentPriority,
+  onApplyPriority,
+  onUseDraft,
 }: {
   ticketId: string;
   accessToken: string;
+  currentPriority: TicketPriority;
+  /** Absent when the reader may not change it, or the ticket is closed. */
+  onApplyPriority?: (priority: TicketPriority) => Promise<void>;
+  onUseDraft?: (text: string) => void;
 }) {
   const dict = useDictionary();
+  const language = useLocale();
   const [provider, setProvider] = useState<AiProviderInfo | null>(null);
   const [suggestions, setSuggestions] = useState<
     Partial<Record<SuggestionTask, Suggestion>>
@@ -100,7 +110,12 @@ export function AiSuggestions({
       [task]: { loading: true, error: null },
     }));
     try {
-      const suggestion = await generateSuggestion(accessToken, ticketId, task);
+      const suggestion = await generateSuggestion(
+        accessToken,
+        ticketId,
+        task,
+        language,
+      );
       setSuggestions((current) => ({ ...current, [task]: suggestion }));
       setStates((current) => ({ ...current, [task]: IDLE }));
     } catch (error) {
@@ -114,6 +129,9 @@ export function AiSuggestions({
     }
   }
 
+  const missing = SUGGESTION_TASKS.filter((task) => !suggestions[task]);
+  const reading = missing.some((task) => states[task].loading);
+
   return (
     <section className={styles.panel} aria-labelledby="ai-panel-title">
       <header className={styles.header}>
@@ -123,6 +141,17 @@ export function AiSuggestions({
         </h2>
         <p className={styles.lead}>{dict.ai.lead}</p>
         {provider ? <ProviderNotice provider={provider} /> : null}
+        {provider && missing.length > 1 ? (
+          <div className={styles.readAll}>
+            <Button
+              loading={reading}
+              onClick={() => missing.forEach((task) => void run(task))}
+            >
+              {dict.ai.readAll}
+            </Button>
+            <p className={styles.taskHint}>{dict.ai.readAllNote}</p>
+          </div>
+        ) : null}
       </header>
 
       {panelError ? <FormError>{panelError}</FormError> : null}
@@ -164,6 +193,9 @@ export function AiSuggestions({
                 {suggestions[task] ? (
                   <SuggestionBody
                     suggestion={suggestions[task] as Suggestion}
+                    currentPriority={currentPriority}
+                    onApplyPriority={onApplyPriority}
+                    onUseDraft={onUseDraft}
                   />
                 ) : states[task].loading ? (
                   <p className={styles.pending}>{dict.ai.pending}</p>
@@ -224,7 +256,18 @@ function ProviderNotice({ provider }: { provider: AiProviderInfo }) {
   );
 }
 
-function SuggestionBody({ suggestion }: { suggestion: Suggestion }) {
+interface Actions {
+  currentPriority: TicketPriority;
+  onApplyPriority?: (priority: TicketPriority) => Promise<void>;
+  onUseDraft?: (text: string) => void;
+}
+
+function SuggestionBody({
+  suggestion,
+  currentPriority,
+  onApplyPriority,
+  onUseDraft,
+}: { suggestion: Suggestion } & Actions) {
   return (
     <div className={styles.result}>
       {suggestion.task === 'summary' ? (
@@ -236,10 +279,17 @@ function SuggestionBody({ suggestion }: { suggestion: Suggestion }) {
         />
       ) : null}
       {suggestion.task === 'priority' ? (
-        <PriorityView output={suggestion.output as PriorityOutput} />
+        <PriorityView
+          output={suggestion.output as PriorityOutput}
+          current={currentPriority}
+          onApply={onApplyPriority}
+        />
       ) : null}
       {suggestion.task === 'reply' ? (
-        <ReplyView output={suggestion.output as ReplyOutput} />
+        <ReplyView
+          output={suggestion.output as ReplyOutput}
+          onUse={onUseDraft}
+        />
       ) : null}
       {/* Prepared answers have no model, no wait and no tokens to report. */}
       {suggestion.provider === 'demo' ? null : (
@@ -280,10 +330,19 @@ function ClassificationView({ output }: { output: ClassificationOutput }) {
   );
 }
 
-function PriorityView({ output }: { output: PriorityOutput }) {
+function PriorityView({
+  output,
+  current,
+  onApply,
+}: {
+  output: PriorityOutput;
+  current: TicketPriority;
+  onApply?: Actions['onApplyPriority'];
+}) {
   const dict = useDictionary();
-  const label =
-    dict.ticketPriority[output.priority as TicketPriority] ?? output.priority;
+  const [applying, setApplying] = useState(false);
+  const suggested = output.priority as TicketPriority;
+  const label = dict.ticketPriority[suggested] ?? output.priority;
   return (
     <>
       <p className={styles.verdict}>
@@ -291,13 +350,39 @@ function PriorityView({ output }: { output: PriorityOutput }) {
         <Confidence value={output.confidence} />
       </p>
       <p className={styles.rationale}>{output.rationale}</p>
-      <p className={styles.rationale}>{dict.ai.priorityNote}</p>
+      {suggested === current ? (
+        <p className={styles.rationale}>{dict.ai.prioritySame}</p>
+      ) : onApply ? (
+        <Button
+          size="sm"
+          loading={applying}
+          className={styles.act}
+          onClick={() => {
+            setApplying(true);
+            void onApply(suggested).finally(() => setApplying(false));
+          }}
+        >
+          {format(dict.ai.applyPriority, { priority: label.toLowerCase() })}
+        </Button>
+      ) : null}
     </>
   );
 }
 
-function ReplyView({ output }: { output: ReplyOutput }) {
+function ReplyView({
+  output,
+  onUse,
+}: {
+  output: ReplyOutput;
+  onUse?: Actions['onUseDraft'];
+}) {
   const dict = useDictionary();
+  const { body, followUpQuestion } = output;
+  // Some providers already end the draft with the question.
+  const draft =
+    followUpQuestion && !body.includes(followUpQuestion)
+      ? `${body}\n\n${followUpQuestion}`
+      : body;
   return (
     <>
       <p className={styles.draft}>{output.body}</p>
@@ -306,7 +391,11 @@ function ReplyView({ output }: { output: ReplyOutput }) {
           {format(dict.ai.followUp, { question: output.followUpQuestion })}
         </p>
       ) : null}
-      <p className={styles.rationale}>{dict.ai.replyNote}</p>
+      {onUse ? (
+        <Button size="sm" className={styles.act} onClick={() => onUse(draft)}>
+          {dict.ai.useDraft}
+        </Button>
+      ) : null}
     </>
   );
 }

@@ -7,6 +7,7 @@
  * these types describe what the UI can rely on rather than re-checking it.
  */
 
+import type { LocaleSegment } from './locale';
 import { ApiError, apiFetch, readErrorMessage } from './api-error';
 
 const BFF_URL = process.env.NEXT_PUBLIC_BFF_URL ?? 'http://localhost:3001';
@@ -106,11 +107,13 @@ export function generateSuggestion(
   accessToken: string,
   ticketId: string,
   task: SuggestionTask,
+  /** The reader's language. A reply draft follows the ticket's instead. */
+  language: LocaleSegment,
 ): Promise<Suggestion> {
   return call(
     accessToken,
     'POST',
     `/ai/tickets/${encodeURIComponent(ticketId)}/suggestions`,
-    { task },
+    { task, language },
   );
 }
