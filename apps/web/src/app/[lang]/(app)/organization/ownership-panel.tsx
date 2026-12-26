@@ -97,25 +97,17 @@ export function OwnershipPanel({
     <Card className={styles.createCard}>
       <h2 className={styles.sectionTitle}>{dict.ownershipPanel.heading}</h2>
       <p className={styles.hint}>
-        You own {organizationName}. The owner is the one person who can hand the
-        organization to somebody else — nobody can change or remove the
-        owner&apos;s membership, including another administrator.
+        {format(dict.ownershipPanel.lead, { organization: organizationName })}
       </p>
 
       {people === null ? (
-        <FormError>
-          The list of people could not be loaded, so ownership cannot be
-          transferred here right now.
-        </FormError>
+        <FormError>{dict.ownershipPanel.peopleFailed}</FormError>
       ) : people.length === 0 ? (
         <div role="status" aria-label={dict.ownershipPanel.loadingPeople}>
           <Skeleton width="60%" height="1rem" />
         </div>
       ) : candidates.length === 0 ? (
-        <p className={styles.empty}>
-          There is nobody else here yet. Invite a colleague first, and you can
-          hand the organization to them once they have joined.
-        </p>
+        <p className={styles.empty}>{dict.ownershipPanel.nobodyElse}</p>
       ) : (
         <div className={styles.createForm}>
           <Select
@@ -135,9 +127,9 @@ export function OwnershipPanel({
           {error ? <FormError>{error}</FormError> : null}
 
           <p className={styles.hint}>
-            They become the owner immediately, and you become an administrator —
-            you stay in {organizationName} and keep every permission you have
-            now. Only they will be able to transfer it after that.
+            {format(dict.ownershipPanel.hint, {
+              organization: organizationName,
+            })}
           </p>
 
           {chosen ? (

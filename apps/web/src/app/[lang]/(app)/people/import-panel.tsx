@@ -232,14 +232,19 @@ export function ImportPanel({ accessToken, onImported }: ImportPanelProps) {
                     </strong>
                     {row.email ? ` · ${row.email}` : ''} —{' '}
                     {row.outcome.status === 'failed'
-                      ? importFailureMessage(row.outcome.reason)
+                      ? importFailureMessage(
+                          row.outcome.reason,
+                          dict.importFailure,
+                        )
                       : ''}
                   </li>
                 ))}
               </ul>
               {failures.length > 10 ? (
                 <p className={styles.hintText}>
-                  {failures.length - 10} more in the report.
+                  {format(dict.importPanel.moreFailures, {
+                    count: failures.length - 10,
+                  })}
                 </p>
               ) : null}
               <Button
@@ -249,7 +254,7 @@ export function ImportPanel({ accessToken, onImported }: ImportPanelProps) {
                 onClick={() =>
                   download(
                     'helpdesk-import-errors.csv',
-                    buildErrorReport(result.rows),
+                    buildErrorReport(result.rows, dict.importFailure),
                   )
                 }
               >

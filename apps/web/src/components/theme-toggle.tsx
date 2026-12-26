@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useDictionary } from './dictionary-context';
 import { MoonIcon, SunIcon } from './ui/icons';
 import styles from './theme-toggle.module.css';
 
@@ -11,6 +12,7 @@ import styles from './theme-toggle.module.css';
  * (`aria-pressed`) to assistive tech after mount.
  */
 export function ThemeToggle() {
+  const dict = useDictionary();
   const [theme, setTheme] = useState<'light' | 'dark' | null>(null);
 
   useEffect(() => {
@@ -54,7 +56,7 @@ export function ThemeToggle() {
       type="button"
       className={styles.iconButton}
       onClick={toggle}
-      aria-label="Dark theme"
+      aria-label={dict.shell.darkTheme}
       aria-pressed={theme === null ? undefined : theme === 'dark'}
     >
       <SunIcon size={18} className={styles.sun} />

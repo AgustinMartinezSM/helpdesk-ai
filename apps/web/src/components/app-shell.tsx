@@ -36,7 +36,7 @@ function SessionArea() {
   if (status === 'anonymous' || !session) {
     return (
       <ButtonLink href="/login" variant="secondary" size="sm">
-        Sign in
+        {dict.shell.signIn}
       </ButtonLink>
     );
   }
@@ -79,7 +79,7 @@ function SessionArea() {
           }}
         >
           <LogOutIcon size={14} />
-          Sign out
+          {dict.shell.signOut}
         </button>
       </div>
     </details>
@@ -137,13 +137,14 @@ function AppNav() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const dict = useDictionary();
   return (
     <div className={styles.shell}>
       {/* The public layout has had both of these since 7.6; the authenticated
           shell had neither, and a second section is the moment to stop the
           two diverging. */}
       <a href="#main" className={styles.skipLink}>
-        Skip to content
+        {dict.shell.skipToContent}
       </a>
       <header className={styles.header}>
         <div className={styles.headerInner}>
@@ -164,9 +165,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main id="main" tabIndex={-1} className={styles.main}>
         {children}
       </main>
-      <footer className={styles.footer}>
-        HelpDesk AI — help desk for internal requests
-      </footer>
+      <footer className={styles.footer}>{dict.shell.tagline}</footer>
     </div>
   );
 }

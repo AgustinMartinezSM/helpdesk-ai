@@ -185,7 +185,7 @@ export default function OrganizationPage() {
       return;
     }
     if (!code.trim() || !name.trim()) {
-      setFormError('A branch needs a code and a name.');
+      setFormError(dict.organization.branchIncomplete);
       return;
     }
     setSubmitting(true);
@@ -197,7 +197,9 @@ export default function OrganizationPage() {
       });
       setCode('');
       setName('');
-      setNote(`${created.name} registered.`);
+      setNote(
+        format(dict.organization.branchRegistered, { name: created.name }),
+      );
       await load();
     } catch (failure) {
       setFormError(
@@ -216,7 +218,7 @@ export default function OrganizationPage() {
       return;
     }
     if (!teamCode.trim() || !teamName.trim()) {
-      setTeamFormError('A support team needs a code and a name.');
+      setTeamFormError(dict.organization.teamIncomplete);
       return;
     }
     setCreatingTeam(true);
@@ -228,7 +230,7 @@ export default function OrganizationPage() {
       });
       setTeamCode('');
       setTeamName('');
-      setNote(`${created.name} created. It serves the whole organization.`);
+      setNote(format(dict.organization.teamCreated, { name: created.name }));
       await loadTeams();
     } catch (failure) {
       setTeamFormError(
@@ -252,8 +254,8 @@ export default function OrganizationPage() {
       await updateTeam(accessToken, team.teamId, { status: teamStatus });
       setNote(
         teamStatus === 'archived'
-          ? `${team.name} archived. Its people stop seeing its tickets when their sessions renew.`
-          : `${team.name} is working again.`,
+          ? format(dict.organization.teamArchived, { name: team.name })
+          : format(dict.organization.teamReopened, { name: team.name }),
       );
       await loadTeams();
     } catch (failure) {
@@ -273,8 +275,8 @@ export default function OrganizationPage() {
       await updateBranch(accessToken, branch.branchId, { status });
       setNote(
         status === 'archived'
-          ? `${branch.name} archived.`
-          : `${branch.name} is open again.`,
+          ? format(dict.organization.branchArchived, { name: branch.name })
+          : format(dict.organization.branchReopened, { name: branch.name }),
       );
       await load();
     } catch (failure) {
@@ -446,10 +448,7 @@ export default function OrganizationPage() {
               <Skeleton width="60%" height="1rem" />
             </div>
           ) : branches.length === 0 ? (
-            <p className={styles.empty}>
-              No branches yet. Register the places your organization works from,
-              and people can be assigned to them.
-            </p>
+            <p className={styles.empty}>{dict.organization.noBranches}</p>
           ) : (
             <ul className={styles.list}>
               {branches.map((branch) => (
@@ -577,11 +576,7 @@ export default function OrganizationPage() {
               <Skeleton width="60%" height="1rem" />
             </div>
           ) : teams.length === 0 ? (
-            <p className={styles.empty}>
-              No support teams yet. Create one for each group that resolves
-              tickets — one central team is enough to start, and it will serve
-              every branch.
-            </p>
+            <p className={styles.empty}>{dict.organization.noTeams}</p>
           ) : (
             <ul className={styles.list}>
               {teams.map((team) => (

@@ -115,7 +115,10 @@ export function TeamPanel({
         {error ? (
           <FormError>{error}</FormError>
         ) : (
-          <div role="status" aria-label={`Loading ${team.name}`}>
+          <div
+            role="status"
+            aria-label={format(dict.teamPanel.loading, { team: team.name })}
+          >
             <Skeleton width="60%" height="1rem" />
           </div>
         )}
@@ -128,11 +131,7 @@ export function TeamPanel({
       {team.status === 'archived' ? (
         // Archiving does not clear anything, so reopening restores the group
         // as it was — the no-cascade stance branches took in Sprint 9.11.
-        <p className={styles.hint}>
-          This team is archived. Its people and its coverage are kept exactly as
-          they are, and reopening it restores all of them — but while it is
-          archived nobody sees its tickets and no ticket can be routed to it.
-        </p>
+        <p className={styles.hint}>{dict.teamPanel.archivedNotice}</p>
       ) : null}
 
       <section
@@ -143,16 +142,9 @@ export function TeamPanel({
         {/* The line that keeps the two concepts apart on a screen that shows
             both. Somebody can work in Electronics at Store 12 and resolve
             nothing; being here is what makes them a resolver (ADR 0022). */}
-        <p className={styles.hint}>
-          These are the people who resolve this team&rsquo;s tickets. This is
-          separate from any department: working in a department says where
-          somebody works, not what they fix.
-        </p>
+        <p className={styles.hint}>{dict.teamPanel.peopleHint}</p>
         {people === null ? (
-          <p className={styles.empty}>
-            The list of people could not be loaded, so members cannot be changed
-            here.
-          </p>
+          <p className={styles.empty}>{dict.teamPanel.peopleFailed}</p>
         ) : people.length === 0 ? (
           <p className={styles.empty}>{dict.teamPanel.nobodyToAdd}</p>
         ) : (
@@ -183,19 +175,18 @@ export function TeamPanel({
                 onClick={() =>
                   void run(async () => {
                     await setTeamMembers(accessToken, teamId, members);
-                    onChanged(`${team.name} members saved.`);
+                    onChanged(
+                      format(dict.teamPanel.membersSaved, { team: team.name }),
+                    );
                   })
                 }
               >
-                Save people
+                {dict.teamPanel.savePeople}
               </Button>
               {/* The claim is minted with the token, so the effect is not
                   instant and the screen should not imply that it is
                   (ADR 0014). */}
-              <span className={styles.hint}>
-                Somebody removed here keeps seeing this team&rsquo;s tickets
-                until their session renews.
-              </span>
+              <span className={styles.hint}>{dict.teamPanel.removalDelay}</span>
             </div>
           </>
         )}
@@ -208,18 +199,18 @@ export function TeamPanel({
         <h3 className={styles.panelTitle}>{dict.teamPanel.coverage}</h3>
         <p className={styles.hint}>
           {scope.length === 0
-            ? 'No branch selected, so this team serves the whole organization — the central-team case.'
-            : `This team serves only the ${scope.length === 1 ? 'branch' : `${scope.length} branches`} selected below. A ticket filed anywhere else cannot be routed to it, and neither can a ticket filed under no branch at all.`}
+            ? dict.teamPanel.coverageAll
+            : format(
+                scope.length === 1
+                  ? dict.teamPanel.coverageOne
+                  : dict.teamPanel.coverageOther,
+                { count: scope.length },
+              )}
         </p>
         {branches === null ? (
-          <p className={styles.empty}>
-            Branches could not be loaded, so coverage cannot be changed here.
-          </p>
+          <p className={styles.empty}>{dict.teamPanel.branchesFailed}</p>
         ) : branches.length === 0 ? (
-          <p className={styles.empty}>
-            There are no branches yet, so this team serves the whole
-            organization.
-          </p>
+          <p className={styles.empty}>{dict.teamPanel.noBranches}</p>
         ) : (
           <>
             <ul className={styles.itemList}>
@@ -233,7 +224,7 @@ export function TeamPanel({
                     />
                     <span>
                       {branch.status === 'archived'
-                        ? `${branch.name} (archived)`
+                        ? `${branch.name}${dict.memberAdmin.archivedSuffix}`
                         : branch.name}
                     </span>
                   </label>
@@ -252,13 +243,17 @@ export function TeamPanel({
                     await setTeamScope(accessToken, teamId, scope);
                     onChanged(
                       scope.length === 0
-                        ? `${team.name} now serves the whole organization.`
-                        : `${team.name} coverage saved.`,
+                        ? format(dict.teamPanel.nowEverywhere, {
+                            team: team.name,
+                          })
+                        : format(dict.teamPanel.coverageSaved, {
+                            team: team.name,
+                          }),
                     );
                   })
                 }
               >
-                Save coverage
+                {dict.teamPanel.saveCoverage}
               </Button>
               {scope.length > 0 ? (
                 <Button
@@ -267,7 +262,7 @@ export function TeamPanel({
                   size="sm"
                   onClick={() => setScope([])}
                 >
-                  Serve the whole organization
+                  {dict.teamPanel.serveEverywhere}
                 </Button>
               ) : null}
             </div>

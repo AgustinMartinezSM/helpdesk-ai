@@ -264,10 +264,14 @@ function SummaryView({ output }: { output: SummaryOutput }) {
 }
 
 function ClassificationView({ output }: { output: ClassificationOutput }) {
+  const dict = useDictionary();
+  const label =
+    (dict.aiCategory as Record<string, string>)[output.category] ??
+    output.category;
   return (
     <>
       <p className={styles.verdict}>
-        <span className={styles.pill}>{output.category}</span>
+        <span className={styles.pill}>{label}</span>
         <Confidence value={output.confidence} />
       </p>
       <p className={styles.rationale}>{output.rationale}</p>
@@ -286,43 +290,42 @@ function PriorityView({ output }: { output: PriorityOutput }) {
         <Confidence value={output.confidence} />
       </p>
       <p className={styles.rationale}>{output.rationale}</p>
-      <p className={styles.rationale}>
-        Change the priority yourself if you agree — this panel never does.
-      </p>
+      <p className={styles.rationale}>{dict.ai.priorityNote}</p>
     </>
   );
 }
 
 function ReplyView({ output }: { output: ReplyOutput }) {
+  const dict = useDictionary();
   return (
     <>
       <p className={styles.draft}>{output.body}</p>
       {output.followUpQuestion ? (
         <p className={styles.rationale}>
-          Suggested question: {output.followUpQuestion}
+          {format(dict.ai.followUp, { question: output.followUpQuestion })}
         </p>
       ) : null}
-      <p className={styles.rationale}>
-        Copy it into the comment box below, edit it, and send it as yourself.
-      </p>
+      <p className={styles.rationale}>{dict.ai.replyNote}</p>
     </>
   );
 }
 
 /** The provider's own claim about itself, labeled as exactly that. */
 function Confidence({ value }: { value: number }) {
+  const dict = useDictionary();
   return (
     <span className={styles.confidence}>
-      provider confidence {Math.round(value * 100)}%
+      {format(dict.ai.confidence, { percent: Math.round(value * 100) })}
     </span>
   );
 }
 
 function SuggestionMeta({ suggestion }: { suggestion: Suggestion }) {
-  const when = relativeTime(suggestion.createdAt);
+  const dict = useDictionary();
+  const when = relativeTime(suggestion.createdAt, dict.common.languageTag);
   const tokens = suggestion.usage
     ? `${suggestion.usage.inputTokens + suggestion.usage.outputTokens} tokens`
-    : 'no tokens';
+    : dict.ai.noTokens;
   return (
     <p className={styles.meta}>
       {suggestion.provider} · {suggestion.model}

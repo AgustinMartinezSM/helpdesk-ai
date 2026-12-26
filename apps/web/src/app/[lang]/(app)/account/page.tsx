@@ -33,7 +33,7 @@ export default function AccountPage() {
         icon={<LockIcon size={22} />}
         title={dict.account.signedOutTitle}
         hint={dict.account.signedOutBody}
-        action={<ButtonLink href="/login">Sign in</ButtonLink>}
+        action={<ButtonLink href="/login">{dict.account.signIn}</ButtonLink>}
       />
     );
   }

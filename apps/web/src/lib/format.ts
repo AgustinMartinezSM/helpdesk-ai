@@ -14,12 +14,15 @@ const DIVISIONS: Array<{ amount: number; unit: Intl.RelativeTimeFormatUnit }> =
     { amount: Number.POSITIVE_INFINITY, unit: 'years' },
   ];
 
-const relativeFormatter = new Intl.RelativeTimeFormat('en', {
-  numeric: 'auto',
-});
-
-/** "3 minutes ago", "yesterday", … relative to now. */
-export function relativeTime(iso: string | undefined): string {
+/**
+ * "3 minutes ago", "hace 3 minutos"… relative to now. `languageTag` comes
+ * from the dictionary (`common.languageTag`), so a date is always written in
+ * the language of the sentence around it.
+ */
+export function relativeTime(
+  iso: string | undefined,
+  languageTag: string,
+): string {
   if (!iso) {
     return '';
   }
@@ -29,23 +32,40 @@ export function relativeTime(iso: string | undefined): string {
   }
   // Timestamps come from the server; clamp so clock skew can never
   // produce future phrasing ("in 5 seconds") for a creation date.
+  const formatter = new Intl.RelativeTimeFormat(languageTag, {
+    numeric: 'auto',
+  });
   let duration = Math.min(0, (then - Date.now()) / 1000);
   for (const division of DIVISIONS) {
     if (Math.abs(duration) < division.amount) {
-      return relativeFormatter.format(Math.round(duration), division.unit);
+      return formatter.format(Math.round(duration), division.unit);
     }
     duration /= division.amount;
   }
   return '';
 }
 
-const dateTimeFormatter = new Intl.DateTimeFormat('en', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-});
+/** "Jul 28, 2026, 10:42 AM", "28 jul 2026, 10:42" — for history timestamps. */
+export function formatDateTime(
+  iso: string | undefined,
+  languageTag: string,
+): string {
+  return write(iso, languageTag, { dateStyle: 'medium', timeStyle: 'short' });
+}
 
-/** "Jul 28, 2026, 10:42 AM" — for history timestamps. */
-export function formatDateTime(iso: string | undefined): string {
+/** The day alone, for deadlines. */
+export function formatDate(
+  iso: string | undefined,
+  languageTag: string,
+): string {
+  return write(iso, languageTag, { dateStyle: 'medium' });
+}
+
+function write(
+  iso: string | undefined,
+  languageTag: string,
+  style: Intl.DateTimeFormatOptions,
+): string {
   if (!iso) {
     return '';
   }
@@ -53,5 +73,5 @@ export function formatDateTime(iso: string | undefined): string {
   if (Number.isNaN(date.getTime())) {
     return '';
   }
-  return dateTimeFormatter.format(date);
+  return new Intl.DateTimeFormat(languageTag, style).format(date);
 }

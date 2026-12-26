@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from './auth-context';
+import { useDictionary } from './dictionary-context';
 import {
   listMyOrganizations,
   type SelectableOrganization,
@@ -28,6 +29,7 @@ import styles from './app-shell.module.css';
  * they were and the screen has to agree.
  */
 export function OrganizationSwitcher() {
+  const dict = useDictionary();
   const { status, session, switchOrganization } = useAuth();
   const [organizations, setOrganizations] = useState<
     SelectableOrganization[] | null
@@ -87,7 +89,7 @@ export function OrganizationSwitcher() {
       setError(
         failure instanceof Error && failure.message
           ? failure.message
-          : 'Could not switch',
+          : dict.shell.switchFailed,
       );
       await load();
     } finally {
@@ -98,7 +100,7 @@ export function OrganizationSwitcher() {
   return (
     <div className={styles.switcher}>
       <label className="sr-only" htmlFor="organization-switcher">
-        Organization
+        {dict.shell.organization}
       </label>
       <select
         id="organization-switcher"
@@ -111,7 +113,9 @@ export function OrganizationSwitcher() {
             gone stale, so the control never shows somebody somewhere they are
             not. */}
         {current ? null : (
-          <option value={organizationId}>Current organization</option>
+          <option value={organizationId}>
+            {dict.shell.currentOrganization}
+          </option>
         )}
         {organizations.map((entry) => (
           <option key={entry.organizationId} value={entry.organizationId}>

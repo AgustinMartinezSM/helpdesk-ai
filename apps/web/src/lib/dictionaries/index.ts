@@ -83,6 +83,41 @@ export function historyLabel(
 }
 
 /**
+ * The rest of a history entry, or null when the label already says it all.
+ *
+ * The service stores details for auditing: status keys, user ids, the
+ * internal/public flag. None of those are words for a reader, and an id
+ * nobody can look up is noise, so each shape is rephrased here.
+ */
+export function historyDetail(
+  dictionary: ProductDictionary,
+  entry: { action: string; detail: string | null },
+): string | null {
+  const { action, detail } = entry;
+  const words = dictionary.ticketHistoryDetail;
+  if (!detail) {
+    return null;
+  }
+  if (action === 'status_changed') {
+    const names = dictionary.ticketStatus as Record<string, string>;
+    return detail
+      .split(' -> ')
+      .map((status) => names[status] ?? status)
+      .join(' → ');
+  }
+  if (action === 'comment_added') {
+    return detail === 'internal' ? words.internal : null;
+  }
+  if (action === 'assigned') {
+    if (detail === 'unassigned') return words.fromPerson;
+    if (detail === 'unrouted from support team') return words.fromTeam;
+    if (detail.startsWith('routed to support team')) return words.toTeam;
+    return words.toPerson;
+  }
+  return detail;
+}
+
+/**
  * An AI task's name and its one-line hint, in the reader's language.
  *
  * These were two module-level `Record<SuggestionTask, string>` maps in

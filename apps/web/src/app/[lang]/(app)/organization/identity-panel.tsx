@@ -51,7 +51,7 @@ export function IdentityPanel({
       return;
     }
     if (trimmed.length < 2) {
-      setError('An organization needs a name of at least two characters.');
+      setError(dict.identityPanel.tooShort);
       return;
     }
     setSaving(true);

@@ -25,6 +25,13 @@ export const enUS = {
     organization: 'Organization',
     accountMenu: 'Account menu',
     account: 'Account',
+    skipToContent: 'Skip to content',
+    signIn: 'Sign in',
+    signOut: 'Sign out',
+    tagline: 'HelpDesk AI — help desk for internal requests',
+    darkTheme: 'Dark theme',
+    currentOrganization: 'Current organization',
+    switchFailed: 'Could not switch',
   },
   account: {
     title: 'Account',
@@ -60,6 +67,8 @@ export const enUS = {
     haveAccount: 'Already have an account?',
     signIn: 'Sign in',
     failed: 'Could not create the account',
+    emailInvalid: 'Enter a valid email address.',
+    passwordTooShort: 'Use at least {min} characters.',
   },
   /**
    * Keyed by the STORED status, so the wire keeps saying `in_progress` while
@@ -185,6 +194,10 @@ export const enUS = {
     namePlaceholder: 'Ferretería Sur',
     invitedInstead: 'Somebody already invited you?',
     useCodeInstead: 'Use your code instead',
+    lead: 'Everything in HelpDesk AI belongs to an organization: the people, the branches they work from, the support teams that resolve requests. This creates yours, and makes you its owner.',
+    nameHint:
+      'An administrator can change this name later. The internal key derived from it now cannot change, so pick something you recognise. Nobody else can see the organization until you invite them.',
+    submit: 'Create organization',
   },
   /** Membership status, keyed by what organizations-service stores. */
   membershipStatus: {
@@ -237,6 +250,10 @@ export const enUS = {
     loadingMembers: 'Loading members',
     manage: 'Manage',
     close: 'Close',
+    nobodyElse:
+      'Nobody else is here yet. Invitations you create will show above until they are used.',
+    invitationCreated: 'Invitation created for {email}.',
+    invitationRevoked: 'Invitation for {email} revoked.',
   },
   /** Invitation state, derived rather than stored — see `invitationState`. */
   invitationState: {
@@ -294,6 +311,7 @@ export const enUS = {
     downloadFailures: 'Download the rows that failed',
     codeIntro:
       'One code per person. Copy them now — this is the only time they exist.',
+    moreFailures: '{count} more in the report.',
   },
   organization: {
     loadFailed: 'Load failed',
@@ -342,6 +360,19 @@ export const enUS = {
     createFailed: 'Could not create it',
     loadingTeams: 'Loading support teams',
     saveFailed: 'Could not save',
+    branchIncomplete: 'A branch needs a code and a name.',
+    teamIncomplete: 'A support team needs a code and a name.',
+    branchRegistered: '{name} registered.',
+    teamCreated: '{name} created. It serves the whole organization.',
+    teamArchived:
+      '{name} archived. Its people stop seeing its tickets when their sessions renew.',
+    teamReopened: '{name} is working again.',
+    branchArchived: '{name} archived.',
+    branchReopened: '{name} is open again.',
+    noBranches:
+      'No branches yet. Register the places your organization works from, and people can be assigned to them.',
+    noTeams:
+      'No support teams yet. Create one for each group that resolves tickets — one central team is enough to start, and it will serve every branch.',
   },
   identityPanel: {
     heading: 'Name',
@@ -351,6 +382,7 @@ export const enUS = {
     hint: 'This is the name people see. Its internal key, {slug}, does not change — anything that already points at this organization keeps working.',
     save: 'Save name',
     failed: 'Could not save the name',
+    tooShort: 'An organization needs a name of at least two characters.',
   },
   branchPanel: {
     loadFailed: 'Load failed',
@@ -367,6 +399,16 @@ export const enUS = {
     stationCodePlaceholder: 'cashier-2',
     name: 'Name',
     stationNamePlaceholder: 'Cashier station 2',
+    archivedNotice:
+      'This branch is archived, so nothing inside it can be used for new tickets. Its departments and service points are kept as they were, and reopening the branch restores all of it.',
+    servicePointHint:
+      'A service point is a place — the till, not the cashier. It has no login of its own; people sign in as themselves and say where they are.',
+    add: 'Add',
+    departmentAdded: 'Department added to {branch}.',
+    servicePointAdded: 'Service point added to {branch}.',
+    updated: '{name} updated.',
+    addDepartmentLabel: 'add department to {branch}',
+    addServicePointLabel: 'add service point to {branch}',
   },
   teamPanel: {
     loadFailed: 'Load failed',
@@ -378,6 +420,30 @@ export const enUS = {
     savePeople: 'Save people',
     coverageLabel: 'Coverage of {team}',
     coverage: 'Coverage',
+    loading: 'Loading {team}',
+    archivedNotice:
+      'This team is archived. Its people and its coverage are kept exactly as they are, and reopening it restores all of them — but while it is archived nobody sees its tickets and no ticket can be routed to it.',
+    peopleHint:
+      'These are the people who resolve this team’s tickets. This is separate from any department: working in a department says where somebody works, not what they fix.',
+    peopleFailed:
+      'The list of people could not be loaded, so members cannot be changed here.',
+    membersSaved: '{team} members saved.',
+    removalDelay:
+      'Somebody removed here keeps seeing this team’s tickets until their session renews.',
+    coverageAll:
+      'No branch selected, so this team serves the whole organization — the central-team case.',
+    coverageOne:
+      'This team serves only the branch selected below. A ticket filed anywhere else cannot be routed to it, and neither can a ticket filed under no branch at all.',
+    coverageOther:
+      'This team serves only the {count} branches selected below. A ticket filed anywhere else cannot be routed to it, and neither can a ticket filed under no branch at all.',
+    branchesFailed:
+      'Branches could not be loaded, so coverage cannot be changed here.',
+    noBranches:
+      'There are no branches yet, so this team serves the whole organization.',
+    nowEverywhere: '{team} now serves the whole organization.',
+    coverageSaved: '{team} coverage saved.',
+    saveCoverage: 'Save coverage',
+    serveEverywhere: 'Serve the whole organization',
   },
   ownershipPanel: {
     heading: 'Ownership',
@@ -392,6 +458,11 @@ export const enUS = {
     confirm: 'Yes, transfer it',
     subject: 'Transfer ownership of {organization} to {person}',
     failed: 'Could not transfer ownership',
+    lead: "You own {organization}. The owner is the one person who can hand the organization to somebody else — nobody can change or remove the owner's membership, including another administrator.",
+    peopleFailed:
+      'The list of people could not be loaded, so ownership cannot be transferred here right now.',
+    nobodyElse:
+      'There is nobody else here yet. Invite a colleague first, and you can hand the organization to them once they have joined.',
   },
   /**
    * Action labels for MOVING a ticket into each status — not the status names
@@ -490,10 +561,53 @@ export const enUS = {
       'Answers come from {provider} using {model}. Every suggestion is reviewed by you before it reaches anyone.',
     pending: 'Asking the provider…',
     notGenerated: 'Not generated yet.',
+    priorityNote:
+      'Change the priority yourself if you agree — this panel never does.',
+    followUp: 'Suggested question: {question}',
+    replyNote:
+      'Copy it into the comment box below, edit it, and send it as yourself.',
+    confidence: 'provider confidence {percent}%',
+    noTokens: 'no tokens',
+  },
+  importFailure: {
+    emailMissing: 'No email address in this row.',
+    emailMalformed: '"{value}" does not look like an email address.',
+    duplicate: 'Already in this file on line {line}.',
+    roleUnknown: 'There is no role called "{value}".',
+    roleNotGrantable: 'You cannot grant the role "{value}".',
+    branchUnknown: 'There is no branch called "{value}".',
+    branchArchived: 'The branch "{value}" is archived.',
+    departmentWithoutBranch:
+      '"{value}" needs a branch — a department belongs to one.',
+    departmentUnknown: '"{branch}" has no department called "{value}".',
+    departmentWrongBranch:
+      '"{value}" is a department of another branch, not "{branch}".',
+  },
+  ticketHistoryDetail: {
+    toTeam: 'to a support team',
+    fromTeam: 'removed from its support team',
+    toPerson: 'to a person',
+    fromPerson: 'nobody',
+    internal: 'internal note',
+  },
+  aiCategory: {
+    access: 'Access',
+    hardware: 'Equipment',
+    software: 'Software',
+    network: 'Network',
+    billing: 'Billing',
+    other: 'Other',
   },
   common: {
     /** Shown when a request fails and the server said nothing usable. */
     somethingWentWrong: 'Something went wrong',
+    copy: 'Copy',
+    copied: 'Copied',
+    copiedAnnouncement: '{label} to the clipboard.',
+    copyFailedHelp:
+      'Could not reach the clipboard. Select the text and copy it manually.',
+    copyFailed: 'Copy failed.',
+    languageTag: 'en-US',
   },
 } as const;
 

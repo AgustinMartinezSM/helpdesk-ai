@@ -40,10 +40,12 @@ function RegisterForm() {
   function validate(): boolean {
     const next: { email?: string; password?: string } = {};
     if (!email.includes('@')) {
-      next.email = 'Enter a valid email address.';
+      next.email = dict.register.emailInvalid;
     }
     if (password.length < MIN_PASSWORD_LENGTH) {
-      next.password = `Use at least ${MIN_PASSWORD_LENGTH} characters.`;
+      next.password = format(dict.register.passwordTooShort, {
+        min: MIN_PASSWORD_LENGTH,
+      });
     }
     setErrors(next);
     return Object.keys(next).length === 0;

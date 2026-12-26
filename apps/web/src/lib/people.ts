@@ -1,5 +1,3 @@
-import type { ProductDictionary } from './dictionaries/en-US';
-
 /**
  * Browser-side client for the BFF people endpoints — the directory from
  * users-service and invitations from organizations-service, both behind the
@@ -13,6 +11,9 @@ import type { ProductDictionary } from './dictionaries/en-US';
  * rewrite one into the other for a friendlier message; the ambiguity is the
  * server's security design, not an oversight.
  */
+
+import { format } from './dictionaries';
+import { enUS, type ProductDictionary } from './dictionaries/en-US';
 
 const BFF_URL = process.env.NEXT_PUBLIC_BFF_URL ?? 'http://localhost:3001';
 
@@ -413,28 +414,37 @@ export function applyImport(
 }
 
 /** One row's outcome, in the words an administrator can act on. */
-export function importFailureMessage(reason: ImportRowFailure): string {
+export function importFailureMessage(
+  reason: ImportRowFailure,
+  messages: ProductDictionary['importFailure'] = enUS.importFailure,
+): string {
   switch (reason.code) {
     case 'email_missing':
-      return 'No email address in this row.';
+      return messages.emailMissing;
     case 'email_malformed':
-      return `"${reason.value}" does not look like an email address.`;
+      return format(messages.emailMalformed, { value: reason.value });
     case 'duplicate_in_file':
-      return `Already in this file on line ${reason.firstSeenOnLine}.`;
+      return format(messages.duplicate, { line: reason.firstSeenOnLine });
     case 'role_unknown':
-      return `There is no role called "${reason.value}".`;
+      return format(messages.roleUnknown, { value: reason.value });
     case 'role_not_grantable':
-      return `You cannot grant the role "${reason.value}".`;
+      return format(messages.roleNotGrantable, { value: reason.value });
     case 'branch_unknown':
-      return `There is no branch called "${reason.value}".`;
+      return format(messages.branchUnknown, { value: reason.value });
     case 'branch_archived':
-      return `The branch "${reason.value}" is archived.`;
+      return format(messages.branchArchived, { value: reason.value });
     case 'department_without_branch':
-      return `"${reason.value}" needs a branch — a department belongs to one.`;
+      return format(messages.departmentWithoutBranch, { value: reason.value });
     case 'department_unknown':
-      return `"${reason.branch}" has no department called "${reason.value}".`;
+      return format(messages.departmentUnknown, {
+        value: reason.value,
+        branch: reason.branch,
+      });
     case 'department_wrong_branch':
-      return `"${reason.value}" is a department of another branch, not "${reason.branch}".`;
+      return format(messages.departmentWrongBranch, {
+        value: reason.value,
+        branch: reason.branch,
+      });
   }
 }
 
@@ -447,12 +457,15 @@ export function importFailureMessage(reason: ImportRowFailure): string {
  * removed — and re-uploading it with the column still there is refused, which
  * is the honest outcome of an unknown header.
  */
-export function buildErrorReport(rows: ImportRowResult[]): string {
+export function buildErrorReport(
+  rows: ImportRowResult[],
+  messages: ProductDictionary['importFailure'] = enUS.importFailure,
+): string {
   const failed = rows.filter((row) => row.outcome.status === 'failed');
   const lines = failed.map((row) => {
     const reason =
       row.outcome.status === 'failed'
-        ? importFailureMessage(row.outcome.reason)
+        ? importFailureMessage(row.outcome.reason, messages)
         : '';
     return [row.line, row.email, reason]
       .map((field) => `"${String(field).replaceAll('"', '""')}"`)

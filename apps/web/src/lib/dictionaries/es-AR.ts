@@ -30,6 +30,13 @@ export const esAR: ProductDictionary = {
     organization: 'Organización',
     accountMenu: 'Menú de la cuenta',
     account: 'Cuenta',
+    skipToContent: 'Ir al contenido',
+    signIn: 'Iniciar sesión',
+    signOut: 'Cerrar sesión',
+    tagline: 'HelpDesk AI — mesa de ayuda para pedidos internos',
+    darkTheme: 'Tema oscuro',
+    currentOrganization: 'Organización actual',
+    switchFailed: 'No se pudo cambiar de organización',
   },
   account: {
     title: 'Cuenta',
@@ -65,6 +72,8 @@ export const esAR: ProductDictionary = {
     haveAccount: '¿Ya tenés una cuenta?',
     signIn: 'Iniciar sesión',
     failed: 'No se pudo crear la cuenta',
+    emailInvalid: 'Ingresá un email válido.',
+    passwordTooShort: 'Usá al menos {min} caracteres.',
   },
   // Masculine, because they describe "el pedido".
   ticketStatus: {
@@ -193,6 +202,10 @@ export const esAR: ProductDictionary = {
     namePlaceholder: 'Ferretería Sur',
     invitedInstead: '¿Alguien ya te invitó?',
     useCodeInstead: 'Usá tu código',
+    lead: 'En HelpDesk AI todo pertenece a una organización: las personas, las sucursales donde trabajan y los equipos que resuelven los pedidos. Acá creás la tuya y quedás como titular.',
+    nameHint:
+      'El nombre se puede cambiar después. La clave interna que sale de él no, así que poné algo que reconozcas. Nadie más ve la organización hasta que invites a alguien.',
+    submit: 'Crear la organización',
   },
   membershipStatus: {
     active: 'Activo',
@@ -242,6 +255,10 @@ export const esAR: ProductDictionary = {
     loadingMembers: 'Cargando los integrantes',
     manage: 'Administrar',
     close: 'Cerrar',
+    nobodyElse:
+      'Todavía no hay nadie más. Las invitaciones que crees van a aparecer arriba hasta que se usen.',
+    invitationCreated: 'Se creó la invitación para {email}.',
+    invitationRevoked: 'Se anuló la invitación de {email}.',
   },
   invitationState: {
     expired: 'Vencida',
@@ -295,6 +312,7 @@ export const esAR: ProductDictionary = {
     downloadFailures: 'Descargar las filas que fallaron',
     codeIntro:
       'Un código por persona. Copialos ahora: es la única vez que existen.',
+    moreFailures: '{count} más en el informe.',
   },
   organization: {
     loadFailed: 'No se pudo cargar',
@@ -344,6 +362,19 @@ export const esAR: ProductDictionary = {
     createFailed: 'No se pudo crear',
     loadingTeams: 'Cargando los equipos de soporte',
     saveFailed: 'No se pudo guardar',
+    branchIncomplete: 'Una sucursal necesita un código y un nombre.',
+    teamIncomplete: 'Un equipo de soporte necesita un código y un nombre.',
+    branchRegistered: 'Se registró {name}.',
+    teamCreated: 'Se creó {name}. Atiende a toda la organización.',
+    teamArchived:
+      'Se archivó {name}. Sus integrantes dejan de ver los pedidos cuando se renueve su sesión.',
+    teamReopened: '{name} vuelve a estar activo.',
+    branchArchived: 'Se archivó {name}.',
+    branchReopened: '{name} vuelve a estar abierta.',
+    noBranches:
+      'Todavía no hay sucursales. Registrá los lugares donde trabaja tu organización y después vas a poder asignarles personas.',
+    noTeams:
+      'Todavía no hay equipos de soporte. Creá uno por cada grupo que resuelve pedidos. Para empezar alcanza con uno central, que atiende todas las sucursales.',
   },
   identityPanel: {
     heading: 'Nombre',
@@ -352,6 +383,7 @@ export const esAR: ProductDictionary = {
     hint: 'Este es el nombre que ve la gente. Su clave interna, {slug}, no cambia: todo lo que ya apunta a esta organización sigue funcionando.',
     save: 'Guardar el nombre',
     failed: 'No se pudo guardar el nombre',
+    tooShort: 'El nombre tiene que tener al menos dos caracteres.',
   },
   branchPanel: {
     loadFailed: 'No se pudo cargar',
@@ -371,6 +403,16 @@ export const esAR: ProductDictionary = {
     stationCodePlaceholder: 'caja-2',
     name: 'Nombre',
     stationNamePlaceholder: 'Caja 2',
+    archivedNotice:
+      'Esta sucursal está archivada y no se puede usar en pedidos nuevos. Sus áreas y puntos de atención se conservan, y vuelven cuando la reabras.',
+    servicePointHint:
+      'Un punto de atención es un lugar: la caja, no quien la atiende. No tiene usuario propio. Cada persona entra con el suyo e indica dónde está.',
+    add: 'Agregar',
+    departmentAdded: 'Se agregó el área a {branch}.',
+    servicePointAdded: 'Se agregó el punto de atención a {branch}.',
+    updated: 'Se actualizó {name}.',
+    addDepartmentLabel: 'agregar un área a {branch}',
+    addServicePointLabel: 'agregar un punto de atención a {branch}',
   },
   teamPanel: {
     loadFailed: 'No se pudo cargar',
@@ -381,6 +423,30 @@ export const esAR: ProductDictionary = {
     savePeople: 'Guardar las personas',
     coverageLabel: 'Cobertura de {team}',
     coverage: 'Cobertura',
+    loading: 'Cargando {team}',
+    archivedNotice:
+      'Este equipo está archivado. Sus personas y su cobertura se conservan y vuelven cuando lo reabras. Mientras tanto, nadie ve sus pedidos ni se le pueden asignar otros.',
+    peopleHint:
+      'Son las personas que resuelven los pedidos de este equipo. No es lo mismo que un área: el área dice dónde trabaja alguien, no qué arregla.',
+    peopleFailed:
+      'No se pudo cargar la lista de personas, así que por ahora no podés cambiar los integrantes.',
+    membersSaved: 'Se guardaron los integrantes de {team}.',
+    removalDelay:
+      'Quien quites va a seguir viendo los pedidos del equipo hasta que se renueve su sesión.',
+    coverageAll:
+      'No hay sucursales elegidas, así que este equipo atiende a toda la organización.',
+    coverageOne:
+      'Este equipo atiende solo la sucursal elegida abajo. No se le puede asignar un pedido de otro lugar ni uno sin sucursal.',
+    coverageOther:
+      'Este equipo atiende solo las {count} sucursales elegidas abajo. No se le puede asignar un pedido de otro lugar ni uno sin sucursal.',
+    branchesFailed:
+      'No se pudieron cargar las sucursales, así que por ahora no podés cambiar la cobertura.',
+    noBranches:
+      'Todavía no hay sucursales, así que este equipo atiende a toda la organización.',
+    nowEverywhere: '{team} ahora atiende a toda la organización.',
+    coverageSaved: 'Se guardó la cobertura de {team}.',
+    saveCoverage: 'Guardar la cobertura',
+    serveEverywhere: 'Atender a toda la organización',
   },
   ownershipPanel: {
     heading: 'Titularidad',
@@ -393,6 +459,11 @@ export const esAR: ProductDictionary = {
     confirm: 'Sí, transferirla',
     subject: 'Transferir la titularidad de {organization} a {person}',
     failed: 'No se pudo transferir la titularidad',
+    lead: 'Sos titular de {organization}. Solo esa persona puede transferir la organización, y nadie puede cambiar ni quitar su acceso, tampoco otro administrador.',
+    peopleFailed:
+      'No se pudo cargar la lista de personas, así que por ahora no podés transferir la titularidad.',
+    nobodyElse:
+      'Todavía no hay nadie más. Invitá a alguien y, cuando entre, vas a poder transferirle la organización.',
   },
   /**
    * VERBS, not states — the distinction English hides and Spanish cannot.
@@ -478,8 +549,50 @@ export const esAR: ProductDictionary = {
       'Las respuestas salen de {provider} usando {model}. Cada sugerencia la revisás vos antes de que llegue a nadie.',
     pending: 'Preguntándole al proveedor…',
     notGenerated: 'Todavía no se generó.',
+    priorityNote:
+      'Es solo una sugerencia: este panel nunca cambia la prioridad.',
+    followUp: 'Pregunta sugerida: {question}',
+    replyNote: 'Copialo en el comentario de abajo, editalo y mandalo vos.',
+    confidence: 'confianza del proveedor: {percent}%',
+    noTokens: 'sin tokens',
+  },
+  importFailure: {
+    emailMissing: 'Esta fila no tiene email.',
+    emailMalformed: '"{value}" no parece un email.',
+    duplicate: 'Ya está en este archivo, en la línea {line}.',
+    roleUnknown: 'No existe el rol "{value}".',
+    roleNotGrantable: 'No podés dar el rol "{value}".',
+    branchUnknown: 'No existe la sucursal "{value}".',
+    branchArchived: 'La sucursal "{value}" está archivada.',
+    departmentWithoutBranch:
+      '"{value}" necesita una sucursal: las áreas pertenecen a una.',
+    departmentUnknown: '"{branch}" no tiene un área "{value}".',
+    departmentWrongBranch:
+      '"{value}" es un área de otra sucursal, no de "{branch}".',
+  },
+  ticketHistoryDetail: {
+    toTeam: 'a un equipo de soporte',
+    fromTeam: 'ya sin equipo de soporte',
+    toPerson: 'a una persona',
+    fromPerson: 'sin responsable',
+    internal: 'nota interna',
+  },
+  aiCategory: {
+    access: 'Accesos',
+    hardware: 'Equipos',
+    software: 'Programas',
+    network: 'Red',
+    billing: 'Facturación',
+    other: 'Otro',
   },
   common: {
     somethingWentWrong: 'Algo salió mal',
+    copy: 'Copiar',
+    copied: 'Copiado',
+    copiedAnnouncement: '{label} al portapapeles.',
+    copyFailedHelp:
+      'No se pudo usar el portapapeles. Seleccioná el texto y copialo a mano.',
+    copyFailed: 'No se pudo copiar.',
+    languageTag: 'es-AR',
   },
 };

@@ -1,5 +1,6 @@
 'use client';
 
+import { format } from '../../../../lib/dictionaries';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useDictionary } from '../../../../components/dictionary-context';
 import { Button } from '../../../../components/ui/button';
@@ -21,8 +22,12 @@ import styles from './page.module.css';
  * sibling text node splits the label, and a reader (screen or test) then has
  * to reassemble it.
  */
-function withArchived(label: string, status: StructureStatus): string {
-  return status === 'archived' ? `${label} (archived)` : label;
+function withArchived(
+  label: string,
+  status: StructureStatus,
+  suffix: string,
+): string {
+  return status === 'archived' ? `${label}${suffix}` : label;
 }
 
 export interface BranchPanelProps {
@@ -98,7 +103,9 @@ export function BranchPanel({
     void run(async () => {
       await createDepartment(accessToken, branchId, departmentName.trim());
       setDepartmentName('');
-      onChanged(`Department added to ${branch.name}.`);
+      onChanged(
+        format(dict.branchPanel.departmentAdded, { branch: branch.name }),
+      );
     });
   }
 
@@ -114,7 +121,9 @@ export function BranchPanel({
       });
       setStationCode('');
       setStationName('');
-      onChanged(`Service point added to ${branch.name}.`);
+      onChanged(
+        format(dict.branchPanel.servicePointAdded, { branch: branch.name }),
+      );
     });
   }
 
@@ -123,11 +132,7 @@ export function BranchPanel({
       {branch.status === 'archived' ? (
         // Archiving a branch does not cascade (Sprint 9.11, D4) — its
         // contents are still here, they are simply unreachable through it.
-        <p className={styles.hint}>
-          This branch is archived, so nothing inside it can be used for new
-          tickets. Its departments and service points are kept as they were, and
-          reopening the branch restores all of it.
-        </p>
+        <p className={styles.hint}>{dict.branchPanel.archivedNotice}</p>
       ) : null}
 
       <section
@@ -143,7 +148,13 @@ export function BranchPanel({
           <ul className={styles.itemList}>
             {structure.departments.map((department) => (
               <li key={department.departmentId} className={styles.item}>
-                <span>{withArchived(department.name, department.status)}</span>
+                <span>
+                  {withArchived(
+                    department.name,
+                    department.status,
+                    dict.memberAdmin.archivedSuffix,
+                  )}
+                </span>
                 {canUpdate ? (
                   <Button
                     type="button"
@@ -161,7 +172,11 @@ export function BranchPanel({
                                 : 'archived',
                           },
                         );
-                        onChanged(`${department.name} updated.`);
+                        onChanged(
+                          format(dict.branchPanel.updated, {
+                            name: department.name,
+                          }),
+                        );
                       })
                     }
                   >
@@ -177,7 +192,9 @@ export function BranchPanel({
         {canUpdate ? (
           <form
             className={styles.inlineForm}
-            aria-label={`add department to ${branch.name}`}
+            aria-label={format(dict.branchPanel.addDepartmentLabel, {
+              branch: branch.name,
+            })}
             onSubmit={addDepartment}
           >
             <Input
@@ -188,7 +205,7 @@ export function BranchPanel({
               placeholder={dict.branchPanel.departmentPlaceholder}
             />
             <Button type="submit" size="sm" loading={busy}>
-              Add
+              {dict.branchPanel.add}
             </Button>
           </form>
         ) : null}
@@ -202,10 +219,7 @@ export function BranchPanel({
         {/* ADR 0016: a station is a place a request can name, never something
             that authenticates. Saying so here keeps the interface from
             implying it is an account. */}
-        <p className={styles.hint}>
-          A service point is a place — the till, not the cashier. It has no
-          login of its own; people sign in as themselves and say where they are.
-        </p>
+        <p className={styles.hint}>{dict.branchPanel.servicePointHint}</p>
         {structure === null ? (
           <p className={styles.empty}>{dict.branchPanel.loading}</p>
         ) : structure.stations.length === 0 ? (
@@ -218,6 +232,7 @@ export function BranchPanel({
                   {withArchived(
                     `${station.name} · ${station.code}`,
                     station.status,
+                    dict.memberAdmin.archivedSuffix,
                   )}
                 </span>
                 {canUpdate ? (
@@ -233,7 +248,11 @@ export function BranchPanel({
                               ? 'active'
                               : 'archived',
                         });
-                        onChanged(`${station.name} updated.`);
+                        onChanged(
+                          format(dict.branchPanel.updated, {
+                            name: station.name,
+                          }),
+                        );
                       })
                     }
                   >
@@ -249,7 +268,9 @@ export function BranchPanel({
         {canUpdate ? (
           <form
             className={styles.inlineForm}
-            aria-label={`add service point to ${branch.name}`}
+            aria-label={format(dict.branchPanel.addServicePointLabel, {
+              branch: branch.name,
+            })}
             onSubmit={addStation}
           >
             <Input
@@ -267,7 +288,7 @@ export function BranchPanel({
               placeholder={dict.branchPanel.stationNamePlaceholder}
             />
             <Button type="submit" size="sm" loading={busy}>
-              Add
+              {dict.branchPanel.add}
             </Button>
           </form>
         ) : null}

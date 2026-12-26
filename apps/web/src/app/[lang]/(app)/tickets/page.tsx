@@ -262,7 +262,10 @@ export default function TicketsPage() {
       {tickets && tickets.length > 0 ? (
         <ul className={styles.list}>
           {tickets.map((ticket) => {
-            const created = relativeTime(ticket.createdAt);
+            const created = relativeTime(
+              ticket.createdAt,
+              dict.common.languageTag,
+            );
             return (
               <li key={ticket.id}>
                 <LocaleLink
@@ -274,7 +277,7 @@ export default function TicketsPage() {
                       <span className={styles.rowTitle}>{ticket.title}</span>
                       {created ? (
                         <span className={styles.rowMeta}>
-                          Created {created}
+                          {format(dict.ticketDetail.created, { when: created })}
                         </span>
                       ) : null}
                     </div>

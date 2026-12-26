@@ -113,11 +113,7 @@ export default function NewOrganizationPage() {
   return (
     <div className={styles.wrap}>
       <h1 className={styles.title}>{dict.organizationNew.title}</h1>
-      <p className={styles.lead}>
-        Everything in HelpDesk AI belongs to an organization: the people, the
-        branches they work from, the support teams that resolve requests. This
-        creates yours, and makes you its owner.
-      </p>
+      <p className={styles.lead}>{dict.organizationNew.lead}</p>
 
       <Card className={styles.card}>
         <form onSubmit={submit} className={styles.form} noValidate>
@@ -137,15 +133,11 @@ export default function NewOrganizationPage() {
               thing other systems point at cannot. Naming the consequence
               before the choice is the same discipline the branch-code hint
               follows. */}
-          <p className={styles.hint}>
-            An administrator can change this name later. The internal key
-            derived from it now cannot change, so pick something you recognise.
-            Nobody else can see the organization until you invite them.
-          </p>
+          <p className={styles.hint}>{dict.organizationNew.nameHint}</p>
           {error ? <FormError>{error}</FormError> : null}
           <div className={styles.actions}>
             <Button type="submit" loading={submitting}>
-              Create organization
+              {dict.organizationNew.submit}
             </Button>
           </div>
         </form>

@@ -2,7 +2,11 @@
 
 import { LocaleLink } from '../../../../../components/locale-link';
 import { useDictionary } from '../../../../../components/dictionary-context';
-import { format, historyLabel } from '../../../../../lib/dictionaries';
+import {
+  format,
+  historyDetail,
+  historyLabel,
+} from '../../../../../lib/dictionaries';
 import { useParams } from 'next/navigation';
 import {
   useCallback,
@@ -165,7 +169,9 @@ export default function TicketDetailPage() {
     session !== null &&
     ticket.requesterId === session.user.id &&
     ticket.status === 'resolved';
-  const created = ticket ? relativeTime(ticket.createdAt) : '';
+  const created = ticket
+    ? relativeTime(ticket.createdAt, dict.common.languageTag)
+    : '';
 
   return (
     <div className={styles.page}>
@@ -278,7 +284,10 @@ export default function TicketDetailPage() {
                   ]
                     .filter(Boolean)
                     .join(' ');
-                  const when = relativeTime(entry.createdAt);
+                  const when = relativeTime(
+                    entry.createdAt,
+                    dict.common.languageTag,
+                  );
                   return (
                     <li key={entry.id}>
                       <Card className={commentClasses}>
@@ -329,7 +338,11 @@ export default function TicketDetailPage() {
             <h2 className={styles.sectionTitle}>{dict.ticketDetail.history}</h2>
             <ol className={styles.timeline}>
               {details.history.map((entry, index) => {
-                const when = formatDateTime(entry.createdAt);
+                const when = formatDateTime(
+                  entry.createdAt,
+                  dict.common.languageTag,
+                );
+                const detail = historyDetail(dict, entry);
                 return (
                   <li
                     key={`${entry.createdAt}-${index}`}
@@ -339,10 +352,10 @@ export default function TicketDetailPage() {
                     <div className={styles.timelineBody}>
                       <p className={styles.timelineAction}>
                         {historyLabel(dict, entry.action)}
-                        {entry.detail ? (
+                        {detail ? (
                           <span className={styles.timelineDetail}>
                             {' '}
-                            — {entry.detail}
+                            — {detail}
                           </span>
                         ) : null}
                       </p>

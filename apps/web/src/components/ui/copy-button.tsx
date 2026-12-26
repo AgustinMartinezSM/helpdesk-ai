@@ -1,5 +1,7 @@
 'use client';
 
+import { format } from '../../lib/dictionaries';
+import { useDictionary } from '../dictionary-context';
 import { useCallback, useRef, useState } from 'react';
 import { Button, type ButtonSize, type ButtonVariant } from './button';
 import { CheckIcon, CopyIcon } from './icons';
@@ -32,13 +34,16 @@ export interface CopyButtonProps {
  */
 export function CopyButton({
   value,
-  label = 'Copy',
-  copiedLabel = 'Copied',
+  label: givenLabel,
+  copiedLabel: givenCopiedLabel,
   variant = 'secondary',
   size = 'sm',
   write,
   className,
 }: CopyButtonProps) {
+  const dict = useDictionary();
+  const label = givenLabel ?? dict.common.copy;
+  const copiedLabel = givenCopiedLabel ?? dict.common.copied;
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -81,14 +86,14 @@ export function CopyButton({
           not having it. */}
       <span className="sr-only" role="status">
         {state === 'copied'
-          ? `${copiedLabel} to the clipboard.`
+          ? format(dict.common.copiedAnnouncement, { label: copiedLabel })
           : state === 'failed'
-            ? 'Could not reach the clipboard. Select the text and copy it manually.'
+            ? dict.common.copyFailedHelp
             : ''}
       </span>
       {state === 'failed' ? (
         <span role="alert" className="sr-only">
-          Copy failed.
+          {dict.common.copyFailed}
         </span>
       ) : null}
     </>

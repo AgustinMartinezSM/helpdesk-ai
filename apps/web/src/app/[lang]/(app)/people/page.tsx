@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDate } from '../../../../lib/format';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useDictionary } from '../../../../components/dictionary-context';
 import { format, formatParts } from '../../../../lib/dictionaries';
@@ -212,7 +213,11 @@ export default function PeoplePage() {
       // code exists, and no endpoint can return it again.
       setIssued(invitation);
       setEmail('');
-      setNote(`Invitation created for ${invitation.inviteeEmail}.`);
+      setNote(
+        format(dict.people.invitationCreated, {
+          email: invitation.inviteeEmail,
+        }),
+      );
       await loadInvitations();
     } catch (error) {
       setFormError(
@@ -232,7 +237,11 @@ export default function PeoplePage() {
     setRevoking(invitation.id);
     try {
       await revokeInvitation(accessToken, invitation.id);
-      setNote(`Invitation for ${invitation.inviteeEmail} revoked.`);
+      setNote(
+        format(dict.people.invitationRevoked, {
+          email: invitation.inviteeEmail,
+        }),
+      );
       await loadInvitations();
     } catch (error) {
       setInvitationsError(
@@ -360,7 +369,7 @@ export default function PeoplePage() {
                     <strong key={index}>{issued.inviteeEmail}</strong>
                   ) : (
                     <span key={index}>
-                      {new Date(issued.expiresAt).toLocaleDateString()}
+                      {formatDate(issued.expiresAt, dict.common.languageTag)}
                     </span>
                   ),
                 )}
@@ -456,10 +465,7 @@ export default function PeoplePage() {
           ) : people === null ? (
             <RowSkeletons label={dict.people.loadingMembers} />
           ) : people.length === 0 ? (
-            <p className={styles.empty}>
-              Nobody else is here yet. Invitations you create will show above
-              until they are used.
-            </p>
+            <p className={styles.empty}>{dict.people.nobodyElse}</p>
           ) : (
             <ul className={styles.list}>
               {people.map((person) => {
