@@ -1,4 +1,5 @@
 import {
+  assignTicket,
   changeStatus,
   createTicket,
   getTicket,
@@ -75,6 +76,20 @@ describe('the demo backend', () => {
     });
     await expect(
       generateSuggestion(accessToken, mine.items[0].id, 'summary'),
+    ).rejects.toMatchObject({ status: 403 });
+  });
+
+  it('assigns requests only to people who can take them', async () => {
+    const { accessToken } = await signIn(owner);
+    const id = 'posnet-caja-2';
+    const given = await assignTicket(accessToken, id, 'demo-vale');
+    expect(given.assigneeId).toBe('demo-vale');
+    await expect(
+      assignTicket(accessToken, id, 'demo-caro'),
+    ).rejects.toMatchObject({ status: 422 });
+    const caro = await signIn(till);
+    await expect(
+      assignTicket(caro.accessToken, id, caro.user.id),
     ).rejects.toMatchObject({ status: 403 });
   });
 

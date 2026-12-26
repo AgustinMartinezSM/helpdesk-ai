@@ -57,6 +57,18 @@
   color: var(--text-secondary);
 }
 
+.assignee {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.875rem;
+}
+
+.assignee > p {
+  font-weight: 600;
+}
+
 .actions {
   display: flex;
   gap: 0.5rem;

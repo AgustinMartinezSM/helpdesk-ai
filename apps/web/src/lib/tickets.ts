@@ -95,11 +95,17 @@ async function call<T>(
  */
 export function listTickets(
   accessToken: string,
-  filter: { status?: TicketStatus; assignedTeamId?: string } = {},
+  filter: {
+    status?: TicketStatus;
+    assignedTeamId?: string;
+    /** The server answers 20 by default and never more than 100. */
+    take?: number;
+  } = {},
 ): Promise<TicketPage> {
   const query = new URLSearchParams();
   if (filter.status) query.set('status', filter.status);
   if (filter.assignedTeamId) query.set('assignedTeamId', filter.assignedTeamId);
+  if (filter.take) query.set('take', String(filter.take));
   const suffix = query.size > 0 ? `?${query.toString()}` : '';
   return call(accessToken, 'GET', `/tickets${suffix}`);
 }
@@ -187,6 +193,20 @@ export function routeTicket(
   return call(accessToken, 'PATCH', `/tickets/${encodeURIComponent(id)}/team`, {
     teamId,
   });
+}
+
+/** Gives the ticket to a person, or to nobody with null. */
+export function assignTicket(
+  accessToken: string,
+  id: string,
+  assigneeId: string | null,
+): Promise<Ticket> {
+  return call(
+    accessToken,
+    'PATCH',
+    `/tickets/${encodeURIComponent(id)}/assignee`,
+    { assigneeId },
+  );
 }
 
 export function changeStatus(

@@ -10,9 +10,9 @@
  * - `in-development` actively being built in the current sprint
  * - `planned`       on the roadmap, not started
  *
- * `api-ready` covers two shapes of "built but not turned on" (ADR 0009):
- * assignment has an API and no picker UI yet, while the AI capabilities have
- * both an API and a UI but need provider credentials per deployment. Code
+ * `api-ready` covers two shapes of "built but not turned on" (ADR 0009): an
+ * API with no screen yet, as notifications are, and the AI capabilities, which
+ * have both but need provider credentials per deployment. Code
  * existing is never enough on its own to earn `available`.
  *
  * `available` does not require a SCREEN — it requires that somebody can use
@@ -94,8 +94,8 @@ export const CAPABILITY_AREAS: CapabilityArea[] = [
         name: 'Assignments',
         description:
           'Give a ticket to the individual technician who owns it — distinct from routing it to a support team, which is a different, finished capability.',
-        status: 'api-ready',
-        note: 'The tickets API supports assigning a person; the assignee picker UI is planned.',
+        status: 'available',
+        note: 'From the ticket or from the Today screen, which also shows how much each person already has.',
       },
       {
         name: 'Categories',
@@ -429,7 +429,6 @@ export const PROJECT_STATUS: ProjectStatusGroup[] = [
       'Duplicate detection, which needs embeddings and similarity search',
       'Usage ceilings, key rotation and rate limiting, which the AI provider needs before a public deployment',
       'Notifications and analytics product UI',
-      'Assignee picker, so a ticket can be given to a person from the screen',
       'Transactional outbox for event publishing',
     ],
   },

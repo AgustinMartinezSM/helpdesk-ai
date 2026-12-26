@@ -7,8 +7,8 @@ export const DEMO = process.env.NEXT_PUBLIC_DEMO === '1';
 
 /** The three people a visitor can be, and the first screen each one opens. */
 export const DEMO_ROLES = [
-  { key: 'owner', email: 'marta@casanorte.example', start: '/tickets' },
-  { key: 'support', email: 'nico@casanorte.example', start: '/tickets' },
+  { key: 'owner', email: 'marta@casanorte.example', start: '/today' },
+  { key: 'support', email: 'nico@casanorte.example', start: '/today' },
   { key: 'till', email: 'caro@casanorte.example', start: '/tickets/new' },
 ] as const;
 

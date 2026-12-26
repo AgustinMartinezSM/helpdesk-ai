@@ -16,8 +16,10 @@ import {
   useState,
   type FormEvent,
 } from 'react';
+import { AssignTicket } from '../../../../../components/assign-ticket';
 import { AiSuggestions } from '../../../../../components/ai-suggestions';
 import { useAuth } from '../../../../../components/auth-context';
+import { listAssignees, type Assignee } from '../../../../../lib/assignees';
 import { can, PERMISSIONS } from '../../../../../lib/permissions';
 import { Button, ButtonLink } from '../../../../../components/ui/button';
 import { Card } from '../../../../../components/ui/card';
@@ -78,6 +80,7 @@ export default function TicketDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [place, setPlace] = useState('');
   const [comment, setComment] = useState('');
+  const [people, setPeople] = useState<Assignee[] | null>(null);
   const [statusNote, setStatusNote] = useState('');
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -110,6 +113,31 @@ export default function TicketDetailPage() {
       void load();
     }
   }, [status, load]);
+
+  const canAssign = can(session, PERMISSIONS.TICKETS_ASSIGN_SELF);
+
+  useEffect(() => {
+    if (!session || !canAssign) {
+      return;
+    }
+    // Without names the ticket still says whether somebody has it.
+    listAssignees(session).then(setPeople, () => setPeople([]));
+  }, [session, canAssign]);
+
+  useEffect(() => {
+    // Arriving from "Ask for news" on the Today screen. A draft, never a
+    // comment sent on somebody's behalf.
+    if (new URLSearchParams(window.location.search).get('ask') === 'news') {
+      setComment(dict.today.newsDraft);
+    }
+  }, [dict]);
+
+  const ready = details !== null;
+  useEffect(() => {
+    if (ready && window.location.hash === '#comment') {
+      document.getElementById('comment')?.focus();
+    }
+  }, [ready]);
 
   const accessToken = session?.accessToken;
   const branchId = details?.ticket.branchId;
@@ -207,6 +235,17 @@ export default function TicketDetailPage() {
     ? relativeTime(ticket.createdAt, dict.common.languageTag)
     : '';
 
+  const holderName = people?.find(
+    ({ userId }) => userId === ticket?.assigneeId,
+  )?.name;
+  const holder = !ticket?.assigneeId
+    ? dict.ticketAssignee.nobody
+    : ticket.assigneeId === session?.user.id
+      ? dict.ticketAssignee.youHave
+      : holderName
+        ? format(dict.ticketAssignee.has, { name: holderName })
+        : dict.ticketAssignee.someone;
+
   return (
     <div className={styles.page}>
       <PageBand>
@@ -222,11 +261,7 @@ export default function TicketDetailPage() {
             <div className={styles.badges}>
               {place ? <span className={styles.place}>{place}</span> : null}
               <PriorityDot priority={ticket.priority} />
-              <span className={styles.meta}>
-                {ticket.assigneeId
-                  ? dict.ticketDetail.assigned
-                  : dict.ticketDetail.unassigned}
-              </span>
+              <span className={styles.meta}>{holder}</span>
               {created ? (
                 <span className={styles.meta}>
                   {format(dict.ticketDetail.created, { when: created })}
@@ -259,6 +294,21 @@ export default function TicketDetailPage() {
           </Card>
 
           <Card className={styles.description}>{ticket.description}</Card>
+
+          {session && canAssign && ticket.status !== 'closed' ? (
+            <Card className={styles.assignee}>
+              <p>{holder}</p>
+              <AssignTicket
+                session={session}
+                ticket={ticket}
+                people={people}
+                onAssigned={(_, message) => {
+                  setStatusNote(message);
+                  void load();
+                }}
+              />
+            </Card>
+          ) : null}
 
           {canChangeStatus && NEXT_STATUSES[ticket.status].length > 0 ? (
             <div

@@ -1,0 +1,181 @@
+.page,
+.lists,
+.side,
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.loading,
+.side {
+  gap: 0.875rem;
+}
+
+.date,
+.summary {
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+/* Spanish writes weekdays in lower case; at the start of a line it does not. */
+.date::first-letter {
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: var(--title-page);
+  text-wrap: balance;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16rem;
+  align-items: start;
+  gap: 1.75rem;
+}
+
+.lists {
+  gap: 2rem;
+}
+
+.sectionTitle {
+  margin-bottom: 0.75rem;
+  font-size: var(--title-section);
+}
+
+.list,
+.tally ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.875rem 1.25rem;
+  padding: 1rem 1.25rem;
+}
+
+.rowMain {
+  flex: 1 1 13rem;
+  min-width: 0;
+}
+
+.rowTitle {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.rowTitle:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.rowMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.875rem;
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.rowMeta strong {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.rowRoute {
+  flex: 0 0 10rem;
+}
+
+.rowState {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.nothing,
+.more {
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+}
+
+.more a {
+  text-decoration: underline;
+}
+
+.note {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--brand);
+  background: var(--surface-2);
+  font-size: 0.9375rem;
+}
+
+.tally li {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.tallyName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tally li strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--text);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar span {
+    transition: transform 400ms var(--ease-out);
+  }
+}
+
+@media (max-width: 860px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .rowRoute,
+  .row > :global(a),
+  .row > div > :global(button[aria-expanded]) {
+    flex: 1 1 100%;
+  }
+
+  .row > :global(a),
+  .row > div > :global(button[aria-expanded]) {
+    min-height: 2.75rem;
+  }
+}

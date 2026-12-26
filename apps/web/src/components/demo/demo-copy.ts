@@ -23,7 +23,7 @@ export const DEMO_COPY: Record<LocaleSegment, DemoCopy> = {
       owner: {
         name: 'Soy la dueña',
         short: 'Marta, dueña',
-        does: 'Todos los pedidos, la gente y las sucursales',
+        does: 'Qué falta decidir hoy y quién tiene qué',
       },
       support: {
         name: 'Soy de soporte',
@@ -48,7 +48,7 @@ export const DEMO_COPY: Record<LocaleSegment, DemoCopy> = {
       owner: {
         name: 'I own the shop',
         short: 'Marta, owner',
-        does: 'Every request, the people and the branches',
+        does: 'What is left to decide today and who has what',
       },
       support: {
         name: 'I work in support',

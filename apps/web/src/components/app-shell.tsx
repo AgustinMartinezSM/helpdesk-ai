@@ -103,6 +103,11 @@ function AppNav() {
   // An array from the third entry on: two hardcoded links were fine, three
   // is the point where adding a fourth should not mean editing markup.
   const entries = [
+    {
+      href: '/today',
+      label: dict.shell.today,
+      visible: can(session, PERMISSIONS.TICKETS_ASSIGN_SELF),
+    },
     { href: '/tickets', label: dict.shell.tickets, visible: true },
     {
       href: '/people',

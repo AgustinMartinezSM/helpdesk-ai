@@ -35,6 +35,7 @@ const PUBLIC_ROUTES = [
  * member yet.
  */
 const APP_ROUTES = [
+  '/today',
   '/tickets',
   '/tickets/new',
   '/account',

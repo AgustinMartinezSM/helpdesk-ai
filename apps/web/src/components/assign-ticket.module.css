@@ -1,0 +1,64 @@
+/* The wrapper dissolves, so the list of names can take the full width of
+   whatever row the button sits in. */
+.assign {
+  display: contents;
+}
+
+.choices {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.875rem;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.question {
+  flex: 1 0 100%;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.choice span {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.choice:hover {
+  background: var(--surface-2);
+}
+
+.choice:active {
+  transform: scale(0.98);
+}
+
+.choice:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.note {
+  flex: 1 0 100%;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}

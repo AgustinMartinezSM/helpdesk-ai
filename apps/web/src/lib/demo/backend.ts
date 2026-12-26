@@ -293,6 +293,30 @@ function tickets(call: Call): unknown {
       record(entry, 'status_changed', `${from} -> ${next}`);
       return entry.ticket;
     }
+    case 'assignee': {
+      const assigneeId = (body['assigneeId'] as string) ?? null;
+      const needed =
+        assigneeId === person.userId
+          ? 'tickets.assign_self'
+          : 'tickets.assign_agent';
+      if (!call.allows(needed)) forbidden();
+      const assignee = state.people.find((p) => p.userId === assigneeId);
+      if (
+        assigneeId &&
+        (assignee?.status !== 'active' || assignee.roleTemplate === 'requester')
+      ) {
+        throw new Refusal(
+          422,
+          say(
+            'Esa persona no puede tomar pedidos.',
+            'That person cannot take requests.',
+          ),
+        );
+      }
+      entry.ticket.assigneeId = assigneeId;
+      record(entry, 'assigned', assigneeId ?? 'unassigned');
+      return entry.ticket;
+    }
     case 'team': {
       if (!call.allows('tickets.assign_agent')) forbidden();
       entry.ticket.assignedTeamId = (body['teamId'] as string) ?? null;

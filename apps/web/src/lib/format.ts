@@ -76,8 +76,19 @@ function write(
   return new Intl.DateTimeFormat(languageTag, {
     ...style,
     // Argentina reads 13:36, and Intl would write "1:36 p. m.".
-    ...(style.timeStyle && languageTag.startsWith('es')
+    ...((style.timeStyle || style.hour) && languageTag.startsWith('es')
       ? { hourCycle: 'h23' as const }
       : {}),
   }).format(date);
+}
+
+/** "sábado, 26 de diciembre, 10:20": the date over the day's work. */
+export function formatToday(languageTag: string, now = new Date()): string {
+  return write(now.toISOString(), languageTag, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
 }

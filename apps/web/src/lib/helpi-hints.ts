@@ -79,6 +79,10 @@ const HINTS: Record<string, HelpiHint> = {
   // Authenticated app. These hints are shorter and fewer on purpose:
   // someone already working does not need to be taught the product, only
   // pointed at a control they may not have noticed.
+  '/today': {
+    message:
+      'Arriba está lo que espera una decisión. Lo demás ya tiene responsable.',
+  },
   '/tickets': {
     message: 'Usá los filtros para encontrar un pedido más rápido.',
     action: { href: '/tickets/new', label: 'O abrí un pedido nuevo' },
@@ -130,6 +134,7 @@ const TICKET_DETAIL_HINT: HelpiHint = {
  * repeating this.
  */
 export const APP_ROUTE_PREFIXES = [
+  '/today',
   '/tickets',
   '/account',
   '/people',

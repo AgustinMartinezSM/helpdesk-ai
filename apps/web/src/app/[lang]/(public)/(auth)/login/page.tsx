@@ -3,6 +3,7 @@
 import { ApiError, describeError } from '../../../../../lib/api-error';
 import { useRouter } from 'next/navigation';
 import { useDictionary } from '../../../../../components/dictionary-context';
+import { can, PERMISSIONS } from '../../../../../lib/permissions';
 import { withLocale } from '../../../../../lib/locale';
 import { useLocale } from '../../../../../components/locale-link';
 import { useState, type FormEvent } from 'react';
@@ -36,8 +37,11 @@ export default function LoginPage() {
       const session = await login(email, password, sharedWorkstation);
       // Straight to the work. Somebody without an organization has no tickets
       // to see, and the account page is what tells them how to get one.
+      const work = can(session, PERMISSIONS.TICKETS_ASSIGN_SELF)
+        ? '/today'
+        : '/tickets';
       router.push(
-        withLocale(session.organizationId ? '/tickets' : '/account', locale),
+        withLocale(session.organizationId ? work : '/account', locale),
       );
     } catch (loginError) {
       setError(
