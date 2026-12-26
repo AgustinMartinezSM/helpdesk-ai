@@ -28,7 +28,7 @@ initialized. First push and first real CI run remain open milestones.
   pre-hydration theme script, `AuthProvider` and site-wide metadata with
   a `%s — HelpDesk AI` title template. The theme toggle was extracted to
   `components/theme-toggle.tsx` and is shared by both shells.
-  ([ADR 0007](../adr/0007-separate-public-and-authenticated-web-surfaces.md))
+  ([ADR 0007](../../adr/0007-separate-public-and-authenticated-web-surfaces.md))
 - **Public navigation**: sticky, blurred, session-aware CTAs; mobile
   panel that moves focus in, cycles focus within the header and panel,
   restores focus to the toggle on Escape, locks body scroll, and marks
@@ -43,7 +43,7 @@ initialized. First push and first real CI run remain open milestones.
 - **`src/lib/product-status.ts`** — the single source of truth for
   capabilities (five areas) and project status, with four honest states:
   Available, API ready, In development, Planned.
-  ([ADR 0009](../adr/0009-public-product-status-representation.md))
+  ([ADR 0009](../../adr/0009-public-product-status-representation.md))
 - **Landing**: hero with a product scene composed from real UI
   primitives (ticket card, AI panel explicitly stamped _Planned_, audit
   line), value by role, capability grid, workflow preview, security
@@ -77,7 +77,7 @@ initialized. First push and first real CI run remain open milestones.
     protection) whose success state states plainly that the demo has no
     delivery backend, and hands off to a prefilled `mailto:` when a
     contact email is configured.
-    ([ADR 0008](../adr/0008-contact-delivery-strategy.md))
+    ([ADR 0008](../../adr/0008-contact-delivery-strategy.md))
 - A `Select` primitive was added to the shared field components.
 - The inline-link arrow nudge moved inside the reduced-motion guard.
 

@@ -287,7 +287,7 @@ the class of problem:
 
 ## Where the rules live
 
-- `docs/progress/SPRINT-009.16.md` — the decisions D1–D11 and what was rejected.
+- `docs/history/sprints/SPRINT-009.16.md` — the decisions D1–D11 and what was rejected.
 - ADR 0003 — no service reads another's database; the snapshot is why that
   still holds for a rebuild.
 - ADR 0005 — the messaging properties this composes: queue binding, and

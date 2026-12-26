@@ -67,7 +67,7 @@ Rules that follow from this decision:
   places instead of a status change that its own test agrees with.
 - The same file holds `PROJECT_STATUS` (Implemented / In development /
   Planned) rendered on the landing page, kept in sync with
-  `docs/progress`.
+  `docs/history/sprints`.
 
 ## Consequences
 

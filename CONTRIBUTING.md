@@ -116,7 +116,7 @@ Work through this list and say in the PR description which entries you touched.
   tests_ step then needs its own `test-integration` line. Forgetting the first
   fails the run. Forgetting the second does not fail anything — the suite is
   simply never executed, and CI stays green while covering less than you think.
-  This duplication is R10 in `docs/architecture/tenancy-migration-plan.md`.
+  This duplication is R10 in `docs/history/tenancy-migration-plan.md`.
 - **`compose.yaml` and the root `.env.example`** — the
   `HELPDESK_<NAME>_DB_PASSWORD` override, in both.
 - **Root `tsconfig.json`** — the project reference. `pnpm nx sync` writes it;

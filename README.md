@@ -122,14 +122,13 @@ pnpm nx serve @helpdesk-ai/organizations-service   # -> http://localhost:3010
 ```
 
 `JWT_ACCESS_SECRET` has no default on purpose: auth-service refuses to
-boot without one, and **since Sprint 10.8 `INTERNAL_SERVICE_TOKEN` behaves
-the same way** — a missing service credential is a named boot failure
+boot without one, and `INTERNAL_SERVICE_TOKEN` behaves the same way: a missing service credential is a named boot failure
 rather than a service that starts and quietly mints tokens with no tenant.
 `organizations-service` therefore has to be running for auth-service to
 mint a usable token: with it stopped, login answers **503**, which is the
 documented fail-closed behaviour for "I could not ask" rather than a bug.
 The claims decide the tenant of every write, the permission set behind
-every check, and since Sprint 10.6 which organization somebody is working
+every check, and which organization somebody is working
 in. Swagger UI is available per service at `/docs`
 outside production — see
 [docs/api/auth-service.md](docs/api/auth-service.md).
@@ -181,7 +180,7 @@ helpdesk-ai/
 │   ├── architecture/          # platform, frontend, messaging, data ownership
 │   ├── adr/                   # architecture decision records
 │   ├── api/                   # service API documentation
-│   └── progress/              # sprint logs
+│   └── history/               # sprint logs and finished plans
 ├── infrastructure/
 │   └── postgres/
 │       ├── init/              # roles and databases, first volume init only
@@ -226,26 +225,6 @@ Prettier on staged files).
 
 ## Documentation
 
-- `docs/architecture/` —
-  [product vision](docs/architecture/product-vision.md), system context,
-  service boundaries, messaging, data ownership, observability, local
-  development,
-  [frontend design system](docs/architecture/frontend-design-system.md),
-  [frontend routes](docs/architecture/frontend-public-routes.md), and the
-  tenancy set: [current state](docs/architecture/tenancy-current-state.md),
-  [target state](docs/architecture/tenancy-target-state.md),
-  [threat model](docs/architecture/tenancy-threat-model.md),
-  [migration plan](docs/architecture/tenancy-migration-plan.md)
-- `docs/adr/` — architecture decision records (monorepo, BFF vs gateway,
-  database ownership, persistence tooling, messaging, deferred outbox,
-  public/authenticated split, contact delivery, product status
-  representation, AI provider abstraction, AI ticket context access, and the
-  nine decisions from the tenancy work and what followed it: tenant
-  isolation model, organization and membership ownership, active
-  organization context, permission model, branch and operational station
-  model, authentication identifiers versus profile attributes, profile data
-  ownership, the public surface of organizations-service, client-side
-  authorization signals)
-- `docs/progress/` — sprint logs
-- `CONTRIBUTING.md` — workflow, branching, commit conventions
-- `SECURITY.md` — security posture and reporting
+[docs/](docs/README.md) starts with the five decisions worth reading and links
+to the rest. [CONTRIBUTING.md](CONTRIBUTING.md) covers the workflow and
+[SECURITY.md](SECURITY.md) the security posture.
