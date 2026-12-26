@@ -237,6 +237,28 @@ describe('PrismaTicketRepository (real PostgreSQL)', () => {
     expect(idsOf(staffView)).toEqual(idsOf([publicReply, internalNote]));
   });
 
+  it('counts a public reply as news, and keeps an internal note out of it', async () => {
+    const ticket = aTicket();
+    await repository.create(ticket, aHistoryEntry(ticket));
+    const updatedAt = async () =>
+      (await repository.findById(TEST_ORGANIZATION, ticket.id))?.updatedAt;
+    const at = (minutes: number) =>
+      new Date(ticket.updatedAt.getTime() + minutes * 60_000);
+
+    const entry = { action: 'comment_added' as const };
+    await repository.addComment(
+      aComment(ticket, { internal: true, createdAt: at(5) }),
+      aHistoryEntry(ticket, entry),
+    );
+    expect(await updatedAt()).toEqual(ticket.updatedAt);
+
+    await repository.addComment(
+      aComment(ticket, { createdAt: at(10) }),
+      aHistoryEntry(ticket, entry),
+    );
+    expect(await updatedAt()).toEqual(at(10));
+  });
+
   it('hides the internal note from history without hiding the public one', async () => {
     // Asserted by identity for the same reason as the comments above: the
     // NOT clause has to exclude exactly the (comment_added, internal) pair.

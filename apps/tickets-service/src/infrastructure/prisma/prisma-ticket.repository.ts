@@ -132,6 +132,16 @@ export class PrismaTicketRepository implements TicketRepository {
     await this.prisma.$transaction([
       this.prisma.ticketComment.create({ data: { ...comment } }),
       this.prisma.ticketHistoryEntry.create({ data: { ...history } }),
+      // A public reply is news about the ticket. An internal note is not: the
+      // requester reads updatedAt too, and must not learn that one exists.
+      ...(comment.internal
+        ? []
+        : [
+            this.prisma.ticket.update({
+              where: { id: comment.ticketId },
+              data: { updatedAt: comment.createdAt },
+            }),
+          ]),
     ]);
   }
 
