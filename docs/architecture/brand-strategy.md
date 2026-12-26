@@ -1,5 +1,16 @@
 # Brand strategy
 
+> **Changes since this was written (December 2026).** Three decisions below no
+> longer hold; the rest does.
+>
+> - Yellow is also a surface: the header and the title band of every page, in
+>   both themes, always with ink on top (`data-surface="brand"`).
+> - Titles use Sofia Sans Extra Condensed. Inter stays for everything else.
+> - Helpi has a face, drawn from the logo's dot and stop, and signs the AI help
+>   on a request as well as the fixed guide. There is still no chat, and each
+>   one says which it is: the guide "sin IA", the AI help with where its answers
+>   come from.
+
 Status: **Decided in Sprint 10.0 (2026-08-03).** This is a direction, not an
 implementation. Sprint 10.1 builds the design system from the rules below;
 nothing here changed a page, a token or a claim.

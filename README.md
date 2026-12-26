@@ -1,57 +1,72 @@
 # HelpDesk AI
 
-HelpDesk AI is a support operations platform: centralize requests,
-assist support teams, automate repetitive analysis, and keep humans in
-control of every important decision. AI assistance — summarization,
-classification, priority suggestion and suggested replies — is
-implemented behind a provider port and shown to staff as a panel on the
-ticket; a deployment supplies its own model-provider credentials before
-it answers with anything but the built-in deterministic provider.
-Duplicate detection is still designed but not built.
+**From "it's broken" to "it's done".** A help desk for the internal requests of
+a shop with several branches: where it happens, which team has it and how it
+ends. The person who asked is the one who confirms it works again.
 
-It is a portfolio project by Agustín Martínez, built with the discipline
-of a production system: architecture decisions are written down before
-code, every sprint ends with a full quality gate and an adversarial
-review, and nothing is presented as working unless it is.
+![The landing page, with three ways into the demo](docs/images/landing.png)
 
-## Current status
+_En español: mesa de ayuda para los pedidos internos de un comercio con varias
+sucursales. La aplicación está en español y en inglés, y la demo se prueba con
+`pnpm install` y `pnpm demo`, sin levantar ningún servicio._
 
-Sprints 1–9.2 complete. Eleven applications and four libraries in an Nx
-monorepo, an event-driven platform on RabbitMQ, an accessible product UI
-and a complete public product experience.
+## Try it in two commands
 
-| Area                                                                                               | Status              |
-| -------------------------------------------------------------------------------------------------- | ------------------- |
-| Nx 23 monorepo, pnpm workspaces, TypeScript strict + project references                            | Implemented         |
-| `apps/web` — public product site + authenticated product UI (port 3000)                            | Implemented         |
-| `apps/web-bff` — browser sessions, httpOnly refresh cookie (port 3001)                             | Implemented         |
-| `apps/api-gateway` — single platform entry point (port 3002)                                       | Implemented         |
-| `apps/auth-service` — registration, login, rotating refresh sessions (port 3003)                   | Implemented         |
-| `apps/tickets-service` — lifecycle, comments, internal notes, history (port 3004)                  | Implemented         |
-| `apps/users-service` — user profile projections (port 3005)                                        | Implemented         |
-| `apps/audit-service` — immutable event trail, admin-only (port 3006)                               | Implemented         |
-| `apps/notification-service` — in-app notifications (port 3007)                                     | Implemented         |
-| `apps/analytics-service` — dashboard projections, staff-only (port 3008)                           | Implemented         |
-| `apps/ai-service` — staff-only AI suggestions, provider-agnostic (port 3009)                       | Implemented         |
-| `apps/organizations-service` — organizations and memberships, internal-only (port 3010)            | Implemented         |
-| `libs/messaging` — versioned event contracts, RabbitMQ topology, DLQs                              | Implemented         |
-| `libs/security` — JWT guard, actor model, role helpers                                             | Implemented         |
-| `libs/configuration` — zod-based fail-fast env validation                                          | Implemented         |
-| `libs/observability` — structured JSON logs, request correlation                                   | Implemented         |
-| Design system, dark mode, accessible product UI                                                    | Implemented         |
-| Public product experience (landing, how-it-works, features, security, about, engineering, contact) | Implemented         |
-| Local infrastructure: PostgreSQL 18, Redis 8, RabbitMQ 4.3 (compose)                               | Implemented         |
-| Notifications and analytics **product UI** (APIs exist, UI pending)                                | Planned             |
-| AI summaries, classification, priority and reply drafts (staff panel on a ticket)                  | API ready           |
-| Model provider: Google Gemini behind the `AiProvider` port (ADR 0010)                              | Implemented         |
-| AI usage ceilings, key rotation and rate limiting (needed before a public deployment)              | Planned             |
-| AI duplicate detection (needs embeddings and similarity search)                                    | Planned             |
-| Self-service signup, assignee picker, attachments                                                  | Planned             |
-| Transactional outbox for event publishing                                                          | Deferred (ADR 0006) |
-| Distributed tracing, gateway rate limiting                                                         | Deferred            |
-| CI on GitHub Actions: gate + 9 integration suites, green on a remote runner                        | Implemented         |
+```sh
+pnpm install
+pnpm demo             # http://localhost:3000
+```
 
-Architecture: `web → web-bff → api-gateway → {auth, tickets, users, ai}`
+The demo needs Node.js 24 and pnpm 11, and nothing else. It is the real
+interface answered from the browser with invented data: pick a role (the owner,
+support or the till), report something, move it along, and confirm it from the
+other side. Nothing leaves your computer, and "Start over" puts the example
+back.
+
+![Four phone screens: the list, a request, Helpi's summary and the dark theme](docs/images/phone.png)
+
+In the demo no language model runs: Helpi's answers were written in advance for
+the example requests, and the screen says so.
+
+## What it does
+
+- **Requests with a place.** Each one carries its branch and service point, a
+  priority, a conversation, internal notes and a full history.
+- **Roles that mean something.** The till sees its own requests, support sees
+  the work, the owner also sees people, branches and support teams.
+- **Helpi, the AI help.** It sums up a request, suggests a category and a
+  priority, and drafts a reply. It never sends or changes anything by itself.
+- **More than one company.** Each organization is isolated by PostgreSQL
+  row-level security, not only by application code.
+- **Spanish and English, light and dark, phone and desktop.**
+
+![The request list on a computer](docs/images/requests.png)
+
+## What is worth reading in the code
+
+- **Ten NestJS applications and one Next.js web app** in an Nx monorepo. Each
+  service owns its database and publishes domain events through RabbitMQ.
+- **Tenant isolation in the database**
+  ([threat model](docs/architecture/tenancy-threat-model.md)).
+- **An AI provider behind a port**: a deterministic one for tests and Google
+  Gemini for real answers ([decision records](docs/adr)).
+- **Sessions** with rotating refresh tokens in an httpOnly cookie, and login
+  limits per account.
+- **CI** with formatting, lint, types, unit tests, builds, and integration
+  suites against real PostgreSQL and RabbitMQ.
+
+## What is missing
+
+- The full platform is not deployed anywhere.
+- Notifications and metrics have an API but no screen.
+- A request goes to a team; giving it to one person has no screen yet.
+- Duplicate detection is designed, not built.
+- Before exposing the AI help publicly it needs usage ceilings and rate limits.
+- The product pages other than the landing are only in English.
+
+## How the services talk
+
+`web → web-bff → api-gateway → {auth, tickets, users, ai}`
 over HTTP for commands, with domain events on RabbitMQ consumed by
 `{audit, notification, analytics, organizations}`. Each service owns its
 own PostgreSQL database. Two service-to-service HTTP calls are documented
@@ -80,16 +95,13 @@ pnpm infra:up         # start PostgreSQL, Redis, RabbitMQ (compose.yaml)
 pnpm infra:status     # verify containers are healthy
 ```
 
-The public site runs on its own:
+This runs the full platform. If you only want to see it, `pnpm demo` is
+enough.
+
+Start the web app and the session path — each service needs its `.env` (copy from its `.env.example`):
 
 ```sh
-pnpm dev:web          # http://localhost:3000
-```
-
-For the authenticated product (sign in, tickets) also start the session
-path — each service needs its `.env` (copy from its `.env.example`):
-
-```sh
+pnpm dev:web          # web           -> http://localhost:3000
 pnpm dev:bff          # web-bff       -> http://localhost:3001
 pnpm dev:gateway      # api-gateway   -> http://localhost:3002
 pnpm dev:auth         # auth-service  -> http://localhost:3003
@@ -127,6 +139,7 @@ the site never ships a dead link):
 
 | Variable                    | Effect                                                     |
 | --------------------------- | ---------------------------------------------------------- |
+| `NEXT_PUBLIC_DEMO`          | `1` builds the demo instead of the platform's web app      |
 | `NEXT_PUBLIC_SITE_URL`      | Canonical site URL for metadata                            |
 | `NEXT_PUBLIC_GITHUB_URL`    | Shows GitHub links (repo: `AgustinMartinezSM/helpdesk-ai`) |
 | `NEXT_PUBLIC_LINKEDIN_URL`  | Shows the LinkedIn link                                    |
@@ -170,6 +183,7 @@ helpdesk-ai/
 
 | Command                                         | Description                         |
 | ----------------------------------------------- | ----------------------------------- |
+| `pnpm demo`                                     | Serve the demo, no services needed  |
 | `pnpm dev:web`                                  | Serve the Next.js app on port 3000  |
 | `pnpm dev:bff`                                  | Serve web-bff on port 3001          |
 | `pnpm dev:gateway`                              | Serve api-gateway on port 3002      |
@@ -182,7 +196,7 @@ helpdesk-ai/
 | `pnpm format:check`                             | Check formatting without writing    |
 | `pnpm infra:up` / `infra:down` / `infra:status` | Manage local infrastructure         |
 
-Full gate (what every sprint must pass):
+Everything CI checks before the integration suites:
 
 ```sh
 pnpm nx run-many -t lint,test,build,typecheck
