@@ -1,5 +1,5 @@
 /**
- * The three snapshot endpoints at the HTTP boundary (Sprint 9.16).
+ * The three snapshot endpoints at the HTTP boundary.
  *
  * Sprint 9.13 paid for the lesson this spec exists to apply: a use-case test
  * never crosses the exception filter, the validation pipe or the guard, so a

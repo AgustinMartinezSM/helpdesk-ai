@@ -1,5 +1,5 @@
 /**
- * The person-facing organization setup surface (Sprint 9.11), against the
+ * The person-facing organization setup surface, against the
  * real JwtAccessGuard and the real domain error filter.
  *
  * What this suite is for is the HTTP contract: which status code each refusal

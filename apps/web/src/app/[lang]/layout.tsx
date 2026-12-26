@@ -27,9 +27,7 @@ export const metadata: Metadata = {
   // Real deployments set NEXT_PUBLIC_SITE_URL; locally Next falls back
   // to localhost, which is fine for a not-yet-deployed portfolio build.
   ...(siteConfig.siteUrl ? { metadataBase: new URL(siteConfig.siteUrl) } : {}),
-  // The descriptor slot of the tagline architecture (brand-strategy.md).
-  // Four near-taglines used to compete here, in the landing title, the
-  // footer and the app shell; this is the one that states the category.
+  // States the category. The landing title is the tagline.
   title: {
     default: 'HelpDesk AI — help desk for internal requests',
     template: '%s — HelpDesk AI',

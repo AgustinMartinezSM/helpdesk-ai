@@ -30,11 +30,11 @@ export interface UpdateBranchInput {
  * restores access. No self-loop refusal either, for the same reason: no
  * version rides on a branch, so a redundant write invalidates nothing.
  *
- * Archiving does NOT cascade to the branch's departments and stations
- * (Sprint 9.11, D4). A cascade could not be undone — un-archiving would have
- * to guess which children were already archived beforehand — and it is not
- * needed: tickets-service refuses an archived branch at the branch lookup, so
- * nothing under it is reachable through it.
+ * Archiving does NOT cascade to the branch's departments and stations. A
+ * cascade could not be undone — un-archiving would have to guess which children
+ * were already archived beforehand — and it is not needed: tickets-service
+ * refuses an archived branch at the branch lookup, so nothing under it is
+ * reachable through it.
  *
  * The lookup is organization-scoped, so an unknown branch and a foreign one
  * answer the same not-found — confirming existence is the leak.

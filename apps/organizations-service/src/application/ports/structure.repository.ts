@@ -9,7 +9,7 @@ import type {
 } from '../../domain/branch';
 
 /**
- * Persistence ports for the organizational structure (Sprint 9.5).
+ * Persistence ports for the organizational structure.
  *
  * Every read is scoped by organization ON THE PORT, not left to callers: a
  * foreign row and a nonexistent one must be indistinguishable at this
@@ -71,7 +71,7 @@ export interface DepartmentRepository {
   ): Promise<Department | null>;
   /**
    * Departments of one branch, ordered by name, archived ones INCLUDED —
-   * the same rule the branch listing follows (Sprint 9.10, D8): a management
+   * the same rule the branch listing follows: a management
    * screen that cannot see what it archived cannot un-archive it. Scoped by
    * organization as well as branch so a foreign branch id lists nothing.
    */

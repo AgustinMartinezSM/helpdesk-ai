@@ -177,7 +177,7 @@ const DELIVERY = [
   'Fast unit suites per project, plus integration suites that run against real PostgreSQL and RabbitMQ',
   'Conventional commits enforced by commitlint; formatting and lint fixes applied on every commit',
   'A GitHub Actions workflow provisions throwaway databases per integration target',
-  'Sprint progress logs and ADRs live in the repository (docs/progress, docs/adr)',
+  'Decision records and sprint logs live in the repository (docs/adr, docs/history)',
 ];
 
 export default function EngineeringPage() {

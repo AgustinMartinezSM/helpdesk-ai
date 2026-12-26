@@ -8,7 +8,7 @@ import type {
 import { PrismaService } from './prisma.service';
 
 /**
- * Keyset pagination by id (Sprint 9.16).
+ * Keyset pagination by id.
  *
  * By id rather than by `updatedAt` because a uuid is unique and immutable: an
  * entity edited mid-run keeps its place in the ordering, so it is read exactly

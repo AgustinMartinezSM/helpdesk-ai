@@ -99,7 +99,7 @@ export async function refreshRequest(): Promise<BrowserSession | null> {
 }
 
 /**
- * Swaps the session for one acting in another organization (Sprint 10.6).
+ * Swaps the session for one acting in another organization.
  *
  * The server decides: it validates the id against the caller's stored
  * membership and answers 404 if they cannot act there. No new refresh

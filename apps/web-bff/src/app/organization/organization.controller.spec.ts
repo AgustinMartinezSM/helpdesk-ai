@@ -1,5 +1,5 @@
 /**
- * The organization setup pass-throughs (Sprint 9.11). Same StubGateway shape
+ * The organization setup pass-throughs. Same StubGateway shape
  * the session and people specs use: what matters here is that both hops
  * happen, that the BFF adds no policy, and that a refusal arrives unchanged.
  */

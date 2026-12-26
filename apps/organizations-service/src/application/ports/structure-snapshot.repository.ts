@@ -53,7 +53,7 @@ export interface TeamSnapshotRow {
 }
 
 /**
- * The read side of the projection snapshot (Sprint 9.16).
+ * The read side of the projection snapshot.
  *
  * **This is the one repository in this service that is deliberately NOT
  * organization-scoped, and it needs its reason stated.** Every other port here

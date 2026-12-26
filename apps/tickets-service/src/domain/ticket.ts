@@ -66,10 +66,10 @@ export interface Ticket {
    */
   readonly operationalStationId: string | null;
   /**
-   * The SUPPORT TEAM that owns resolving this ticket (Sprint 9.12,
-   * ADR 0022): the operational group, never the requester's department.
-   * Null forever is legitimate — a ticket nobody has routed is a normal
-   * state, and unrouted intake stays with the organization-wide readers.
+   * The SUPPORT TEAM that owns resolving this ticket (ADR 0022): the
+   * operational group, never the requester's department. Null forever is
+   * legitimate — a ticket nobody has routed is a normal state, and unrouted
+   * intake stays with the organization-wide readers.
    */
   readonly assignedTeamId: string | null;
   readonly createdAt: Date;
@@ -134,7 +134,7 @@ export function requireOrganizationOf(actor: Actor, ticket: Ticket): string {
  * answer, never a 403 — confirming the ticket exists is the leak.
  *
  * The team read sees tickets ASSIGNED to a support team the actor actively
- * belongs to (Sprint 9.12, ADR 0022) — the group that resolves it, never the
+ * belongs to (ADR 0022) — the group that resolves it, never the
  * requester's department, which grants nothing here.
  *
  * A branchless ticket is deliberately invisible to the branch read, and an

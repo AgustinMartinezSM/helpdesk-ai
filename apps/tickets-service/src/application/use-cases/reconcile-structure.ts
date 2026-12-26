@@ -65,7 +65,7 @@ function emptyOutcome(): ProjectionOutcome {
 
 /**
  * Rebuilds this service's structure projections from the service that owns
- * them (Sprint 9.16).
+ * them.
  *
  * ## Why it exists
  *
@@ -97,7 +97,7 @@ function emptyOutcome(): ProjectionOutcome {
  * ## Why nothing is ever deleted here
  *
  * The domain does not delete: branches and support teams are ARCHIVED, and
- * archiving does not cascade (Sprint 9.11, D4). So a local row the source did
+ * archiving does not cascade. So a local row the source did
  * not offer is not "a deletion to mirror" — it is a fact nothing explains, and
  * removing it would be repairing an ambiguous record. It is counted as
  * `orphaned` and logged; acting on it stays a human decision.

@@ -136,7 +136,7 @@ export class ListTicketsUseCase {
       // Third leg, after read_all and read_branch, first-match like them.
       // No template holds both read_branch and read_team today, so this is
       // not yet a union question; the first one that does is what forces
-      // the answer (Sprint 9.12, D8).
+      // the answer.
       if (
         input.assignedTeamId !== undefined &&
         !teamIds.has(input.assignedTeamId)

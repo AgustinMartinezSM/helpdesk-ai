@@ -222,7 +222,7 @@
   line-height: 1.5;
 }
 
-/* Bulk import (Sprint 9.15). Shares the invite card's shell — it is the same
+/* Bulk import. Shares the invite card's shell — it is the same
    act at a different scale, and a second visual language would suggest
    otherwise. */
 .importNote {

@@ -44,9 +44,9 @@ export interface InvitationPreview {
  * someone who has already proved they hold an invitation into it.
  *
  * Deliberately NOT re-checked here: the issuer's standing and the
- * organization's status. Those are redemption-time conditions (Sprint 9.8,
- * D7) and re-implementing them would be a second copy of a security rule that
- * must not drift. A preview that succeeds is not a promise that accept will.
+ * organization's status. Those are redemption-time conditions and
+ * re-implementing them would be a second copy of a security rule that must not
+ * drift. A preview that succeeds is not a promise that accept will.
  */
 export class PreviewInvitationUseCase {
   constructor(

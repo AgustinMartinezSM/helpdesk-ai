@@ -51,7 +51,7 @@ export interface InvitationRepository {
   list(filter: InvitationListFilter): Promise<Invitation[]>;
   /**
    * What this organization already knows about a batch of addresses, in one
-   * query (Sprint 9.15).
+   * query.
    *
    * `pending` means a live code is already out there and `accepted` means they
    * came in through one — which is how a CSV import stays idempotent without a

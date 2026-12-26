@@ -172,7 +172,7 @@ export class PrismaStationRefRepository implements StationRefRepository {
 }
 
 /**
- * The support team projection (Sprint 9.12, ADR 0022).
+ * The support team projection (ADR 0022).
  *
  * Same last-writer-wins upsert as the branch one, plus a second apply for
  * the branch scope. The scope replace runs in a transaction with the same

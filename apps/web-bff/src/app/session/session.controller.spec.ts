@@ -268,7 +268,7 @@ describe('Session endpoints (stub gateway)', () => {
     expect(gateway.requests).toHaveLength(0);
   });
 
-  /* Choosing an organization (Sprint 10.6, ADR 0025). */
+  /* Choosing an organization (ADR 0025). */
 
   function organizationCookie(response: { headers: unknown }): string {
     const headers = response.headers as Record<string, string[] | undefined>;

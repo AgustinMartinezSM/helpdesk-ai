@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 
 /**
  * Turns "no route matched" into "a route matched and said not-found", so the
- * project's own 404 renders inside the real layout (Sprint 10.9).
+ * project's own 404 renders inside the real layout.
  *
  * WHY THIS EXISTS, because it looks like a no-op and deleting it would look
  * safe. `not-found.tsx` handles a `notFound()` thrown inside its segment, and

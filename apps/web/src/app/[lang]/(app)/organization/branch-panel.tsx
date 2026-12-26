@@ -123,7 +123,7 @@ export function BranchPanel({
   return (
     <div className={styles.panel}>
       {branch.status === 'archived' ? (
-        // Archiving a branch does not cascade (Sprint 9.11, D4) — its
+        // Archiving a branch does not cascade — its
         // contents are still here, they are simply unreachable through it.
         <p className={styles.hint}>{dict.branchPanel.archivedNotice}</p>
       ) : null}

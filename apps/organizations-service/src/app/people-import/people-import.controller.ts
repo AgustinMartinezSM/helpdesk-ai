@@ -34,7 +34,7 @@ function actorOf(req: AuthenticatedRequest): Actor {
 }
 
 /**
- * Bringing people in from a spreadsheet (Sprint 9.15).
+ * Bringing people in from a spreadsheet.
  *
  * Two routes over one payload, and the file is sent to both. The preview
  * writes nothing and the apply re-parses and re-validates from scratch — it

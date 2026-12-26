@@ -15,14 +15,14 @@ interface ActiveMembershipResponse {
   permissions: string[];
   membershipVersion: number | null;
   /**
-   * Branch ids for the `br` claim (Sprint 9.5, D2). The name and the
+   * Branch ids for the `br` claim. The name and the
    * always-present-possibly-empty shape are FROZEN — auth-service parses
    * exactly `branchIds: string[]`, so even the no-membership answer carries
    * an empty array rather than a null.
    */
   branchIds: string[];
   /**
-   * Support team ids for the `tm` claim (Sprint 9.12). Same frozen
+   * Support team ids for the `tm` claim. Same frozen
    * always-present-possibly-empty shape as branchIds, for the same reason.
    */
   teamIds: string[];
@@ -50,7 +50,7 @@ export class InternalMembershipsController {
   ) {}
 
   /**
-   * `?organizationId=` asks for a specific one (Sprint 10.6, ADR 0025).
+   * `?organizationId=` asks for a specific one (ADR 0025).
    *
    * Absent, the default rule runs and nothing about this endpoint's behaviour
    * changes. Present, it is a REQUEST that is validated against the stored

@@ -268,7 +268,7 @@
   outline: none;
 }
 
-/* The organization switcher (Sprint 10.6). Rendered only when there is a
+/* The organization switcher. Rendered only when there is a
    second organization to go to, so the header is unchanged for every account
    that belongs to one. */
 .switcher {

@@ -77,7 +77,7 @@ ORG_COUNT=$(psql "$(url_for organizations_service organizations)" \
 if [ "$ORG_COUNT" != "1" ]; then
   echo "REFUSING: ${ORG_COUNT} organizations exist. This script assigns the"
   echo "bootstrap organization uniformly, which is only correct while it is"
-  echo "the only one. See R4 in docs/architecture/tenancy-migration-plan.md."
+  echo "the only one. See R4 in docs/history/tenancy-migration-plan.md."
   exit 1
 fi
 

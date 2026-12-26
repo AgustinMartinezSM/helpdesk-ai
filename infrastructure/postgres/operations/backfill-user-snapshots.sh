@@ -1,6 +1,6 @@
 #!/bin/sh
 # Repairs analytics-service's user_snapshots projection from
-# organizations-service's memberships table (Sprint 10.7, ADR 0026).
+# organizations-service's memberships table (ADR 0026).
 #
 # WHY THIS EXISTS AT ALL
 #

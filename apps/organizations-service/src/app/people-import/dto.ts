@@ -4,7 +4,7 @@ import { MAX_IMPORT_CHARACTERS } from '../../domain/people-import';
 
 export class ImportPeopleDto {
   /**
-   * The file's text, not a multipart upload (Sprint 9.15, D3).
+   * The file's text, not a multipart upload.
    *
    * The length cap is repeated from the domain constant rather than restated,
    * so the DTO and the parser cannot disagree about what is too big — the

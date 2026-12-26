@@ -4,7 +4,7 @@ import { AuthProvider } from '../src/components/auth-context';
 import OrganizationPage from '../src/app/[lang]/(app)/organization/page';
 
 /**
- * The organization's own name and ownership (Sprint 10.5, ADR 0024).
+ * The organization's own name and ownership (ADR 0024).
  *
  * The property most of this file exists to pin: **an owner and an
  * administrator carry identical permissions**, so nothing the browser can read

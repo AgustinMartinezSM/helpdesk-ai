@@ -39,7 +39,7 @@ export interface AuthContextValue {
    */
   refresh(): Promise<void>;
   /**
-   * Acts in another organization from now on (Sprint 10.6, ADR 0025).
+   * Acts in another organization from now on (ADR 0025).
    *
    * Not a variant of `refresh()`: the server mints a token for the requested
    * organization and REFUSES if the person cannot act there, so the rejection

@@ -15,7 +15,7 @@ interface InternalRequest {
 }
 
 /**
- * Authenticates a calling process, not a person (Sprint 9.16).
+ * Authenticates a calling process, not a person.
  *
  * The second guard of this shape in the platform, and a deliberate copy rather
  * than a shared one: it reads THIS service's validated environment, and moving

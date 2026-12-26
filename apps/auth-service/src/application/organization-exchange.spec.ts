@@ -14,7 +14,7 @@ import {
 } from './testing/fakes';
 
 /**
- * Choosing which organization a token is minted for (Sprint 10.6, ADR 0025).
+ * Choosing which organization a token is minted for (ADR 0025).
  *
  * The property most of this file exists to pin: a requested organization is a
  * REQUEST. It is validated against the stored membership before anything is
@@ -230,9 +230,9 @@ describe('refreshing with a remembered organization', () => {
   });
 
   it('keeps the born window across a switch, so a shared terminal stays short', async () => {
-    // Rotation still inherits expiresAt - createdAt of the presented token
-    // (Sprint 9.7). Choosing an organization must not be a way to lengthen a
-    // session opened on a till.
+    // Rotation still inherits expiresAt - createdAt of the presented token.
+    // Choosing an organization must not be a way to lengthen a session opened
+    // on a till.
     const ctx = build();
     const short = await ctx.sessions.issueSession(user, {
       refreshTtlSeconds: 60,

@@ -17,7 +17,7 @@ export interface SelectableOrganization {
 
 /**
  * The organizations this person can act in — the list a switcher offers
- * (Sprint 10.6, ADR 0025).
+ * (ADR 0025).
  *
  * NO PERMISSION KEY, and TENANTLESS. Both are deliberate and both follow
  * `GET /organizations/teams/mine`: the key would have to be one every template

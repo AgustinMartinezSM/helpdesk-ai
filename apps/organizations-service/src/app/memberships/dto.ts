@@ -33,7 +33,7 @@ export class SetMembershipBranchesDto {
   /**
    * The full desired set, not a delta: anything absent is removed. An empty
    * array is a legitimate request — it means "covers no branch", which for a
-   * holder of `tickets.read_branch` denies rather than widens (Sprint 9.5).
+   * holder of `tickets.read_branch` denies rather than widens.
    */
   @ApiProperty({ type: [String] })
   @IsArray()

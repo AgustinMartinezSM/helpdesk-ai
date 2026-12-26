@@ -61,7 +61,7 @@ interface SupportTeamDetailResponse extends SupportTeamResponse {
 }
 
 /**
- * Support teams: the groups that resolve tickets (Sprint 9.12, ADR 0022).
+ * Support teams: the groups that resolve tickets (ADR 0022).
  *
  * A support team is NOT a department. A department is the requester's
  * organizational area and belongs to one branch; a team is organization-owned

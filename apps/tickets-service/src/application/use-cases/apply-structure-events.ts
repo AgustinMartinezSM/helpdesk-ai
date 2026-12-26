@@ -34,7 +34,7 @@ export class ApplyStationEventUseCase {
 }
 
 /**
- * Support teams (Sprint 9.12). Two applies rather than one because the
+ * Support teams. Two applies rather than one because the
  * team's identity and its branch reach arrive as separate facts: a rename
  * must not silently reset a scope, and a scope change must not need the
  * name to be restated.

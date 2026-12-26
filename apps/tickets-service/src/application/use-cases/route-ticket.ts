@@ -22,7 +22,7 @@ export interface RouteTicketInput {
 
 /**
  * Sends a ticket to the SUPPORT TEAM that should resolve it, or takes it back
- * (Sprint 9.12, ADR 0022).
+ * (ADR 0022).
  *
  * Gated on `routing.manage` — the matrix's routing key, read here as its
  * manual half. Routing changes WHO CAN SEE the ticket, which is why it is a

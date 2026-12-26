@@ -36,7 +36,7 @@ export interface TeamSnapshot {
 }
 
 /**
- * Where a cold or drifted projection is rebuilt from (Sprint 9.16).
+ * Where a cold or drifted projection is rebuilt from.
  *
  * The authoritative service, over HTTP, never its database — ADR 0003 forbids
  * reaching into a peer's schema, and the owner is the only thing that can

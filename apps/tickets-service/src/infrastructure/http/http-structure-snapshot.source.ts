@@ -8,7 +8,7 @@ import type {
 } from '../../application/ports/structure-snapshot.source';
 
 /**
- * Reads the structure snapshot from organizations-service (Sprint 9.16).
+ * Reads the structure snapshot from organizations-service.
  *
  * Same shape as the membership verifier next door and for the same reasons:
  * the shared service credential rather than a caller's bearer token (there is

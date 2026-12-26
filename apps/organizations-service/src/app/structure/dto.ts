@@ -25,7 +25,7 @@ import {
  *
  * The moved-from-internal shapes are unchanged except for one thing: a
  * station's responsible person is named by `responsibleUserId` now, never by
- * a membership id (Sprint 9.11, D3).
+ * a membership id.
  */
 
 export class CreateBranchDto {

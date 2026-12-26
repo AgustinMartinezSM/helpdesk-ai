@@ -5,7 +5,7 @@ import TicketDetailPage from '../src/app/[lang]/(app)/tickets/[id]/page';
 
 jest.mock('next/navigation', () => ({
   // Locale-prefixed, because that is what the router sends once the locale
-  // is a path segment (Sprint 10.9). Returning a bare path here would let a
+  // is a path segment. Returning a bare path here would let a
   // component that forgot to strip it pass in a spec and break in a browser.
   usePathname: () => '/es',
   useRouter: () => ({ push: jest.fn() }),

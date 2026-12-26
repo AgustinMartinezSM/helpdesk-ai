@@ -11,7 +11,7 @@ export interface ExchangeOrganizationInput {
 
 /**
  * Swaps the caller's access token for one that acts in a different
- * organization they belong to (Sprint 10.6, ADR 0025).
+ * organization they belong to (ADR 0025).
  *
  * This is the "token exchange" ADR 0014 described in Sprint 9.1 and did not
  * build: *"There is no 'switch' that a client performs on its own; it is a

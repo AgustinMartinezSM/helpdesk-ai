@@ -1,7 +1,7 @@
 import { normalizeInviteeEmail } from './invitation';
 
 /**
- * Reading a spreadsheet an administrator filled in (Sprint 9.15).
+ * Reading a spreadsheet an administrator filled in.
  *
  * Everything here is pure. Parsing and per-row shape validation have no
  * business touching a repository, and keeping them separable is what lets the
@@ -276,7 +276,7 @@ export function checkImportRows(
  *
  * Generated rather than served as a static asset so it can never offer a
  * template the server would refuse: the argument is the same per-actor list
- * the invite form renders (Sprint 9.14, D6), and the example rows use the
+ * the invite form renders, and the example rows use the
  * STABLE KEYS because display labels are localizable and a file written
  * against them would break when they are translated.
  */

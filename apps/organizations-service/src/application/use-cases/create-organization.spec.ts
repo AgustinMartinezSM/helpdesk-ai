@@ -167,7 +167,7 @@ describe('the slug is derived, never chosen, never reported', () => {
      * Refusing with "that name is taken" would answer "does an organization
      * by this name exist?" to anybody with an account, across tenants — and
      * the invitation preview is meant to be the only public place an
-     * organization's name is exposed (Sprint 9.9).
+     * organization's name is exposed.
      */
     const { useCase, organizations } = build();
     organizations.add({

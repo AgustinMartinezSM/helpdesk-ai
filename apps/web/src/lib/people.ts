@@ -150,7 +150,7 @@ export function changeMemberStatus(
 
 /**
  * The branch picker's source. It lives under /organization because that is
- * where the branches themselves are managed (Sprint 9.11) — one door per
+ * where the branches themselves are managed — one door per
  * resource, whichever screen happens to be asking.
  */
 export function listBranches(
@@ -243,7 +243,7 @@ export function acceptInvitation(
  */
 /**
  * Role templates the signed-in person may hand out, answered per actor by the
- * server from their stored membership (Sprint 9.14).
+ * server from their stored membership.
  *
  * This replaced a hardcoded array here. That array listed everything except
  * `owner` and matched the server by coincidence, and it was wrong per actor
@@ -325,7 +325,7 @@ export function globalRoleLabel(
   return (dictionary.globalRole as Record<string, string>)[role] ?? role;
 }
 
-/* Bulk import (Sprint 9.15). The file travels as text in a JSON field, not as
+/* Bulk import. The file travels as text in a JSON field, not as
  * multipart: the gateway client speaks JSON, and a payload this size does not
  * justify a new transport through three processes. */
 

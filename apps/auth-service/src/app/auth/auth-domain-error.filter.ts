@@ -33,7 +33,7 @@ export class AuthDomainErrorFilter implements ExceptionFilter {
     response.status(status).json({
       statusCode: status,
       error,
-      // The STABLE fact, beside the English sentence (Sprint 10.9). `error`
+      // The STABLE fact, beside the English sentence. `error`
       // above is only the HTTP reason phrase — a restatement of statusCode that
       // no client reads. This is what a localized client switches on, and the
       // message is what it falls back to when it does not know the code.

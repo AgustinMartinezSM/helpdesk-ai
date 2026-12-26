@@ -8,7 +8,7 @@ import { isLocaleSegment } from '../../../../lib/locale';
 /**
  * Signing in and registering are PRODUCT screens that happen to live on the
  * public side, so they need the product dictionary — and the marketing pages
- * beside them do not (Sprint 10.9).
+ * beside them do not.
  *
  * Hence a route group rather than putting the provider in `(public)/layout`:
  * a group changes no URL, and it keeps roughly two thousand words of product

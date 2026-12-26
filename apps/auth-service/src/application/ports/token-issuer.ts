@@ -25,7 +25,7 @@ export interface AccessTokenClaims {
   br?: string[];
   /**
    * Support team ids the active membership belongs to, on exactly the same
-   * terms as `br` (Sprint 9.12, ADR 0022): minted only when non-empty,
+   * terms as `br` (ADR 0022): minted only when non-empty,
    * because team-scoped visibility also denies on absence.
    *
    * THIS FIELD WAS MISSING UNTIL SPRINT 10.6, and its absence was the whole

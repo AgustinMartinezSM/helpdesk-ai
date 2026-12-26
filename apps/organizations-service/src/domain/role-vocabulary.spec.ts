@@ -12,7 +12,7 @@ import { permissionsForTemplate } from './permissions';
 import { canGrantRoleTemplate, isGrantableRoleTemplate } from './role-grants';
 
 /**
- * The vocabulary itself (Sprint 9.14).
+ * The vocabulary itself.
  *
  * These are the assertions that keep four documents and one map agreeing
  * about eight strings. They read like tautologies one at a time; together they

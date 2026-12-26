@@ -26,7 +26,7 @@ import { RegisterDto } from './dto/register.dto';
 export const REFRESH_COOKIE = 'helpdesk_refresh';
 
 /**
- * Which organization this browser last chose (Sprint 10.6, ADR 0025).
+ * Which organization this browser last chose (ADR 0025).
  *
  * It only ASKS. Every mint validates it against the caller's stored membership
  * upstream and refuses or falls back, so a tampered value can request

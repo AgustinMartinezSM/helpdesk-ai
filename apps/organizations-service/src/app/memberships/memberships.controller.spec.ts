@@ -1,5 +1,5 @@
 /**
- * The person-facing member administration surface (Sprint 9.10), against the
+ * The person-facing member administration surface, against the
  * real JwtAccessGuard and the real domain error filter.
  *
  * What this suite is for is the HTTP contract: which status code each refusal
@@ -429,7 +429,7 @@ describe('Member administration HTTP API (fakes, real JWT verification)', () => 
    * literal segment beside a ':userId' route is the shape this repository has
    * got wrong before.
    */
-  describe('the grantable role templates (Sprint 9.14)', () => {
+  describe('the grantable role templates', () => {
     it("wins over ':userId' and answers what the caller may grant", async () => {
       const response = await request(app.getHttpServer())
         .get('/organizations/memberships/role-templates')

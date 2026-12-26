@@ -1,5 +1,5 @@
 /**
- * Bulk import against the real database (Sprint 9.15).
+ * Bulk import against the real database.
  *
  * The in-memory suite covers every decision the import makes. This one covers
  * the two the DATABASE owns and no fake can prove: the partial unique index

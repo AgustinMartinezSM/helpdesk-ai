@@ -68,7 +68,7 @@ describe('InternalServiceGuard', () => {
     expect(() => guard().canActivate(context)).toThrow(UnauthorizedException);
   });
 
-  describe('rotation (Sprint 9.8)', () => {
+  describe('rotation', () => {
     it('accepts the value being rotated out alongside the new one', () => {
       const rotating = guard(PREVIOUS);
       expect(

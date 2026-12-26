@@ -1,6 +1,5 @@
 /**
- * The cold start, end to end, against a real broker and a real database
- * (Sprint 9.16).
+ * The cold start, end to end, against a real broker and a real database.
  *
  * This is the failure `docs/architecture/pilot-readiness.md` names as item 1,
  * reproduced rather than described: a durable queue does not exist before its

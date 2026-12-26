@@ -11,7 +11,7 @@ import {
 import type { MembershipRepository } from './ports/membership.repository';
 
 /**
- * The two checks every structure write shares (Sprint 9.11).
+ * The two checks every structure write shares.
  *
  * The organization comes from the token and never from the request. Until
  * this sprint it was a path parameter, which an operator holding the database

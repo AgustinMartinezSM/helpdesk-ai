@@ -45,7 +45,7 @@ function issuedCodes(result: ImportResult): ImportRowResult[] {
 }
 
 /**
- * Bringing a whole team in from a spreadsheet (Sprint 9.15).
+ * Bringing a whole team in from a spreadsheet.
  *
  * The shape of the screen is the safety property: **preview, then apply**.
  * The preview writes nothing, and the apply re-validates from scratch rather

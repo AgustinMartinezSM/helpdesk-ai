@@ -218,7 +218,7 @@ describe('People endpoints (stub gateway)', () => {
     });
   });
 
-  describe('member administration (Sprint 9.10)', () => {
+  describe('member administration', () => {
     it('passes the directory status filter through', async () => {
       gateway.respond('GET /api/users?status=all', 200, []);
 
@@ -362,7 +362,7 @@ describe('People endpoints (stub gateway)', () => {
     });
   });
 
-  describe('the bulk import (Sprint 9.15)', () => {
+  describe('the bulk import', () => {
     it('forwards the template, the preview and the apply to their own paths', async () => {
       gateway.respond('GET /api/organizations/people-import/template', 200, {
         filename: 'helpdesk-people-import.csv',

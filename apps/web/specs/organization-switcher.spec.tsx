@@ -5,7 +5,7 @@ import { AppShell } from '../src/components/app-shell';
 import NewOrganizationPage from '../src/app/[lang]/(app)/organization/new/page';
 
 /**
- * Choosing which organization you are working in (Sprint 10.6, ADR 0025).
+ * Choosing which organization you are working in (ADR 0025).
  *
  * The property most of this file pins: the switcher is rendered from the
  * SERVER'S list and the session's organization, never from anything the

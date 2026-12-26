@@ -6,10 +6,9 @@
 export abstract class AuthDomainError extends Error {
   /**
    * A STABLE identifier for this failure, emitted beside the English
-   * message so a client can say the same thing in its own language
-   * (Sprint 10.9). Abstract on purpose: a new error class that forgets one
-   * does not compile, which is the only version of this rule that a future
-   * sprint cannot quietly skip.
+   * message so a client can say the same thing in its own language. Abstract on
+   * purpose: a new error class that forgets one does not compile, which is the
+   * only version of this rule that a future sprint cannot quietly skip.
    *
    * The message stays, and stays English. It is what a developer reads in a
    * log and what a client falls back to when it does not know the code.
@@ -86,7 +85,7 @@ export class TenantContextUnavailableError extends AuthDomainError {
 
 /**
  * A token was requested for an organization the caller cannot act in
- * (Sprint 10.6, ADR 0025).
+ * (ADR 0025).
  *
  * Deliberately blind to WHICH kind of no it is. An organization the caller
  * does not belong to, one whose membership is suspended, one that is itself

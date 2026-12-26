@@ -42,7 +42,7 @@ export interface UserProfileRepository {
    * operation. Pagination arrives with demand.
    *
    * `statuses` names which membership statuses to include and DEFAULTS TO
-   * ACTIVE ONLY (Sprint 9.10). The default is the point: this listing feeds
+   * ACTIVE ONLY. The default is the point: this listing feeds
    * assignee pickers as well as the People screen, and quietly adding
    * suspended people to a picker would be a regression wearing a feature's
    * clothes. Only a screen that can act on them asks for more.

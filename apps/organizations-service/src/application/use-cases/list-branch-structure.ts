@@ -22,7 +22,7 @@ export interface BranchStructure {
 }
 
 /**
- * Everything inside one branch, for the setup screen (Sprint 9.11).
+ * Everything inside one branch, for the setup screen.
  *
  * One use case rather than two because the screen shows both together and a
  * department list without its branch is a list of names. Archived rows come

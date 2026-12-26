@@ -388,7 +388,7 @@ export default function PeoplePage() {
       ) : null}
 
       {/* Its own key, not people.invite: the matrix separates them, and the
-          two acts differ in blast radius rather than in kind (Sprint 9.15). */}
+          two acts differ in blast radius rather than in kind. */}
       {canImport ? (
         <ImportPanel
           accessToken={session.accessToken}

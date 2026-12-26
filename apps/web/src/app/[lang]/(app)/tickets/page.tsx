@@ -220,8 +220,7 @@ export default function TicketsPage() {
           has configured no teams, or somebody who belongs to none, is not
           asked about a concept that does not apply to them (ADR 0016).
 
-          Labelled "Show", not "Filter", and that word is load-bearing
-          (Sprint 9.14). Choosing a team narrows to that team's work AND
+          Labelled "Show", not "Filter", and that word is load-bearing. Choosing a team narrows to that team's work AND
           keeps the caller's own requests, because the server's team scope is
           a visibility rule rather than a filter — `assignedTeamId IN (…) OR
           requesterId = me`, deliberate since Sprint 9.5 so a manager never

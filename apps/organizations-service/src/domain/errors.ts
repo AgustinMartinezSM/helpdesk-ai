@@ -3,10 +3,9 @@ import type { MembershipStatus } from './membership';
 export abstract class OrganizationDomainError extends Error {
   /**
    * A STABLE identifier for this failure, emitted beside the English
-   * message so a client can say the same thing in its own language
-   * (Sprint 10.9). Abstract on purpose: a new error class that forgets one
-   * does not compile, which is the only version of this rule that a future
-   * sprint cannot quietly skip.
+   * message so a client can say the same thing in its own language. Abstract on
+   * purpose: a new error class that forgets one does not compile, which is the
+   * only version of this rule that a future sprint cannot quietly skip.
    *
    * The message stays, and stays English. It is what a developer reads in a
    * log and what a client falls back to when it does not know the code.
@@ -72,7 +71,7 @@ export class InvalidMembershipTransitionError extends OrganizationDomainError {
 }
 
 // ---------------------------------------------------------------------------
-// Member administration errors (Sprint 9.10). All three answer a caller who
+// Member administration errors. All three answer a caller who
 // IS a member and is asking about their own reach, so each says why: there is
 // nothing to conceal from someone being told what they may not do to a row
 // they can already see. The 404 on a membership outside their organization is
@@ -129,7 +128,7 @@ export class MembershipNotAdministrableError extends OrganizationDomainError {
 }
 
 // ---------------------------------------------------------------------------
-// Support team errors (Sprint 9.12, ADR 0022). A team is the group that
+// Support team errors (ADR 0022). A team is the group that
 // RESOLVES a ticket, not the requester's department, so these are their own
 // errors rather than structure ones — a message about managing branches would
 // name the wrong concept to whoever was refused.
@@ -260,7 +259,7 @@ export class InvalidRoleTemplateError extends OrganizationDomainError {
 }
 
 // ---------------------------------------------------------------------------
-// Invitation errors (Sprint 9.8). Two shapes, and the split is the security
+// Invitation errors. Two shapes, and the split is the security
 // design rather than tidiness:
 //
 // - NOT FOUND covers an unknown id, a wrong secret and a foreign
@@ -380,7 +379,7 @@ export class SameRoleTemplateError extends OrganizationDomainError {
  */
 
 // ---------------------------------------------------------------------------
-// The organization's own identity and ownership (Sprint 10.5, ADR 0024).
+// The organization's own identity and ownership (ADR 0024).
 //
 // Every one of these answers somebody who is already a member of the
 // organization they are asking about, so each says why. There is nothing to

@@ -13,7 +13,7 @@ import { grantsAccess, type RoleTemplate } from '../../domain/membership';
 import type { MembershipRepository } from '../ports/membership.repository';
 
 /**
- * Which role templates THIS caller may hand out (Sprint 9.14).
+ * Which role templates THIS caller may hand out.
  *
  * The list existed in three places before this: the two ceilings in the
  * domain, and a hardcoded array in the browser that offered seven choices to

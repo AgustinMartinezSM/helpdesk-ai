@@ -163,7 +163,7 @@ describe('Tickets HTTP API (fakes, real JWT verification)', () => {
     );
     // The service desk manager: routes work, and reads only what their teams
     // own plus their own requests. The `tm` claim is what carries the second
-    // half — an absent claim would deny it (Sprint 9.12, D7).
+    // half — an absent claim would deny it.
     deskManagerToken = await jwt.signAsync(
       {
         email: 'desk@x.com',

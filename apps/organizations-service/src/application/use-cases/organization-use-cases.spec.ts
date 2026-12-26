@@ -610,7 +610,7 @@ describe('ResolveActiveMembershipUseCase', () => {
     expect(resolved?.membershipVersion).toBe(1);
     // Present and empty, never absent: the field name and the
     // always-present-possibly-empty shape are frozen for auth-service's
-    // parser (Sprint 9.5, D2).
+    // parser.
     expect(resolved?.branchIds).toEqual([]);
   });
 

@@ -21,7 +21,7 @@
 }
 
 /* What the team selection actually does, said where it is chosen. The server
-   scope is a visibility union rather than a filter (Sprint 9.14, D8). */
+   scope is a visibility union rather than a filter. */
 .scopeNote {
   font-size: 0.8125rem;
   color: var(--text-muted);

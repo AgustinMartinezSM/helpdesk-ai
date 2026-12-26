@@ -90,7 +90,7 @@ export interface IssueSessionOptions {
   refreshTtlSeconds?: number;
   /**
    * The organization this session is being asked for, when the caller
-   * remembers a choice (Sprint 10.6). A REQUEST, validated upstream against
+   * remembers a choice. A REQUEST, validated upstream against
    * the stored membership.
    *
    * If it cannot be honoured the mint FALLS BACK to the default rule instead
@@ -209,7 +209,7 @@ export class SessionService {
 
   /**
    * The requested organization if it can be honoured, otherwise whatever the
-   * default rule picks (Sprint 10.6, ADR 0025).
+   * default rule picks (ADR 0025).
    *
    * The second call is not a retry of a failure — a failure throws and never
    * reaches here. It is the deliberate answer to "the organization you
@@ -293,7 +293,7 @@ export class SessionService {
 
   /**
    * Mints an access token for a DIFFERENT organization the person belongs to,
-   * or answers null because they do not (Sprint 10.6, ADR 0025).
+   * or answers null because they do not (ADR 0025).
    *
    * No fallback here, unlike a refresh: somebody who explicitly asked to go
    * somewhere must be told they cannot, not quietly left where they were and

@@ -33,7 +33,7 @@ model Organization {
   @@map("organizations")
 }
 
-// A redeemable offer of membership (Sprint 9.8, ADR 0019). It is not an
+// A redeemable offer of membership (ADR 0019). It is not an
 // account and not a credential for one: redeeming it requires already being
 // authenticated as the addressed person, and the password that person logs in
 // with is theirs, created by them, never seen by the admin who invited them.
@@ -295,10 +295,10 @@ model SupportTeamBranch {
 
 // Membership × branch, the join ADR 0016 chose over a branch_id column: a
 // regional manager covers several stores without duplicate memberships.
-// Deliberately WITHOUT the scope qualifier column the ADR was unsure about
-// (Sprint 9.5, D3): the role template carries the meaning — branch_manager ×
-// branch set = manages; agent/requester × branch set = works at. The ADR
-// amendment recording this outcome lands with the sprint's docs pass.
+// Deliberately WITHOUT the scope qualifier column the ADR was unsure about: the
+// role template carries the meaning — branch_manager × branch set = manages;
+// agent/requester × branch set = works at. The ADR amendment recording this
+// outcome lands with the sprint's docs pass.
 model BranchMembership {
   membershipId String     @map("membership_id") @db.Uuid
   membership   Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)

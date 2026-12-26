@@ -57,7 +57,7 @@ export class PeopleController {
   /**
    * Active members as candidates, for a picker. A narrower upstream than the
    * directory above and gated on a narrower key — which is the whole point of
-   * it existing (Sprint 9.14).
+   * it existing.
    */
   @Get('assignable')
   assignable(@Req() req: BrowserRequest): Promise<unknown> {
@@ -67,7 +67,7 @@ export class PeopleController {
   /**
    * Role templates the CALLER may grant. Answered per actor upstream, which
    * is why the invite form can no longer offer a choice that gets refused on
-   * submit (Sprint 9.14).
+   * submit.
    */
   @Get('role-templates')
   grantableRoleTemplates(@Req() req: BrowserRequest): Promise<unknown> {
@@ -79,7 +79,7 @@ export class PeopleController {
   }
 
   /*
-   * Bulk import (Sprint 9.15). Three doors, no policy — the CSV travels as
+   * Bulk import. Three doors, no policy — the CSV travels as
    * text in a JSON field, so this layer forwards a body it does not read.
    * Which rows are acceptable is organizations-service's answer, and a second
    * opinion here would be a second thing to keep in step.
@@ -206,7 +206,7 @@ export class PeopleController {
   // The branch picker's source lived here in Sprint 9.10; it moved to the
   // organization controller in 9.11, next to the writes for the same noun.
 
-  // Member administration (Sprint 9.10). Still no policy here: which of these
+  // Member administration. Still no policy here: which of these
   // a caller may perform is three separate permission keys, all checked in
   // organizations-service, and the refusals pass through untouched.
 

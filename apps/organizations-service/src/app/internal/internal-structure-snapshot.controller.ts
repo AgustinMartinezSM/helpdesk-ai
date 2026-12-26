@@ -30,8 +30,7 @@ interface SnapshotResponse<T> {
 }
 
 /**
- * The projection snapshot organizations-service offers its consumers
- * (Sprint 9.16).
+ * The projection snapshot organizations-service offers its consumers.
  *
  * **Why this exists.** A consumer's durable queue does not exist before its
  * first boot, and a topic exchange discards a message with no bound queue — so

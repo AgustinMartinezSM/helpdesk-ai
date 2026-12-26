@@ -8,7 +8,7 @@ export interface UpdateSupportTeamChanges {
 }
 
 /**
- * Persistence for support teams (Sprint 9.12, ADR 0022).
+ * Persistence for support teams (ADR 0022).
  *
  * Every read is scoped by organization ON THE PORT, the rule the structure
  * ports already follow: a foreign team and a nonexistent one must be

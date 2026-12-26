@@ -72,7 +72,7 @@ export function hasPermission(
 export class NoOrganizationContextError extends Error {
   /**
    * The one shared failure code, and the only one not owned by a service's
-   * own domain (Sprint 10.9). It is `security.` rather than any service's
+   * own domain. It is `security.` rather than any service's
    * prefix because SIX filters catch this same class by name — a code naming
    * whichever service happened to throw would make one fact look like six.
    */

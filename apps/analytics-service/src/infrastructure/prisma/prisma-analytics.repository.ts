@@ -170,7 +170,7 @@ export class PrismaUserSnapshotRepository implements UserSnapshotRepository {
   }
 
   /**
-   * The write that makes the headcount go down (Sprint 10.8).
+   * The write that makes the headcount go down.
    *
    * An unseen edge INSERTS rather than skipping: a lost created event must not
    * make a live person invisible, and this projection stores no role template,

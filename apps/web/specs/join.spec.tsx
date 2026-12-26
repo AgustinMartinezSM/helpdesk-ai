@@ -72,7 +72,7 @@ describe('JoinPage', () => {
       await screen.findByText('Sign in to use your invitation'),
     ).toBeTruthy();
     const create = screen.getByRole('link', { name: 'Create an account' });
-    // Locale-prefixed, and the query string survives it (Sprint 10.9).
+    // Locale-prefixed, and the query string survives it.
     expect(create.getAttribute('href')).toBe('/es/register?next=join');
   });
 

@@ -335,7 +335,7 @@ describe('profile queries', () => {
 });
 
 /**
- * The candidate list (Sprint 9.14, D4) — required case 2 on the users side.
+ * The candidate list — required case 2 on the users side.
  */
 describe('assignable candidates', () => {
   /** Holds the narrow key ONLY: no people.read anywhere in this set. */

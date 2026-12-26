@@ -140,7 +140,7 @@ function actorOf(req: AuthenticatedRequest): Actor {
  * controller: each takes its tenant from the token through
  * `requireOrganization`, and no route here has ever taken an organization id
  * from a path or a body. An operator holding the database could be trusted to
- * name a tenant; a browser cannot (Sprint 9.11). The creator of a new
+ * name a tenant; a browser cannot. The creator of a new
  * organization is read from the verified token for the same reason — a body
  * field would let whoever holds any account create an organization owned by
  * somebody else.

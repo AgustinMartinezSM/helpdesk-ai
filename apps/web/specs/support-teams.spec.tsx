@@ -64,7 +64,7 @@ const IT_TEAM = {
 };
 
 /**
- * A candidate, not a directory row (Sprint 9.14): id, name and email, and
+ * A candidate, not a directory row: id, name and email, and
  * deliberately no role, status or phone — the desk manager who staffs a team
  * holds `people.read_assignable` and cannot read those.
  */

@@ -222,7 +222,7 @@ describe('Auth HTTP API (fakes, no database)', () => {
 });
 
 /**
- * The token exchange over HTTP (Sprint 10.6, ADR 0025).
+ * The token exchange over HTTP (ADR 0025).
  *
  * The resolver here ANSWERS, unlike the suite above, which overrides it with
  * one that reports belongs-nowhere. Both override it: since Sprint 10.8 the

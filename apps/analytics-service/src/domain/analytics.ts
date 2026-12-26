@@ -22,7 +22,7 @@ export interface TicketSnapshot {
 }
 
 /**
- * One row per MEMBERSHIP EDGE — not per account (Sprint 10.7, ADR 0026).
+ * One row per MEMBERSHIP EDGE — not per account (ADR 0026).
  *
  * Kept minimal on purpose: the dashboard only ever counts these, so the
  * projection stores exactly what the scoped count needs. What it does NOT

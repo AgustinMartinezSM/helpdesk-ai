@@ -1,6 +1,6 @@
 /**
  * The role-template vocabulary: the stable keys a membership can carry, and
- * the scope each one lives at (Sprint 9.14).
+ * the scope each one lives at.
  *
  * This file owns the KEYS and their SCOPE. It does not own the mapping from a
  * template to permissions — that is the evaluator, and ADR 0013 puts it in

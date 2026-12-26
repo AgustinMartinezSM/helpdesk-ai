@@ -4,7 +4,7 @@ import type { RoleTemplate } from './membership';
  * An invitation is a redeemable offer of membership, not a credential for an
  * account. It opens no session, cannot be presented at login, and grants
  * nothing on its own: redeeming it requires being authenticated as the
- * addressed person (Sprint 9.8, D6). The person's own password is created by
+ * addressed person. The person's own password is created by
  * them, through registration, and the issuing admin never sees it — which is
  * how this avoids the permanent shared password ADR 0016 forbids.
  */
@@ -34,7 +34,7 @@ export interface Invitation {
   readonly codeHash: string;
   readonly invitedByUserId: string;
   /**
-   * Where this person will work, carried from a CSV import (Sprint 9.15) and
+   * Where this person will work, carried from a CSV import and
    * applied at redemption in the same transaction that inserts the membership.
    *
    * Null for every invitation issued from the single-invitation form, and null

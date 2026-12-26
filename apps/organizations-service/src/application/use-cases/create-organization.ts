@@ -76,7 +76,7 @@ export class CreateOrganizationUseCase {
     input: CreateOrganizationInput,
   ): Promise<CreatedOrganization> {
     const now = this.clock.now();
-    // The same normaliser renaming uses (Sprint 10.5). It was a bare trim()
+    // The same normaliser renaming uses. It was a bare trim()
     // while this was the only path that wrote the column; a second writer is
     // what made "what a name IS" worth having one answer to.
     const name = normalizeOrganizationName(input.name);
@@ -129,7 +129,7 @@ export class CreateOrganizationUseCase {
    * Collisions are resolved SILENTLY. Reporting one would answer "does an
    * organization by this name already exist?" to anybody holding an account,
    * across tenants — and the invitation preview is meant to be the only
-   * public place an organization's name is exposed (Sprint 9.9).
+   * public place an organization's name is exposed.
    *
    * The loop is bounded and the fallback is a full random suffix rather than
    * an error: failing to create an organization because six names were taken

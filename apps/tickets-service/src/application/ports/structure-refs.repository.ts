@@ -82,7 +82,7 @@ export interface BranchRefRepository {
   /** Active branches of the organization, ordered by name for the picker. */
   listActive(organizationId: string): Promise<BranchRef[]>;
   /**
-   * The row by id ALONE, whatever its organization or status (Sprint 9.16).
+   * The row by id ALONE, whatever its organization or status.
    *
    * Every other read here is scoped, deliberately, so a foreign row and a
    * missing one are indistinguishable. This one is not, and it is not an
@@ -115,7 +115,7 @@ export interface StationRefRepository {
   /** Active stations of the branch, ordered by name for the picker. */
   listActive(organizationId: string, branchId: string): Promise<StationRef[]>;
   /**
-   * The row by id ALONE, whatever its organization or status (Sprint 9.16).
+   * The row by id ALONE, whatever its organization or status.
    *
    * Every other read here is scoped, deliberately, so a foreign row and a
    * missing one are indistinguishable. This one is not, and it is not an
@@ -135,7 +135,7 @@ export interface StationRefRepository {
 export const TEAM_REF_REPOSITORY = Symbol('TEAM_REF_REPOSITORY');
 
 /**
- * Local projection of a support team (Sprint 9.12, ADR 0022) — the group that
+ * Local projection of a support team (ADR 0022) — the group that
  * RESOLVES a ticket, never the requester's department.
  *
  * `branchIds` is the team's reach, and AN EMPTY ARRAY MEANS
@@ -186,7 +186,7 @@ export interface TeamRefRepository {
   /** Active teams of the organization, ordered by name for the picker. */
   listActive(organizationId: string): Promise<TeamRef[]>;
   /**
-   * The row by id ALONE, whatever its organization or status (Sprint 9.16).
+   * The row by id ALONE, whatever its organization or status.
    *
    * Every other read here is scoped, deliberately, so a foreign row and a
    * missing one are indistinguishable. This one is not, and it is not an

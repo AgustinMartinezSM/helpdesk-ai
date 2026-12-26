@@ -40,7 +40,7 @@ export const TEST_ORGANIZATION = '00000000-0000-4000-8000-000000000001';
 export const OTHER_ORGANIZATION = '00000000-0000-4000-8000-0000000000ff';
 
 /**
- * The branch matrix (Sprint 9.5). Fixed, obviously synthetic ids for the
+ * The branch matrix. Fixed, obviously synthetic ids for the
  * OTHER_ORGANIZATION reason: an isolation failure should print values a
  * human can tell apart at a glance.
  */

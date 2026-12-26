@@ -139,7 +139,7 @@ export class FakeMembershipResolver implements MembershipResolver {
       | { kind: 'none' }
       | { kind: 'fails'; error: Error },
     /**
-     * Memberships this fake will honour when asked for BY ID (Sprint 10.6).
+     * Memberships this fake will honour when asked for BY ID.
      * Anything else answers null, which is how the real resolver reports an
      * organization the person cannot act in — so a use case that stopped
      * checking would fail here rather than pass against a doll that hands out

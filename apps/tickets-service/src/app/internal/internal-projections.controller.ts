@@ -15,7 +15,7 @@ import {
 import { InternalServiceGuard } from './internal-service.guard';
 
 /**
- * Projection health and repair, for an operator (Sprint 9.16).
+ * Projection health and repair, for an operator.
  *
  * **This is a write path behind the service credential, and Sprints 9.10 and
  * 9.11 deleted exactly that shape for memberships and structure. It is a

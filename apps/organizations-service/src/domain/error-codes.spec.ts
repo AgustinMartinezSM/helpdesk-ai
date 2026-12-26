@@ -4,7 +4,7 @@ import * as errors from './errors';
 import { OrganizationDomainError } from './errors';
 
 /**
- * Every domain error names its failure with a stable code (Sprint 10.9).
+ * Every domain error names its failure with a stable code.
  *
  * The compiler already does the heavy lifting — `code` is abstract on the base
  * class, so a new error class that forgets one does not build. What it cannot

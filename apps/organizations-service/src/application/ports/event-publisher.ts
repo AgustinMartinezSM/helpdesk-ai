@@ -63,7 +63,7 @@ export interface OwnershipTransfer {
 }
 
 /**
- * Outbound events about the organization itself (Sprint 10.5, ADR 0024).
+ * Outbound events about the organization itself (ADR 0024).
  *
  * Their only consumer is the audit trail, and that is enough of one — the same
  * standing `people.import.completed.v1` has. What would not be enough is
@@ -109,7 +109,7 @@ export interface StructureEventPublisher {
 }
 
 /**
- * Support team events (Sprint 9.12, ADR 0022). Best-effort after the commit,
+ * Support team events (ADR 0022). Best-effort after the commit,
  * born tenant-carrying.
  *
  * Team MEMBERSHIP publishes nothing: it reaches tickets-service through the
@@ -130,7 +130,7 @@ export interface SupportTeamEventPublisher {
 }
 
 /**
- * Outbound invitation events (Sprint 9.8). Best-effort after the commit and
+ * Outbound invitation events. Best-effort after the commit and
  * born tenant-carrying like the rest.
  *
  * Every method takes the acting person's id: attribution is the point of

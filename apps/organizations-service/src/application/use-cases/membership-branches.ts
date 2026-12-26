@@ -20,7 +20,7 @@ import type {
 
 /**
  * Which branches a membership covers — the edge `tickets.read_branch` reads
- * through the `br` claim (Sprint 9.5, D2).
+ * through the `br` claim.
  *
  * Until Sprint 9.10 this was a PUT and a DELETE on the internal operator
  * surface, one request per branch, authenticated by a shared process

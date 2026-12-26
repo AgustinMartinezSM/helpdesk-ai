@@ -10,7 +10,7 @@
  * this product puts the short one there because the URL is read by people.
  *
  * es-AR is the product's primary language (Sprint 10.1's owner decision,
- * recorded in docs/architecture/brand-strategy.md), which is why it is the
+ * recorded in docs/architecture/design.md), which is why it is the
  * default rather than English.
  *
  * NO IMPORTS. This module is read by the proxy (Node runtime), by server

@@ -1,7 +1,4 @@
-/*
- * Preflight reset (Tailwind-style, kept from the original scaffold),
- * followed by the Sprint 7.5 design tokens and base styles.
- */
+/* Reset, then tokens, then base styles. */
 
 html {
   -webkit-text-size-adjust: 100%;
@@ -73,28 +70,10 @@ svg {
 /* ---------------------------------------------------------------- tokens */
 
 /*
- * THE SYSTEM IN ONE LINE: ink acts, yellow marks, chroma states.
+ * Ink acts, yellow marks, colour states (docs/architecture/design.md).
  *
- * Three colour families, three jobs, no overlap (docs/architecture/brand-strategy.md):
- *
- *   ACTION  is achromatic — near-black on light, near-white on dark. Buttons,
- *           links, focus. It collides with nothing, which is the point: the
- *           status palette already spends blue, amber, green and red, so a
- *           chromatic action colour has to squeeze in beside a state. Indigo
- *           did, next to the open-blue, until Sprint 10.1.
- *   BRAND   is #ffee8c and only #ffee8c, identical in both themes — which is
- *           what lets one mark, one launcher and one set of markers serve
- *           both. It marks identity, emphasis, orientation and selection. It
- *           never carries text and never carries information alone.
- *   STATUS  is the only family allowed to MEAN something: informational,
- *           success, warning, danger, and the ticket status/priority scales
- *           that are their domain-specific application.
- *
- * Every ratio in the comments below was measured with the WCAG 2.x
- * relative-luminance formula against the real adjacent surface, not against
- * --bg. Sprint 10.0 got that wrong once and it is the mistake worth not
- * repeating: a token that passes on the page background can still fail on
- * the sunken band a control actually sits on.
+ * Ratios are WCAG 2.x, measured against the surface next to the token, which
+ * is not always --bg. specs/design-tokens.spec.tsx checks them on every run.
  */
 
 :root {
@@ -278,36 +257,9 @@ svg {
   --display-md: clamp(1.75rem, 3vw, 2.25rem);
 
   /*
-   * Public section surfaces, tuned in L* (perceptual lightness) rather than
-   * in WCAG contrast ratio, which compresses uselessly near both extremes.
-   *
-   * MEASURE AGAINST THE NEIGHBOUR, NOT AGAINST --bg. Sprint 10.0's first
-   * re-tune checked every band against the page background, passed, and put
-   * sunken and tinted 0.79 L* apart — below the 1.7 that Sprint 7.6 already
-   * proved imperceptible. Those two ARE adjacent, because .technical renders
-   * on --surface-sunken and the landing orders its sections
-   * raised → sunken → raised → technical → tinted.
-   *
+   * Section bands, told apart by lightness (L*):
    *   base 97.9 · raised 100 · sunken 92.6 · tinted 95.8
-   *
-   * MEASURE EVERY ADJACENCY THE PAGE PRODUCES, not the ones you expected.
-   * A first version of this set checked raised↔sunken and sunken↔tinted,
-   * passed, and shipped a sunken↔base pair 2.1 apart — because the landing
-   * puts a default-tone section between the sunken one and the next raised
-   * one, and "default" is the page background. The browser found it; the
-   * unit test did not, because the unit test tested my assumption about the
-   * order rather than the order.
-   *
-   *   raised↔sunken 7.4 · sunken↔base 5.3 · sunken↔tinted 3.1
-   *
-   * ONE boundary per theme is carried by the --section-border hairline
-   * rather than by lightness, and it is worth naming rather than hiding:
-   * base↔raised in light (2.1, and it cannot be more while both sit near
-   * white), and base↔sunken in dark (2.0, at the floor of the scale). The
-   * hairline is doing real work at exactly those two joins.
-   *
-   * Note that tinted sits ABOVE sunken rather than below it. Below, it ran
-   * out of room before muted text ran out of contrast.
+   * base↔raised is only 2.1 apart, so --section-border carries that edge.
    */
   --surface-raised: #ffffff;
   --surface-sunken: #eceae1;
@@ -315,37 +267,14 @@ svg {
   --section-border: color-mix(in srgb, #1a1a17 12%, transparent);
   --grid-line: color-mix(in srgb, #1a1a17 5%, transparent);
 
-  /*
-   * An always-dark contained region — the final CTA panel. It is not a
-   * theme; it is a surface that happens to be dark in both themes, so it
-   * re-declares the tokens whose meaning depends on lightness. See the
-   * [data-surface='inverted'] block below, which is how any such region
-   * gets them now instead of rebinding by hand.
-   */
+  /* A panel that is dark in both themes. See [data-surface='inverted']. */
   --surface-cta: #16161a;
   --surface-cta-text: #faf9f5;
-
-  /*
-   * The --accent* aliases are GONE as of Sprint 10.2, and the two-step is
-   * worth recording because it is the shape a token rename should take.
-   *
-   * Step one (10.1): redefine the old names in terms of the new ones. All 73
-   * call sites kept working, the product looked right immediately, and the
-   * migration stopped being urgent.
-   * Step two (10.2): move the call sites, one at a time, to the token that
-   * owns each JOB — and that is where the value was. The same --accent was
-   * doing four different things: an action, a focus ring, an identity chip,
-   * and a colour some elements had only because a colour was there. A
-   * find-and-replace would have made all four the same thing forever.
-   */
 }
 
 /*
- * Any region that is dark regardless of theme declares itself inverted and
- * inherits a coherent set rather than rebinding four tokens by hand. Before
- * Sprint 10.1 the CTA panel did exactly that, with a comment recording that
- * the inherited focus ring measured 2.87:1 inside it — the kind of defect
- * that only shows up when somebody tabs into a button nobody tabs into.
+ * A region that is dark in both themes. It brings its own tokens, so text,
+ * borders and the focus ring stay readable inside it.
  */
 [data-surface='inverted'] {
   color-scheme: dark;
@@ -452,19 +381,8 @@ svg {
   --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.5), 0 10px 28px rgb(0 0 0 / 0.45);
 
   /*
-   * Dark is the EASY case for banding, not the hard one, and Sprint 10.0's
-   * strategy document had that backwards until the measurements corrected
-   * it. Near black the scale compresses, so --surface-raised and
-   * --surface-tinted are lifted well clear of it rather than kept inside:
-   *
-   *   base 3.3 · raised 8.3 · sunken 1.4 · tinted 11.4
-   *   base↔raised 5.0 · raised↔sunken 7.0 · sunken↔tinted 10.0 — the
-   *   largest separations in the system.
-   *
-   * The one exception is base↔sunken at 2.0: both live at the floor, where
-   * the scale has nothing left to give. The hairline carries that join, and
-   * the light theme has exactly one of its own (base↔raised). Everywhere
-   * else the hairline reinforces a delta rather than replacing it.
+   * base 3.3 · raised 8.3 · sunken 1.4 · tinted 11.4. base↔sunken is only 2.0
+   * apart, so --section-border carries that edge.
    */
   --surface-raised: #1a1814;
   --surface-sunken: #050505;
@@ -497,13 +415,7 @@ h3 {
   letter-spacing: -0.02em;
 }
 
-/*
- * The ring reads from --focus-ring, which inverts with the surface: ink on
- * light, paper on dark, paper again inside [data-surface='inverted']. The
- * offset is what makes the inversion sufficient — the ring lands on the
- * background rather than on the control it outlines, so it never has to
- * contrast with a fill it sits on top of.
- */
+/* The offset puts the ring on the background, not on the control. */
 :focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
@@ -519,16 +431,7 @@ h3 {
   color: var(--text);
 }
 
-/*
- * With an achromatic action colour an inline link cannot be told apart by
- * colour, so it is told apart by an underline — always, and with one offset
- * rather than the two that had drifted apart across pages. This is a gain
- * rather than a cost: the system already refuses to convey ticket status by
- * colour alone, and this extends the same rule to interaction.
- *
- * Navigation, buttons and cards are not inline links and are exempt: they
- * are told apart by position, fill and shape.
- */
+/* Ink links look like text, so the underline is what marks them. */
 .prose-link,
 p > a:not([class]),
 li > a:not([class]) {
@@ -552,26 +455,8 @@ li > a:not([class]) {
 }
 
 /*
- * Suppress every transition while the theme is being swapped (Sprint 10.8).
- *
- * NOT a polish rule. A `transition` on `color` whose value comes from a theme
- * token NEVER LANDS on the new value when the token changes: the element keeps
- * the PREVIOUS theme's colour indefinitely — measured at three seconds, and it
- * snaps to the correct colour the instant the transition is removed. Ten rules
- * across the app shell, the public nav, the public footer, Helpi, the landing
- * page, the ticket detail and the theme button itself transition `color`, so
- * pressing the theme control left the primary navigation painted in the other
- * theme's ink: `#a8a49a` on a near-white page is 2.36:1, against the 4.5:1
- * this system holds itself to.
- *
- * Found by pressing the toggle in a browser and measuring the RENDERED page.
- * No spec could have seen it — the stylesheets are correct, the tokens are
- * correct, and the computed value is wrong only after a runtime swap.
- *
- * The rule is scoped to the swap rather than deleting the transitions, because
- * those exist for hover and focus, where they are doing their job. It is
- * OUTSIDE the reduced-motion block below on purpose: this is not motion
- * design, it is a correctness guard, and it has to apply to everybody.
+ * No transitions while the theme changes. A transition on a colour that comes
+ * from a token can stay on the previous theme's value.
  */
 [data-theme-switching] *,
 [data-theme-switching] *::before,

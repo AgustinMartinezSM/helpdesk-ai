@@ -25,7 +25,7 @@ export function ThemeToggle() {
     const root = document.documentElement;
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
     /*
-     * Transitions off for the duration of the swap (Sprint 10.8), which is a
+     * Transitions off for the duration of the swap, which is a
      * CORRECTNESS guard and not a polish one. A `transition` on `color` bound
      * to a theme token never lands on the new value: the element keeps the
      * previous theme's colour indefinitely, so pressing this very button left

@@ -236,7 +236,7 @@ export class GetSupportTeamUseCase {
     return {
       team,
       // Translated to userId in one query, the same shape the station's
-      // responsible person uses (Sprint 9.11, D3).
+      // responsible person uses.
       memberUserIds: members.map((membership) => membership.userId),
       branchIds,
     };

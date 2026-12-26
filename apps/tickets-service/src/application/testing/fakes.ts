@@ -342,7 +342,7 @@ export class FixedClock implements Clock {
 }
 
 /**
- * The support team projection (Sprint 9.12, ADR 0022), with the same LWW
+ * The support team projection (ADR 0022), with the same LWW
  * guard the real one runs in SQL — a stale replay must lose here too, or a
  * consumer bug would pass its tests.
  */

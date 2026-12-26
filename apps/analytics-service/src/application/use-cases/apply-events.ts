@@ -72,7 +72,7 @@ export class ApplyMembershipCreatedUseCase {
 
 /**
  * Records that somebody's membership changed status — which is how the
- * headcount goes DOWN (Sprint 10.8).
+ * headcount goes DOWN.
  *
  * Nothing consumed this contract here until now, so `totalUsers` counted
  * everybody who had ever joined and no event could lower it.

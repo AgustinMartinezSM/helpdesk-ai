@@ -216,7 +216,7 @@ export const aiSuggestionCreatedV2 = defineEvent(
 //
 // roleTemplate and status are min-1 strings, not enums, on purpose: the
 // role-template vocabulary is still an open question (see the pending
-// decisions in docs/handoffs/CURRENT-HANDOFF.md), and freezing today's
+// decisions in docs/history/handoff.md), and freezing today's
 // provisional names into a contract enum would turn settling it into a
 // breaking contract change.
 // ---------------------------------------------------------------------------
@@ -351,7 +351,7 @@ export const stationUpdatedV1 = defineEvent(
 );
 
 /**
- * Support team events (Sprint 9.12, ADR 0022).
+ * Support team events (ADR 0022).
  *
  * A support team is the operational group that resolves a ticket, and it is
  * ORGANIZATION-owned — not branch-owned, which is what lets one central team
@@ -390,7 +390,7 @@ export const supportTeamUpdatedV1 = defineEvent(
  *
  * An EMPTY array is meaningful and is the organization-wide case — it does
  * not mean "no change". A consumer replaces what it holds, which is the same
- * converging shape the membership branch editor uses (Sprint 9.10, D8) and
+ * converging shape the membership branch editor uses and
  * the only one that survives a lost event without drifting.
  */
 export const supportTeamScopeChangedV1 = defineEvent(
@@ -404,7 +404,7 @@ export const supportTeamScopeChangedV1 = defineEvent(
 );
 
 // ---------------------------------------------------------------------------
-// Organization events (Sprint 10.5, ADR 0024). Born tenant-carrying, like
+// Organization events (ADR 0024). Born tenant-carrying, like
 // every contract above them: an organization IS the tenant, so the envelope
 // organizationId is required on the publish path and the payload states the
 // same fact for consumers holding this schema.
@@ -485,7 +485,7 @@ export const profileUpdatedV1 = defineEvent(
 );
 
 // ---------------------------------------------------------------------------
-// Invitation events (Sprint 9.8). Born tenant-carrying, like the membership
+// Invitation events. Born tenant-carrying, like the membership
 // and structure contracts: an invitation exists only inside an organization,
 // so the envelope organizationId is required on the publish path and the
 // payload states the same fact for consumers that already hold this schema.
@@ -516,7 +516,7 @@ export const invitationIssuedV1 = defineEvent(
 );
 
 /**
- * A bulk import finished (Sprint 9.15).
+ * A bulk import finished.
  *
  * COUNTS ONLY. Every invitation the import created already published
  * `invitation.issued.v1`, so who was invited is attributable without this;

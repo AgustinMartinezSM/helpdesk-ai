@@ -22,11 +22,9 @@ const EN = flatten(enUS);
 const ES = flatten(esAR);
 
 /**
- * The machinery that keeps two languages in step (Sprint 10.9).
+ * The machinery that keeps two languages in step.
  *
- * `brand-strategy.md` said the product would stay English "until the
- * machinery exists to keep two languages in step". Most of that machinery is
- * the COMPILER: `esAR` is annotated `ProductDictionary`, which is derived from
+ * Most of it is the COMPILER: `esAR` is annotated `ProductDictionary`, which is derived from
  * `typeof enUS`, so a missing key fails the build and an invented key fails as
  * an excess property. This suite covers what types cannot — that the strings
  * are actually different, actually Spanish, and written in the one voice the

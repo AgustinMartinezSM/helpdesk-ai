@@ -71,7 +71,7 @@ export interface ApplyMembershipStatusChanged {
 }
 
 /**
- * The membership edge set, projected for counting (Sprint 10.7, ADR 0026;
+ * The membership edge set, projected for counting (ADR 0026;
  * status added in 10.8).
  *
  * There is no `applyRegistered` any more, and its absence is the decision.

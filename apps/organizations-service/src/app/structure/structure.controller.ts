@@ -87,7 +87,7 @@ interface BranchStructureResponse {
 }
 
 /**
- * Organization setup: branches and what is inside them (Sprint 9.11).
+ * Organization setup: branches and what is inside them.
  *
  * This replaces `InternalOrganizationStructureController`, which did the same
  * work behind `INTERNAL_SERVICE_TOKEN` with the tenant as a path parameter.
@@ -97,7 +97,7 @@ interface BranchStructureResponse {
  * comes from the token and appears in no route.
  *
  * `organizations/branches` already existed as a read for the People screen's
- * branch editor (Sprint 9.10); the listing below is that same route, and the
+ * branch editor; the listing below is that same route, and the
  * writes joined it rather than starting a second prefix for the same nouns.
  */
 @ApiTags('structure')

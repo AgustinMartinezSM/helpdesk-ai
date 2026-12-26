@@ -28,8 +28,7 @@ export const PERMISSIONS = {
   /** The people directory. Listing profiles, not managing them. */
   PEOPLE_READ: 'people.read',
   /**
-   * Naming candidates for something — today, who may be put in a support team
-   * (Sprint 9.14).
+   * Naming candidates for something — today, who may be put in a support team.
    *
    * Strictly narrower than PEOPLE_READ and introduced because the alternative
    * was worse: Sprint 9.13 gave `service_desk_manager` the full directory so
@@ -65,7 +64,7 @@ export const PERMISSIONS = {
    */
   PEOPLE_INVITE: 'people.invite',
   /**
-   * Bringing people in from a file, in bulk (Sprint 9.15).
+   * Bringing people in from a file, in bulk.
    *
    * Separate from `people.invite` because the matrix separates them, and
    * because the acts differ in blast radius rather than in kind: one wrong

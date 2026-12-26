@@ -80,7 +80,7 @@ export interface MembershipRepository {
   /**
    * Several memberships by id, scoped the same way. Exists so the station
    * listing can turn the `responsible_membership_id` column into the `userId`
-   * the public surface speaks (Sprint 9.11, D3) in one query rather than one
+   * the public surface speaks in one query rather than one
    * per station.
    */
   listByOrganizationAndIds(

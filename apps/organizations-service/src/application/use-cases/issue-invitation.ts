@@ -117,7 +117,7 @@ export class IssueInvitationUseCase {
       codeHash: hashInvitationSecret(secret),
       invitedByUserId: actor.id,
       // Null from this path, always. A placement arrives on an invitation only
-      // through a CSV import (Sprint 9.15), which knows a branch and a
+      // through a CSV import, which knows a branch and a
       // department to put there; this form asks for neither, and inventing a
       // default would place people somewhere nobody chose.
       branchId: null,

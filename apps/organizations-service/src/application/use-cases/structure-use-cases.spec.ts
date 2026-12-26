@@ -58,7 +58,7 @@ function admin(): Actor {
 
 /**
  * The same token, for another organization. Structure writes take the tenant
- * from the actor now (Sprint 9.11), so a cross-tenant test changes WHO is
+ * from the actor now, so a cross-tenant test changes WHO is
  * asking rather than which id they pass.
  */
 function adminOf(organizationId: string): Actor {

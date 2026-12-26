@@ -40,7 +40,7 @@ model TicketSnapshot {
   @@map("ticket_snapshots")
 }
 
-/// One row per MEMBERSHIP EDGE, not per person (Sprint 10.7, ADR 0026).
+/// One row per MEMBERSHIP EDGE, not per person (ADR 0026).
 ///
 /// It was keyed on user_id alone until then, with a nullable tenant that a
 /// registration inserted and the first membership stamped. That made the
@@ -65,7 +65,7 @@ model UserSnapshot {
   /// stopped being true the moment a person could have several.
   joinedAt DateTime @map("joined_at") @db.Timestamptz(3)
 
-  /// Membership status as last projected (Sprint 10.8). A free string, never
+  /// Membership status as last projected. A free string, never
   /// an enum, for the reason the contracts give: the vocabulary is unfrozen,
   /// so freezing it here would turn settling it into a migration. The count
   /// asks for 'active' and anything else simply does not count, which is what

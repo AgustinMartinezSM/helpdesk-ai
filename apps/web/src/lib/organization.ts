@@ -107,7 +107,7 @@ export interface SelectableOrganization {
 }
 
 /**
- * The organizations the signed-in person can act in (Sprint 10.6).
+ * The organizations the signed-in person can act in.
  *
  * Keyless upstream and answered from their own memberships, so it works in the
  * state it exists for — including with no organization at all, where it

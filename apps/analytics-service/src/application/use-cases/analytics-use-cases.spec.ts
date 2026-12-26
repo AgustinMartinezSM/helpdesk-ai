@@ -272,7 +272,7 @@ describe('user snapshot projection', () => {
 });
 
 /**
- * The headcount moves in both directions (Sprint 10.8).
+ * The headcount moves in both directions.
  *
  * Until this sprint the projection consumed membership.created.v1 and nothing
  * else, so `totalUsers` counted everybody who had ever joined and no event

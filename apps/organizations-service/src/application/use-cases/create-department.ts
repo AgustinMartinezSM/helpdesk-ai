@@ -18,12 +18,11 @@ export interface CreateDepartmentInput {
 
 /**
  * Adds a department under a branch. Rows and memberships exist per
- * ADR 0016's shape, but nothing keys on them yet — routing will
- * (Sprint 9.12).
+ * ADR 0016's shape, but nothing keys on them yet — routing will.
  *
  * Gated on `branches.update` rather than a key of its own: a department is
  * not a scope, it is the contents of one, and the approved matrix has no row
- * for it (Sprint 9.11, D1).
+ * for it.
  *
  * NO event, deliberately: no consumer exists, and a contract nobody reads
  * is a promise nobody keeps. When routing needs departments, that sprint

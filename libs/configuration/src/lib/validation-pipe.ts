@@ -11,7 +11,7 @@ import type { ValidationError } from '@nestjs/common';
  * made when exporting a guard from the root would have dragged NestJS into the
  * browser bundle.
  *
- * WHY IT EXISTS AT ALL (Sprint 10.9). 219 of the 221 `class-validator`
+ * WHY IT EXISTS AT ALL. 219 of the 221 `class-validator`
  * decorators in this repository rely on the library's hard-coded English
  * defaults — "email must be an email" — and class-validator 0.15.1 has no
  * locale mechanism of any kind. So a 400 was English prose that no localized

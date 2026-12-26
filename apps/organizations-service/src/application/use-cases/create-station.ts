@@ -31,7 +31,7 @@ export interface CreateStationInput {
  * principal (ADR 0016/0017): it gets no credential and never acts.
  *
  * Gated on `branches.update`: a station is contents of a branch, not a scope
- * of its own (Sprint 9.11, D1).
+ * of its own.
  *
  * The responsible person is named by `userId` and resolved to a membership of
  * the caller's organization. Sprint 9.11 changed that identifier: the column

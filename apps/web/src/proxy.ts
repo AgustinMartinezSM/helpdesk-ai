@@ -8,7 +8,7 @@ import {
 } from './lib/locale';
 
 /**
- * Puts a language on every path that does not have one (Sprint 10.9).
+ * Puts a language on every path that does not have one.
  *
  * It is `proxy.ts`, not `middleware.ts`: the filename was renamed in Next
  * 16.0.0 ("The `middleware` filename is deprecated, and has been renamed to

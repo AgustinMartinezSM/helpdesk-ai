@@ -1,13 +1,11 @@
 import type { ProductDictionary } from './en-US';
 
 /**
- * The product in es-AR, the primary language (Sprint 10.1's owner decision).
+ * The product in es-AR, the primary language.
  *
  * TYPED, NOT DUCK-TYPED: annotating it `ProductDictionary` makes a missing key
  * a compile error and an invented key an excess-property error, so the two
- * languages cannot drift without the build saying so. That is the machinery
- * `brand-strategy.md` meant when it said the product waits "until the
- * machinery exists to keep two languages in step".
+ * languages cannot drift without the build saying so.
  *
  * VOSEO, NOT TUTEO — "iniciá", never "inicia". Helpi has spoken this way since
  * Sprint 10.1 and its spec enforces it; a second voice in the same product

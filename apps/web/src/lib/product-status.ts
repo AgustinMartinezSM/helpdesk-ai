@@ -19,7 +19,7 @@
  * the capability end to end without building anything first. Projection
  * recovery earns it by running unattended at every start; its on-demand half
  * is an operator procedure, and the note says so rather than implying a
- * button exists (Sprint 10.1, ADR 0009's amendment).
+ * button exists (ADR 0009's amendment).
  */
 
 export type CapabilityStatus =
@@ -410,7 +410,7 @@ export interface ProjectStatusGroup {
   items: string[];
 }
 
-/** Honest project status, kept in sync with docs/progress. */
+/** Honest project status, checked against the code. */
 export const PROJECT_STATUS: ProjectStatusGroup[] = [
   {
     title: 'Implemented',

@@ -67,7 +67,7 @@ export interface OperationalStation {
 }
 
 /**
- * Membership × branch edge. No scope qualifier column (Sprint 9.5, D3): the
+ * Membership × branch edge. No scope qualifier column: the
  * membership's role template carries the meaning of the edge.
  */
 export interface BranchMembership {

@@ -151,7 +151,7 @@ export class PrismaInvitationRepository implements InvitationRepository {
         );
       }
 
-      // The placement a CSV import put on the invitation (Sprint 9.15),
+      // The placement a CSV import put on the invitation,
       // applied HERE so it lands in the same transaction as the membership it
       // belongs to — a second write outside would be the split this service
       // exists to avoid (ADR 0019), and would leave a member placed nowhere

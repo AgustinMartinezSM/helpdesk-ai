@@ -8,10 +8,10 @@ import { permissionsForTemplate } from './permissions';
 
 /**
  * The grant ceiling: which role templates a person may hand to somebody else,
- * whether by invitation (Sprint 9.8) or by changing an existing membership
- * (Sprint 9.10). It lived in `invitation.ts` while invitations were its only
- * caller; it moved here when the second one arrived, because a membership use
- * case importing from `invitation.ts` reads like a mistake.
+ * whether by invitation or by changing an existing membership. It lived in
+ * `invitation.ts` while invitations were its only caller; it moved here when
+ * the second one arrived, because a membership use case importing from
+ * `invitation.ts` reads like a mistake.
  *
  * There are two gates, and Sprint 9.14 separated them because they answer
  * different questions:

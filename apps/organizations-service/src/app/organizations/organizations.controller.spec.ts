@@ -659,7 +659,7 @@ describe('Organization identity HTTP API (fakes, real JWT verification)', () => 
       // actually in.
       expect(foreign.body.message).not.toContain(BOOTSTRAP_ID);
       /**
-       * The CODE has to keep the same secret (Sprint 10.9). It exists so a
+       * The CODE has to keep the same secret. It exists so a
        * client can say this in its own language, which means it is as visible
        * as the prose — and two different codes here would tell a caller apart
        * "belongs to another tenant" from "no such person" while the sentences

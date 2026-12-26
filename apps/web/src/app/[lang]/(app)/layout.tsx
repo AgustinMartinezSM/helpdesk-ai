@@ -5,8 +5,8 @@ import { isLocaleSegment } from '../../../lib/locale';
 import { AppChrome } from './app-chrome';
 
 /**
- * A SERVER component whose only job is to load the language and hand it down
- * (Sprint 10.9). The shell it used to be is `AppChrome`, unchanged.
+ * A SERVER component whose only job is to load the language and hand it down.
+ * The shell it used to be is `AppChrome`, unchanged.
  *
  * The split exists because the dictionary has to be chosen where `params` is
  * available — which is the server — while the eight screens that render it are

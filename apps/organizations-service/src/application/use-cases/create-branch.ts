@@ -23,12 +23,12 @@ export interface CreateBranchInput {
 
 /**
  * Registers a branch and announces it, so tickets-service can project the
- * `branch_refs` row ticket creation validates against (Sprint 9.5, D4).
+ * `branch_refs` row ticket creation validates against.
  *
- * Gated on `branches.create`, and the organization comes from the actor
- * (Sprint 9.11). Until then this ran behind a shared process credential with
- * the tenant as a path parameter — the last category of write in the product
- * that no person could be attributed for.
+ * Gated on `branches.create`, and the organization comes from the actor. Until
+ * then this ran behind a shared process credential with the tenant as a path
+ * parameter — the last category of write in the product that no person could be
+ * attributed for.
  *
  * The organization is still looked up: `requireOrganization` proves the token
  * carries one, not that this database has ever seen it. A branch pointing at

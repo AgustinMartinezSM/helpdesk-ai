@@ -57,10 +57,10 @@ model Ticket {
   /// permanently legitimate state.
   branchId String? @map("branch_id") @db.Uuid
 
-  /// The SUPPORT TEAM that owns resolving this ticket (Sprint 9.12,
-  /// ADR 0022) — not the requester's department, which is a different
-  /// concept this column deliberately does not hold. Nullable forever: a
-  /// ticket nobody has routed is a permanently legitimate state.
+  /// The SUPPORT TEAM that owns resolving this ticket (ADR 0022) — not the
+  /// requester's department, which is a different concept this column
+  /// deliberately does not hold. Nullable forever: a ticket nobody has routed
+  /// is a permanently legitimate state.
   assignedTeamId String? @map("assigned_team_id") @db.Uuid
 
   /// Station the request came from. Context, never a principal (ADR 0016):
@@ -84,7 +84,7 @@ model Ticket {
   @@map("tickets")
 }
 
-/// Projection of organizations-service's branches (Sprint 9.5, D4). Ticket
+/// Projection of organizations-service's branches. Ticket
 /// creation is a hot path, so branch validation reads these local rows —
 /// fed by branch.created/updated.v1 — instead of asking
 /// organizations-service synchronously; ADR 0014's mutations-may-ask
@@ -160,7 +160,7 @@ model TicketHistoryEntry {
   @@map("ticket_history")
 }
 
-/// Local projection of a support team (Sprint 9.12, ADR 0022), fed by the
+/// Local projection of a support team (ADR 0022), fed by the
 /// support-team.* events. Not a domain entity: ticket creation and routing
 /// are hot paths, so validation reads these rows instead of asking
 /// organizations-service synchronously (ADR 0014).

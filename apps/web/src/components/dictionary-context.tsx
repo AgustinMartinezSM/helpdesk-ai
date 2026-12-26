@@ -5,7 +5,7 @@ import { enUS, type ProductDictionary } from '../lib/dictionaries/en-US';
 
 /**
  * Carries the product dictionary from the segment's server layout down to the
- * client screens that render it (Sprint 10.9).
+ * client screens that render it.
  *
  * The default is the English dictionary rather than `null`, and that is a
  * decision rather than laziness. A `null` default forces every consumer to

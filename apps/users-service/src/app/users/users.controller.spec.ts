@@ -120,7 +120,7 @@ describe('Users HTTP API (fakes, real JWT verification)', () => {
       },
       { subject: '55555555-5555-4555-8555-555555555555' },
     );
-    // The narrow key ALONE (Sprint 9.14): enough to name a candidate for a
+    // The narrow key ALONE: enough to name a candidate for a
     // support team, and nothing else on this controller.
     deskManagerToken = await jwt.signAsync(
       {
@@ -227,7 +227,7 @@ describe('Users HTTP API (fakes, real JWT verification)', () => {
     expect(response.body).toEqual([]);
   });
 
-  describe('membership status filter (Sprint 9.10)', () => {
+  describe('membership status filter', () => {
     async function withSuspendedColleague() {
       await project(USER_ID, 'ada@example.com');
       await project(AGENT_ID, 'agent@example.com');
@@ -317,7 +317,7 @@ describe('Users HTTP API (fakes, real JWT verification)', () => {
    * filter — the lesson Sprint 9.13 paid for twice, where a rule that was
    * correct at the use case answered 400 and 500 at the boundary.
    */
-  describe('the candidate list (Sprint 9.14)', () => {
+  describe('the candidate list', () => {
     it("wins over ':userId' — the literal route, not a malformed id", async () => {
       // If 'assignable' were captured by @Get(':userId'), the UUID pipe would
       // answer 400 here instead of the listing's 200.

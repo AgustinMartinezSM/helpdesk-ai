@@ -57,14 +57,14 @@ export class OrganizationController {
   }
 
   /*
-   * The organization itself (Sprint 10.5). Before ':branchId' and every other
+   * The organization itself. Before ':branchId' and every other
    * parameterised path below, though nothing here is parameterised today —
    * `current` is a literal segment and keeping the literal routes first is the
    * habit that stopped `teams/mine` being read as a team id.
    */
 
   /**
-   * The organizations the caller can switch to (Sprint 10.6). Before
+   * The organizations the caller can switch to. Before
    * 'current' only by declaration habit — both are literal segments.
    *
    * It lives here rather than under /session, even though the switcher uses
@@ -207,7 +207,7 @@ export class OrganizationController {
   }
 
   /*
-   * Support teams (Sprint 9.13). They sit under /organization because they
+   * Support teams. They sit under /organization because they
    * are organization-owned setup, next to branches — but a team is NOT a
    * department and none of these paths goes anywhere near one. Whose
    * department somebody works in says nothing about which tickets they

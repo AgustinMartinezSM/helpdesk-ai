@@ -11,7 +11,7 @@ export interface ResolvedMembership {
    */
   branchIds: string[];
   /**
-   * Support team ids the membership ACTIVELY belongs to (Sprint 9.12).
+   * Support team ids the membership ACTIVELY belongs to.
    * Same always-present shape as branchIds; archived teams are already
    * excluded upstream, because the claim grants visibility.
    */
@@ -29,7 +29,7 @@ export interface ResolvedMembership {
  * organizations-service existed is in that state until the backfill runs.
  * It is not an error, and it must be distinguishable from one.
  *
- * `organizationId` ASKS for a particular one (Sprint 10.6, ADR 0025). It is
+ * `organizationId` ASKS for a particular one (ADR 0025). It is
  * validated upstream against the caller's stored membership and is honoured
  * only if they actively belong to an active organization by that id —
  * otherwise the answer is the same `null`. That collapsing is deliberate: this

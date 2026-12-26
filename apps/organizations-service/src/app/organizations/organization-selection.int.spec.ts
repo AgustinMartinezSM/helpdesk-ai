@@ -1,6 +1,5 @@
 /**
- * Choosing an organization, against a REAL PostgreSQL database (Sprint 10.6,
- * ADR 0025).
+ * Choosing an organization, against a REAL PostgreSQL database (ADR 0025).
  *
  * The unit suite covers the rules with fakes and the controller suite covers
  * the HTTP contract. What only a real database can show is the part they take

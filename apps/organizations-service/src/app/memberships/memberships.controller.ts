@@ -59,7 +59,7 @@ interface MembershipBranchesResponse {
 }
 
 /**
- * Member administration (Sprint 9.10, ADR 0021).
+ * Member administration (ADR 0021).
  *
  * These four routes replace the interim operator endpoints that used to do
  * the same work behind `INTERNAL_SERVICE_TOKEN`. That surface was written

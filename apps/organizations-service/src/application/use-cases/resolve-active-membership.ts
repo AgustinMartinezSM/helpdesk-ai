@@ -26,7 +26,7 @@ export interface ResolvedMembership {
   membershipVersion: number;
   /**
    * Branch ids this membership covers, minted as the `br` claim next to
-   * `perms` (Sprint 9.5, D2). Always present, possibly empty — auth-service
+   * `perms`. Always present, possibly empty — auth-service
    * parses exactly this name and shape, so both are FROZEN.
    *
    * Archived branches are INCLUDED: a manager keeps seeing the history of a
@@ -36,7 +36,7 @@ export interface ResolvedMembership {
   branchIds: string[];
   /**
    * Support team ids this membership ACTIVELY belongs to, minted as the `tm`
-   * claim (Sprint 9.12, ADR 0022). Always present, possibly empty — same
+   * claim (ADR 0022). Always present, possibly empty — same
    * frozen shape as `branchIds` for the same reason.
    *
    * Archived teams are EXCLUDED, which is the one place this differs from

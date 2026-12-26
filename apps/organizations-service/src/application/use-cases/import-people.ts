@@ -119,7 +119,7 @@ function sameName(a: string, b: string): boolean {
 }
 
 /**
- * Bringing a spreadsheet of people into an organization (Sprint 9.15).
+ * Bringing a spreadsheet of people into an organization.
  *
  * **It issues invitations. It creates no accounts** — ADR 0016 settled that a
  * placeholder password hash is a shared password by another name, so the
@@ -284,7 +284,7 @@ export class ImportPeopleUseCase {
     }
 
     // The role, through the SAME two functions the invite form and the role
-    // editor use (Sprint 9.14). `owner` fails the first by constant, and a
+    // editor use. `owner` fails the first by constant, and a
     // platform-scoped template would fail it by scope; this file has no list
     // of its own and must never grow one.
     const roleTemplate = (row.role ?? 'requester').trim().toLowerCase();

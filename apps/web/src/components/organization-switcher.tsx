@@ -11,8 +11,7 @@ import {
 import styles from './app-shell.module.css';
 
 /**
- * Which organization you are working in, and how to change it (Sprint 10.6,
- * ADR 0025).
+ * Which organization you are working in, and how to change it (ADR 0025).
  *
  * IT RENDERS NOTHING FOR ALMOST EVERYBODY, and that is the point. Somebody who
  * belongs to one organization has no choice to make, so showing them a picker

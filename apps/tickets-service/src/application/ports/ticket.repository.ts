@@ -54,7 +54,7 @@ export interface TicketListFilter {
   /** Exact team narrowing for the org-wide read, like branchId. */
   assignedTeamId?: string;
   /**
-   * The team-visibility predicate for `tickets.read_team` (Sprint 9.12):
+   * The team-visibility predicate for `tickets.read_team`:
    * rows assigned to one of `teamIds` OR requested by `requesterId`. One
    * field for the same reason branchScope is one — either half alone means
    * something narrower or wider than the rule.

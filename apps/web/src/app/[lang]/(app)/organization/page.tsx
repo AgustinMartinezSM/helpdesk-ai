@@ -149,7 +149,7 @@ export default function OrganizationPage() {
       return;
     }
     try {
-      // The candidate list, not the directory (Sprint 9.14). Active members
+      // The candidate list, not the directory. Active members
       // only — a suspended colleague must not be offered as somebody who
       // resolves tickets — and no role, status or phone, because a picker has
       // no use for them and a desk manager has no key for them.
