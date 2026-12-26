@@ -45,6 +45,7 @@ import {
 import { RouteTicketUseCase } from '../application/use-cases/route-ticket';
 import {
   AssignTicketUseCase,
+  ChangeTicketPriorityUseCase,
   ChangeTicketStatusUseCase,
 } from '../application/use-cases/ticket-lifecycle';
 import { APP_ENV, SERVICE_NAME, type TicketsServiceEnv } from '../config/env';
@@ -203,6 +204,12 @@ export class AppModule {
             events: EventPublisher,
           ) => new ChangeTicketStatusUseCase(tickets, clock, events),
           inject: [TICKET_REPOSITORY, CLOCK, EVENT_PUBLISHER],
+        },
+        {
+          provide: ChangeTicketPriorityUseCase,
+          useFactory: (tickets: TicketRepository, clock: Clock) =>
+            new ChangeTicketPriorityUseCase(tickets, clock),
+          inject: [TICKET_REPOSITORY, CLOCK],
         },
         {
           provide: AssignTicketUseCase,

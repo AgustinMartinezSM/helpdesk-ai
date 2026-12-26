@@ -26,6 +26,7 @@ import { CreateTicketUseCase } from './create-ticket';
 import { GetTicketUseCase, ListTicketsUseCase } from './ticket-queries';
 import {
   AssignTicketUseCase,
+  ChangeTicketPriorityUseCase,
   ChangeTicketStatusUseCase,
 } from './ticket-lifecycle';
 
@@ -101,6 +102,7 @@ function buildContext() {
     create: new CreateTicketUseCase(tickets, clock, events, branches, stations),
     get: new GetTicketUseCase(tickets),
     listTickets: new ListTicketsUseCase(tickets),
+    changePriority: new ChangeTicketPriorityUseCase(tickets, clock),
     changeStatus: new ChangeTicketStatusUseCase(tickets, clock, events),
     assign: new AssignTicketUseCase(tickets, clock, events, memberships),
     comment: new AddCommentUseCase(tickets, clock, events),
@@ -167,6 +169,40 @@ describe('domain event publication', () => {
       ctx.changeStatus.execute(AGENT, ticket.id, 'closed'),
     ).rejects.toBeInstanceOf(InvalidStatusTransitionError);
     expect(ctx.events.statusChanged).toHaveLength(1);
+  });
+});
+
+describe('changing the priority', () => {
+  it('is recorded once, however many times it is asked for', async () => {
+    const ctx = buildContext();
+    const ticket = await ctx.create.execute(REQUESTER, {
+      title: 'Card reader down',
+      description: 'No connection',
+    });
+    await ctx.changePriority.execute(AGENT, ticket.id, 'urgent');
+    const again = await ctx.changePriority.execute(AGENT, ticket.id, 'urgent');
+    expect(again.priority).toBe('urgent');
+
+    const { history } = await ctx.get.execute(AGENT, ticket.id);
+    expect(
+      history.filter(({ action }) => action === 'priority_changed'),
+    ).toMatchObject([{ actorId: AGENT.id, detail: 'medium -> urgent' }]);
+  });
+
+  it('is refused to the requester, and invisible to anybody else', async () => {
+    const ctx = buildContext();
+    const { id } = await ctx.create.execute(REQUESTER, {
+      title: 'Card reader down',
+      description: 'No connection',
+    });
+    await expect(
+      ctx.changePriority.execute(REQUESTER, id, 'urgent'),
+    ).rejects.toBeInstanceOf(ForbiddenTicketActionError);
+    for (const outsider of [OTHER_USER, FOREIGN_AGENT]) {
+      await expect(
+        ctx.changePriority.execute(outsider, id, 'urgent'),
+      ).rejects.toBeInstanceOf(TicketNotFoundError);
+    }
   });
 });
 

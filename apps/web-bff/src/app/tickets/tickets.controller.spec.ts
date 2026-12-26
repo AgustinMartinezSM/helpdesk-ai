@@ -90,6 +90,18 @@ describe('BFF tickets passthrough (stub gateway)', () => {
     expect(received[0].headers.authorization).toBe('Bearer user-token');
   });
 
+  it('forwards a change of priority', async () => {
+    await request(app.getHttpServer())
+      .patch('/tickets/t1/priority')
+      .send({ priority: 'high' })
+      .expect(200);
+    expect(received[0]).toMatchObject({
+      method: 'PATCH',
+      url: '/api/tickets/t1/priority',
+      body: { priority: 'high' },
+    });
+  });
+
   it('passes list query parameters through', async () => {
     nextResponse = { status: 200, body: { items: [], total: 0 } };
 

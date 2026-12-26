@@ -89,7 +89,11 @@ export interface TicketComment {
 }
 
 export type TicketAction =
-  'created' | 'status_changed' | 'assigned' | 'comment_added';
+  | 'created'
+  | 'status_changed'
+  | 'priority_changed'
+  | 'assigned'
+  | 'comment_added';
 
 export interface TicketHistoryEntry {
   readonly id: string;

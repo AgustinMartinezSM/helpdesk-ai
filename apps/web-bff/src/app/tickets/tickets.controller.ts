@@ -101,6 +101,20 @@ export class TicketsController {
     );
   }
 
+  @Patch(':id/priority')
+  changePriority(
+    @Req() req: BrowserRequest,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ): Promise<unknown> {
+    return this.forward(
+      req,
+      'PATCH',
+      `/api/tickets/${encodeURIComponent(id)}/priority`,
+      body,
+    );
+  }
+
   @Patch(':id/assignee')
   assign(
     @Req() req: BrowserRequest,

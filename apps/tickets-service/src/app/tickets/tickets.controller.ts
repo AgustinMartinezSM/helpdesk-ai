@@ -25,6 +25,7 @@ import {
 } from '../../application/use-cases/structure-pickers';
 import {
   AssignTicketUseCase,
+  ChangeTicketPriorityUseCase,
   ChangeTicketStatusUseCase,
 } from '../../application/use-cases/ticket-lifecycle';
 import {
@@ -35,6 +36,7 @@ import {
 import {
   AddCommentDto,
   AssignTicketDto,
+  ChangePriorityDto,
   ChangeStatusDto,
   CreateTicketDto,
   ListTicketsQueryDto,
@@ -90,6 +92,7 @@ export class TicketsController {
     private readonly getTicket: GetTicketUseCase,
     private readonly listTickets: ListTicketsUseCase,
     private readonly changeStatus: ChangeTicketStatusUseCase,
+    private readonly changePriority: ChangeTicketPriorityUseCase,
     private readonly routeTicket: RouteTicketUseCase,
     private readonly assignTicket: AssignTicketUseCase,
     private readonly addComment: AddCommentUseCase,
@@ -154,6 +157,16 @@ export class TicketsController {
       dto.status,
       traceIdOf(req),
     );
+  }
+
+  @Patch(':id/priority')
+  @ApiOperation({ summary: 'Correct how urgent the ticket is (staff only)' })
+  priority(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ChangePriorityDto,
+  ) {
+    return this.changePriority.execute(actorOf(req), id, dto.priority);
   }
 
   @Patch(':id/assignee')

@@ -17,6 +17,7 @@ import {
   canView,
   requireOrganizationOf,
   type Ticket,
+  type TicketPriority,
   type TicketStatus,
 } from '../../domain/ticket';
 import type { EventPublisher } from '../ports/event-publisher';
@@ -89,6 +90,54 @@ export class ChangeTicketStatusUseCase {
       organizationId,
     });
 
+    return updated;
+  }
+}
+
+/**
+ * Corrects how urgent a ticket is, by whoever may move it along.
+ *
+ * It publishes nothing: no other service keeps a ticket's priority up to
+ * date, and the change is on the ticket's own history.
+ */
+export class ChangeTicketPriorityUseCase {
+  constructor(
+    private readonly tickets: TicketRepository,
+    private readonly clock: Clock,
+  ) {}
+
+  async execute(
+    actor: Actor,
+    ticketId: string,
+    to: TicketPriority,
+  ): Promise<Ticket> {
+    const ticket = await this.tickets.findById(
+      requireOrganization(actor),
+      ticketId,
+    );
+    if (!ticket || !canView(actor, ticket)) {
+      throw new TicketNotFoundError();
+    }
+    if (!hasPermission(actor, PERMISSIONS.TICKETS_CHANGE_STATUS)) {
+      throw new ForbiddenTicketActionError();
+    }
+    const organizationId = requireOrganizationOf(actor, ticket);
+    // Pressing the button twice is not two changes.
+    if (ticket.priority === to) {
+      return ticket;
+    }
+
+    const now = this.clock.now();
+    const updated: Ticket = { ...ticket, priority: to, updatedAt: now };
+    await this.tickets.update(updated, {
+      id: randomUUID(),
+      ticketId: ticket.id,
+      organizationId,
+      actorId: actor.id,
+      action: 'priority_changed',
+      detail: `${ticket.priority} -> ${to}`,
+      createdAt: now,
+    });
     return updated;
   }
 }

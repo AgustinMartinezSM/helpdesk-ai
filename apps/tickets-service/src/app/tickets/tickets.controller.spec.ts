@@ -255,6 +255,18 @@ describe('Tickets HTTP API (fakes, real JWT verification)', () => {
       .expect(201);
     const id = created.body.id;
 
+    for (const [token, priority, status] of [
+      [agentToken, 'urgent', 200],
+      [agentToken, 'whenever', 400],
+      [userToken, 'low', 403],
+    ] as const) {
+      await request(app.getHttpServer())
+        .patch(`/tickets/${id}/priority`)
+        .set(asUser(token))
+        .send({ priority })
+        .expect(status);
+    }
+
     // open -> resolved is not a legal move, even for staff.
     await request(app.getHttpServer())
       .patch(`/tickets/${id}/status`)

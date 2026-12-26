@@ -74,6 +74,12 @@ export class ChangeStatusDto {
   status!: TicketStatus;
 }
 
+export class ChangePriorityDto {
+  @ApiProperty({ enum: TICKET_PRIORITIES })
+  @IsIn(TICKET_PRIORITIES)
+  priority!: TicketPriority;
+}
+
 export class AssignTicketDto {
   @ApiProperty({ nullable: true, description: 'null clears the assignment' })
   @ValidateIf((dto: AssignTicketDto) => dto.assigneeId !== null)
