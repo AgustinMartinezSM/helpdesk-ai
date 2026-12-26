@@ -1,6 +1,7 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { Landing } from '../src/components/public/landing';
+import { RequestStory } from '../src/components/public/request-story';
 import { getPublicDictionary } from '../src/lib/dictionaries/public';
 import { LOCALE_SEGMENTS } from '../src/lib/locale';
 
@@ -28,11 +29,23 @@ describe.each(LOCALE_SEGMENTS)('Landing page in %s', (locale) => {
     render(<Landing locale={locale} />);
 
     expect(screen.queryByText(copy.demoNote)).toBeNull();
-    expect(
-      screen
-        .getByRole('link', { name: getPublicDictionary(locale).signIn })
-        .getAttribute('href'),
-    ).toBe('/es/login');
+    const links = screen.getAllByRole('link', {
+      name: getPublicDictionary(locale).signIn,
+    });
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/es/login',
+      '/es/login',
+    ]);
+  });
+
+  it('tells the whole story in text, before any scrolling', () => {
+    render(<Landing locale={locale} />);
+    for (const { title, text } of copy.story.steps) {
+      expect(
+        screen.getByRole('heading', { level: 2, name: title }),
+      ).toBeTruthy();
+      expect(screen.getByText(text)).toBeTruthy();
+    }
   });
 
   it('says where the AI answers come from', () => {
@@ -45,6 +58,50 @@ describe.each(LOCALE_SEGMENTS)('Landing page in %s', (locale) => {
     expect(
       screen.getByRole('link', { name: copy.code }).getAttribute('href'),
     ).toBe('https://github.com/AgustinMartinezSM/helpdesk-ai');
+  });
+});
+
+describe('The story on the landing page', () => {
+  const { story } = getPublicDictionary('es').landing;
+  let reach: (step: number) => void;
+
+  beforeEach(() => {
+    window.matchMedia = jest.fn().mockReturnValue({
+      matches: false,
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+    });
+    const observed: Element[] = [];
+    window.IntersectionObserver = jest.fn(() => ({
+      observe: (step: Element) => observed.push(step),
+      disconnect: jest.fn(),
+    })) as never;
+    reach = (step) => {
+      const [notify] = jest.mocked(window.IntersectionObserver).mock.calls[0];
+      act(() =>
+        notify(
+          [{ isIntersecting: true, target: observed[step] }] as never,
+          {} as never,
+        ),
+      );
+    };
+  });
+
+  it('adds a fact per step and seals the request only at the end', () => {
+    const { container } = render(<RequestStory copy={story} />);
+    const hidden = () => container.querySelectorAll('[data-hidden]').length;
+
+    expect(hidden()).toBe(3);
+    expect(screen.getByText(story.steps[0].state)).toBeTruthy();
+
+    reach(2);
+    expect(hidden()).toBe(1);
+    expect(container.querySelector('[data-done]')).toBeNull();
+
+    reach(4);
+    expect(hidden()).toBe(0);
+    expect(container.querySelector('[data-done]')).toBeTruthy();
+    expect(screen.getByText(story.steps[4].state)).toBeTruthy();
   });
 });
 

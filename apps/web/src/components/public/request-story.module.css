@@ -1,0 +1,322 @@
+.story {
+  /* `clip`, not `hidden`: a scroll container here would unstick the stage. */
+  overflow-x: clip;
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 3.5rem;
+  max-width: var(--container-public);
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 100svh;
+  padding-right: 3rem;
+}
+
+/* The yellow reaches the edge of the window. */
+.stage::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 -50vw;
+  background: var(--brand);
+}
+
+.paper {
+  position: relative;
+  width: 100%;
+  max-width: 37.5rem;
+  padding: 2.25rem 2.125rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.paper[data-loose] {
+  border-color: transparent;
+  background: #fffdf4;
+  color: #1a1a17;
+  box-shadow: 0 14px 30px rgb(0 0 0 / 20%);
+  transform: rotate(-5deg);
+  --text: #1a1a17;
+  --text-secondary: #55513f;
+}
+
+.tape {
+  position: absolute;
+  top: -0.6875rem;
+  left: calc(50% - 2.625rem);
+  width: 5.25rem;
+  height: 1.375rem;
+  background: rgb(26 26 23 / 15%);
+  transform: rotate(-3deg);
+}
+
+.heading {
+  position: relative;
+  height: 5.25rem;
+}
+
+.note,
+.title {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.note {
+  font-family: var(--font-pen), cursive;
+  font-size: clamp(3.125rem, 6vw, 5.25rem);
+  line-height: 0.95;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.4vw, 2.625rem);
+  font-weight: 800;
+  line-height: 0.95;
+}
+
+.paper:not([data-loose]) :is(.note, .tape),
+.paper[data-loose] :is(.title, .line, .travelled, .stop) {
+  opacity: 0;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  align-items: baseline;
+  gap: 0.625rem;
+  padding: 0.6875rem 0;
+  border-top: 1px solid var(--border);
+  font-size: 1.0625rem;
+}
+
+.fact span,
+.state {
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.fact strong,
+.state strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.fact[data-hidden] {
+  opacity: 0;
+  transform: translateY(0.75rem);
+}
+
+.route {
+  position: relative;
+  height: 2.125rem;
+  margin: 1.125rem 0.375rem 0;
+}
+
+.line,
+.travelled {
+  position: absolute;
+  top: calc(50% - 1.5px);
+  left: 0;
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+
+.travelled {
+  background: var(--text);
+  transform: scaleX(var(--at));
+  transform-origin: left;
+}
+
+.stop {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: 6px;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--text);
+}
+
+/* As wide as the line, so moving it by a share of itself moves the dot. */
+.dot {
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc(var(--at) * 100%));
+}
+
+.dot::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 0.625rem);
+  left: -0.625rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+.state {
+  display: flex;
+  justify-content: space-between;
+}
+
+.seal {
+  position: absolute;
+  top: -1.5rem;
+  right: 1.125rem;
+  padding: 0.5rem 0.875rem 0.375rem;
+  border-radius: var(--radius-control);
+  background: var(--success);
+  color: var(--surface);
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  font-weight: 800;
+  line-height: 1;
+  opacity: 0;
+  transform: rotate(4deg) scale(1.5);
+}
+
+.paper[data-done] .seal {
+  opacity: 1;
+  transform: rotate(4deg);
+}
+
+.steps {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 72vh;
+}
+
+.steps h2 {
+  font-size: clamp(2.75rem, 5.4vw, 4.5rem);
+}
+
+.steps p {
+  max-width: 38ch;
+  font-size: 1.0625rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 760px) {
+  .inner {
+    display: block;
+    padding: 0 1rem;
+  }
+
+  .stage {
+    z-index: 1;
+    height: auto;
+    margin: 0 -1rem;
+    padding: 1.875rem 1rem 1.25rem;
+  }
+
+  .stage::before {
+    inset: 0;
+  }
+
+  .paper {
+    padding: 1.125rem 1.125rem 0.875rem;
+  }
+
+  .paper[data-loose] {
+    transform: rotate(-3deg);
+  }
+
+  .heading {
+    height: 3.375rem;
+  }
+
+  .note {
+    font-size: 3.5rem;
+  }
+
+  .title {
+    font-size: clamp(1.6875rem, 8.2vw, 2rem);
+  }
+
+  .fact {
+    grid-template-columns: 4.5rem 1fr;
+    padding: 0.375rem 0;
+    font-size: 0.9375rem;
+  }
+
+  .route {
+    margin-top: 0.375rem;
+  }
+
+  .seal {
+    font-size: 1.5rem;
+  }
+
+  .steps li {
+    justify-content: flex-start;
+    min-height: 46svh;
+    padding-top: 1.875rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .paper {
+    transition:
+      transform 600ms var(--ease-out),
+      background-color 500ms var(--ease-out),
+      box-shadow 500ms var(--ease-out);
+  }
+
+  .note,
+  .title,
+  .tape,
+  .line,
+  .stop,
+  .fact {
+    transition:
+      opacity 400ms var(--ease-out),
+      transform 500ms var(--ease-out);
+  }
+
+  .travelled,
+  .dot {
+    transition:
+      opacity 400ms var(--ease-out),
+      transform 800ms var(--ease-out);
+  }
+
+  .paper[data-done] .seal {
+    transition:
+      opacity 200ms var(--ease-out) 500ms,
+      transform 300ms var(--ease-out) 500ms;
+  }
+
+  .steps li {
+    opacity: 0.45;
+    transition: opacity 350ms var(--ease-out);
+  }
+
+  .steps li[data-current] {
+    opacity: 1;
+  }
+}

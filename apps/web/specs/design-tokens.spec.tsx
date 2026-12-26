@@ -575,9 +575,11 @@ describe('the migration leaves one identity, not two', () => {
       ...[...CSS.matchAll(/^\s*(--[\w-]+):/gm)].map((m) => m[1]),
       // Set from JavaScript rather than from CSS, so no stylesheet declares
       // them: the font variable next/font injects, the per-element reveal
-      // delay, and the lockup's own scale.
+      // delay, the lockup's own scale, and how far the landing's dot is.
       '--font-sans',
       '--font-title',
+      '--font-pen',
+      '--at',
       '--reveal-delay',
       '--lockup-mark',
     ]);
