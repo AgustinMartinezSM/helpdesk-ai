@@ -489,6 +489,8 @@ export const esAR: ProductDictionary = {
     created: 'Se creó {when}',
     assigned: 'Asignado',
     unassigned: 'Sin asignar',
+    progress: 'Avance',
+    stagePending: 'Falta',
     changeStatus: 'Cambiar el estado',
     confirmAndClose: 'Confirmar que se resolvió y cerrar',
     commentFailed: 'No se pudo comentar',
@@ -525,7 +527,7 @@ export const esAR: ProductDictionary = {
       'Un equipo que solo cubre ciertas sucursales puede tomar este pedido únicamente si se abrió en una de ellas.',
   },
   ai: {
-    heading: 'Asistencia con IA',
+    heading: 'Una mano de Helpi',
     lead: 'Sugerencias para que revises. Nada de esto cambia el pedido, y nada se ejecuta hasta que lo pidas.',
     generate: 'Generar',
     regenerate: 'Volver a generar',
@@ -547,6 +549,8 @@ export const esAR: ProductDictionary = {
     noticeLocalLead: 'No hay ningún modelo de lenguaje conectado.',
     noticeLocalBody:
       ' Las respuestas salen de {model}, un proveedor determinista de palabras clave y plantillas que viene con el servicio para que esta función se pueda usar y probar de punta a punta. Tomá el texto como un marcador de posición, no como la opinión de un modelo.',
+    noticeDemo:
+      'En esta demo no hay ningún modelo conectado. Estas respuestas ya estaban preparadas para los pedidos de ejemplo.',
     noticeRemote:
       'Las respuestas salen de {provider} usando {model}. Cada sugerencia la revisás vos antes de que llegue a nadie.',
     pending: 'Preguntándole al proveedor…',

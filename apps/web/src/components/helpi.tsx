@@ -4,7 +4,8 @@ import { LocaleLink } from './locale-link';
 import { useBarePathname } from './locale-link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { HELPI_DISCLAIMER, hintFor, type HelpiHint } from '../lib/helpi-hints';
-import { ArrowRightIcon, CompassIcon, XIcon } from './ui/icons';
+import { ArrowRightIcon, XIcon } from './ui/icons';
+import { HelpiFace } from './brand/helpi-face';
 import styles from './helpi.module.css';
 
 const DISMISSED_KEY = 'helpi-dismissed';
@@ -226,7 +227,7 @@ export function Helpi({ side = 'right' }: HelpiProps = {}) {
         aria-label="Helpi, la guía del producto"
         onClick={() => (open ? close() : setOpen(true))}
       >
-        <CompassIcon size={20} />
+        <HelpiFace size={40} />
       </button>
     </div>
   );

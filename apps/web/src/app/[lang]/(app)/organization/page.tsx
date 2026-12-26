@@ -40,6 +40,7 @@ import { BranchPanel } from './branch-panel';
 import { IdentityPanel } from './identity-panel';
 import { OwnershipPanel } from './ownership-panel';
 import { TeamPanel } from './team-panel';
+import { PageBand } from '../../../../components/ui/page-band';
 import styles from './page.module.css';
 
 export default function OrganizationPage() {
@@ -333,7 +334,7 @@ export default function OrganizationPage() {
         {note}
       </p>
 
-      <header className={styles.header}>
+      <PageBand>
         <h1 className={styles.title}>{organization?.name ?? 'Organization'}</h1>
         {branches ? (
           <span className={styles.count}>
@@ -345,7 +346,7 @@ export default function OrganizationPage() {
             )}
           </span>
         ) : null}
-      </header>
+      </PageBand>
 
       {canRename && organization ? (
         <IdentityPanel

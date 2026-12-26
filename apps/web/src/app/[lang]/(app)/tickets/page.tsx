@@ -17,7 +17,7 @@ import {
   TicketIcon,
 } from '../../../../components/ui/icons';
 import { Skeleton } from '../../../../components/ui/skeleton';
-import { PriorityDot, StatusBadge } from '../../../../components/ui/status';
+import { PriorityDot } from '../../../../components/ui/status';
 import { relativeTime } from '../../../../lib/format';
 import { can, PERMISSIONS } from '../../../../lib/permissions';
 import { listMyTeams, type SupportTeam } from '../../../../lib/teams';
@@ -27,6 +27,8 @@ import {
   type Ticket,
   type TicketStatus,
 } from '../../../../lib/tickets';
+import { PageBand } from '../../../../components/ui/page-band';
+import { RequestRoute } from '../../../../components/ui/request-route';
 import styles from './page.module.css';
 
 type Filter = TicketStatus | 'all';
@@ -152,7 +154,15 @@ export default function TicketsPage() {
   }, [status, session, filter, team, attempt, dict]);
 
   if (status === 'loading') {
-    return <RowSkeletons />;
+    return (
+      <div className={styles.page}>
+        <PageBand>
+          <h1 className={styles.title}>{dict.tickets.title}</h1>
+          <p className={styles.count}>{'\u00a0'}</p>
+        </PageBand>
+        <RowSkeletons />
+      </div>
+    );
   }
 
   if (status === 'anonymous') {
@@ -168,20 +178,19 @@ export default function TicketsPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.pageHeader}>
-        <div>
-          <h1 className={styles.title}>{dict.tickets.title}</h1>
-          {total !== null ? (
-            <p className={styles.count}>
-              {format(dict.tickets.total, { total })}
-            </p>
-          ) : null}
-        </div>
-        <ButtonLink href="/tickets/new">
-          <PlusIcon size={16} />
-          {dict.tickets.newTicket}
-        </ButtonLink>
-      </header>
+      <PageBand
+        action={
+          <ButtonLink href="/tickets/new">
+            <PlusIcon size={16} />
+            {dict.tickets.newTicket}
+          </ButtonLink>
+        }
+      >
+        <h1 className={styles.title}>{dict.tickets.title}</h1>
+        <p className={styles.count}>
+          {total !== null ? format(dict.tickets.total, { total }) : '\u00a0'}
+        </p>
+      </PageBand>
 
       <div
         className={styles.filters}
@@ -320,11 +329,14 @@ export default function TicketsPage() {
                         </span>
                       ) : null}
                     </div>
-                    <div className={styles.rowBadges}>
-                      <StatusBadge status={ticket.status} />
-                      <PriorityDot priority={ticket.priority} />
-                      <ChevronRightIcon size={16} className={styles.chevron} />
+                    <div className={styles.rowRoute}>
+                      <RequestRoute status={ticket.status} />
+                      <div className={styles.rowState}>
+                        <span>{dict.ticketStatus[ticket.status]}</span>
+                        <PriorityDot priority={ticket.priority} />
+                      </div>
                     </div>
+                    <ChevronRightIcon size={16} className={styles.chevron} />
                   </Card>
                 </LocaleLink>
               </li>

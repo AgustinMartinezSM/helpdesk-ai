@@ -31,7 +31,7 @@ import {
   SendIcon,
 } from '../../../../../components/ui/icons';
 import { Skeleton } from '../../../../../components/ui/skeleton';
-import { PriorityDot, StatusBadge } from '../../../../../components/ui/status';
+import { PriorityDot } from '../../../../../components/ui/status';
 import { formatDateTime, relativeTime } from '../../../../../lib/format';
 import {
   addComment,
@@ -43,6 +43,8 @@ import {
   type TicketStatus,
 } from '../../../../../lib/tickets';
 import { TicketRouting } from './ticket-routing';
+import { PageBand } from '../../../../../components/ui/page-band';
+import { RequestProgress } from '../../../../../components/ui/request-route';
 import styles from './page.module.css';
 
 /** Legal next statuses, mirrored from the domain for button rendering only. */
@@ -207,10 +209,33 @@ export default function TicketDetailPage() {
 
   return (
     <div className={styles.page}>
-      <LocaleLink href="/tickets" className={styles.back}>
-        <ArrowLeftIcon size={15} />
-        {dict.ticketDetail.back}
-      </LocaleLink>
+      <PageBand>
+        <LocaleLink href="/tickets" className={styles.back}>
+          <ArrowLeftIcon size={15} />
+          {dict.ticketDetail.back}
+        </LocaleLink>
+        {ticket ? (
+          <>
+            <h1 ref={titleRef} tabIndex={-1} className={styles.title}>
+              {ticket.title}
+            </h1>
+            <div className={styles.badges}>
+              {place ? <span className={styles.place}>{place}</span> : null}
+              <PriorityDot priority={ticket.priority} />
+              <span className={styles.meta}>
+                {ticket.assigneeId
+                  ? dict.ticketDetail.assigned
+                  : dict.ticketDetail.unassigned}
+              </span>
+              {created ? (
+                <span className={styles.meta}>
+                  {format(dict.ticketDetail.created, { when: created })}
+                </span>
+              ) : null}
+            </div>
+          </>
+        ) : null}
+      </PageBand>
 
       {error && details ? <FormError>{error}</FormError> : null}
       {error && !details ? (
@@ -229,26 +254,9 @@ export default function TicketDetailPage() {
 
       {details && ticket ? (
         <>
-          <header className={styles.header}>
-            <h1 ref={titleRef} tabIndex={-1} className={styles.title}>
-              {ticket.title}
-            </h1>
-            <div className={styles.badges}>
-              <StatusBadge status={ticket.status} />
-              <PriorityDot priority={ticket.priority} />
-              {place ? <span className={styles.place}>{place}</span> : null}
-              <span className={styles.meta}>
-                {ticket.assigneeId
-                  ? dict.ticketDetail.assigned
-                  : dict.ticketDetail.unassigned}
-              </span>
-              {created ? (
-                <span className={styles.meta}>
-                  {format(dict.ticketDetail.created, { when: created })}
-                </span>
-              ) : null}
-            </div>
-          </header>
+          <Card>
+            <RequestProgress status={ticket.status} history={details.history} />
+          </Card>
 
           <Card className={styles.description}>{ticket.description}</Card>
 

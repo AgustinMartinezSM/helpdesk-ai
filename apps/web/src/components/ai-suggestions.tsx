@@ -22,7 +22,7 @@ import type { TicketPriority } from '../lib/tickets';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
 import { FormError } from './ui/field';
-import { SparklesIcon } from './ui/icons';
+import { HelpiFace } from './brand/helpi-face';
 import styles from './ai-suggestions.module.css';
 
 /**
@@ -118,7 +118,7 @@ export function AiSuggestions({
     <section className={styles.panel} aria-labelledby="ai-panel-title">
       <header className={styles.header}>
         <h2 id="ai-panel-title" className={styles.title}>
-          <SparklesIcon size={16} />
+          <HelpiFace size={36} />
           {dict.ai.heading}
         </h2>
         <p className={styles.lead}>{dict.ai.lead}</p>
@@ -190,6 +190,10 @@ export function AiSuggestions({
 function ProviderNotice({ provider }: { provider: AiProviderInfo }) {
   const dict = useDictionary();
 
+  if (provider.id === 'demo') {
+    return <p className={styles.notice}>{dict.ai.noticeDemo}</p>;
+  }
+
   if (provider.id === 'local') {
     return (
       <p className={styles.notice}>
@@ -237,7 +241,10 @@ function SuggestionBody({ suggestion }: { suggestion: Suggestion }) {
       {suggestion.task === 'reply' ? (
         <ReplyView output={suggestion.output as ReplyOutput} />
       ) : null}
-      <SuggestionMeta suggestion={suggestion} />
+      {/* Prepared answers have no model, no wait and no tokens to report. */}
+      {suggestion.provider === 'demo' ? null : (
+        <SuggestionMeta suggestion={suggestion} />
+      )}
     </div>
   );
 }

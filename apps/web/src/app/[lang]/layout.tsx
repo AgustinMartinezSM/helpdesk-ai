@@ -1,6 +1,6 @@
 import '../global.css';
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Inter, Sofia_Sans_Extra_Condensed } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { AuthProvider } from '../../components/auth-context';
 import {
@@ -14,6 +14,13 @@ const inter = Inter({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-sans',
+});
+
+const title = Sofia_Sans_Extra_Condensed({
+  subsets: ['latin'],
+  weight: '800',
+  display: 'swap',
+  variable: '--font-title',
 });
 
 export const metadata: Metadata = {
@@ -89,7 +96,7 @@ export default async function RootLayout({
   return (
     <html
       lang={languageTagOf(lang)}
-      className={inter.variable}
+      className={`${inter.variable} ${title.variable}`}
       suppressHydrationWarning
     >
       <body>

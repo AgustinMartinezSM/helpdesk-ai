@@ -14,8 +14,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 1.0625rem;
-  font-weight: 600;
+  font-size: var(--title-section);
 }
 
 .lead {
@@ -46,6 +45,8 @@
 .tasks {
   display: grid;
   gap: 0.75rem;
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 
@@ -64,6 +65,7 @@
 }
 
 .taskTitle {
+  margin: 0;
   font-size: 0.9375rem;
   font-weight: 600;
 }

@@ -1,0 +1,119 @@
+.route {
+  --h: 1.25rem;
+  --d: 0.75rem;
+  --at: 0;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--h);
+}
+
+.large {
+  --h: 2.125rem;
+  --d: 1.1875rem;
+}
+
+.route[data-step='1'] {
+  --at: 0.5;
+}
+
+.route[data-step='2'] {
+  --at: 1;
+}
+
+.line,
+.done {
+  position: absolute;
+  left: 0;
+  top: calc(50% - 1.5px);
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+
+.done {
+  background: var(--text);
+  transform: scaleX(var(--at));
+  transform-origin: left;
+}
+
+.stop {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--text);
+}
+
+.dot {
+  position: absolute;
+  top: calc((var(--h) - var(--d)) / 2);
+  /* Ends just short of the stop, the way the mark draws it. */
+  left: calc((100% - var(--d) - 9px) * var(--at));
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 0 0 3px var(--surface);
+}
+
+.route[data-step='2'] .dot {
+  background: var(--success);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .done {
+    transition: transform 600ms var(--ease-out);
+  }
+
+  .dot {
+    transition:
+      left 600ms var(--ease-out),
+      background-color 300ms var(--ease-out) 300ms;
+  }
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.stages {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stages li {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.stages li:nth-child(2) {
+  text-align: center;
+}
+
+.stages li:nth-child(3) {
+  text-align: right;
+}
+
+.stages strong {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.stages li[aria-current] strong {
+  font-weight: 700;
+  color: var(--text);
+}

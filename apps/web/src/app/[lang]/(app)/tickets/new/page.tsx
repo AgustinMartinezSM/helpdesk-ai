@@ -32,6 +32,7 @@ import {
   type StationOption,
   type TicketPriority,
 } from '../../../../../lib/tickets';
+import { PageBand } from '../../../../../components/ui/page-band';
 import styles from './page.module.css';
 
 const PRIORITIES: TicketPriority[] = ['low', 'medium', 'high', 'urgent'];
@@ -186,7 +187,9 @@ export default function NewTicketPage() {
 
   return (
     <div className={styles.wrap}>
-      <h1 className={styles.title}>{dict.newTicket.title}</h1>
+      <PageBand>
+        <h1 className={styles.title}>{dict.newTicket.title}</h1>
+      </PageBand>
       <Card className={styles.card}>
         <form
           onSubmit={handleSubmit}

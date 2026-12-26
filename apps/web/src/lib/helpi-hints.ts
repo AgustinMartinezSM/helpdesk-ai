@@ -44,7 +44,7 @@ export interface HelpiHint {
 export const HELPI_INTRO = 'Soy Helpi. Te muestro cómo funciona HelpDesk AI.';
 
 /** Shown under every hint so Helpi never gets mistaken for a chatbot. */
-export const HELPI_DISCLAIMER = 'Ayudas escritas y breves — no es un chat.';
+export const HELPI_DISCLAIMER = 'Guía fija, sin IA. No es un chat.';
 
 const HINTS: Record<string, HelpiHint> = {
   '/': {

@@ -75,9 +75,6 @@
 
 .heroTitle {
   font-size: var(--display-xl);
-  font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
@@ -408,8 +405,6 @@
 .finalCtaTitle {
   position: relative;
   font-size: var(--display-lg);
-  font-weight: 700;
-  letter-spacing: -0.02em;
 }
 
 .finalCtaLead {

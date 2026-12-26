@@ -73,5 +73,11 @@ function write(
   if (Number.isNaN(date.getTime())) {
     return '';
   }
-  return new Intl.DateTimeFormat(languageTag, style).format(date);
+  return new Intl.DateTimeFormat(languageTag, {
+    ...style,
+    // Argentina reads 13:36, and Intl would write "1:36 p. m.".
+    ...(style.timeStyle && languageTag.startsWith('es')
+      ? { hourCycle: 'h23' as const }
+      : {}),
+  }).format(date);
 }

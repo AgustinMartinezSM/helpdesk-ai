@@ -1,0 +1,25 @@
+.band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin-top: calc(-1 * var(--main-top));
+  padding: 1.75rem 0 2rem;
+  /* Out to the window's edges without widening the page: a border image can
+     paint outside its box and is never scrollable overflow. */
+  border-image: conic-gradient(var(--brand) 0 0) fill 0 / 0 / 0 100vmax;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .band {
+    padding: 1.25rem 0 1.5rem;
+  }
+}

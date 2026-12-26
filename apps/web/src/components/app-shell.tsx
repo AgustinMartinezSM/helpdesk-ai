@@ -1,6 +1,6 @@
 'use client';
 
-import { LocaleLink } from './locale-link';
+import { LocaleLink, useBarePathname } from './locale-link';
 import { Mark } from './brand/mark';
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { useAuth } from './auth-context';
@@ -97,6 +97,7 @@ function SessionArea() {
 function AppNav() {
   const { status, session } = useAuth();
   const dict = useDictionary();
+  const pathname = useBarePathname();
   // An array from the third entry on: two hardcoded links were fine, three
   // is the point where adding a fourth should not mean editing markup.
   const entries = [
@@ -132,6 +133,7 @@ function AppNav() {
             key={entry.href}
             href={entry.href}
             className={styles.navLink}
+            aria-current={pathname.startsWith(entry.href) ? 'page' : undefined}
           >
             {entry.label}
           </LocaleLink>
@@ -150,7 +152,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <a href="#main" className={styles.skipLink}>
         {dict.shell.skipToContent}
       </a>
-      <header className={styles.header}>
+      <header className={styles.header} data-surface="brand">
         <div className={styles.headerInner}>
           <LocaleLink href="/" className={styles.wordmark}>
             <Mark size={24} />

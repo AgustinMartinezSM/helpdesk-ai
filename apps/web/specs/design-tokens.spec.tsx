@@ -577,6 +577,7 @@ describe('the migration leaves one identity, not two', () => {
       // them: the font variable next/font injects, the per-element reveal
       // delay, and the lockup's own scale.
       '--font-sans',
+      '--font-title',
       '--reveal-delay',
       '--lockup-mark',
     ]);

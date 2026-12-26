@@ -8,6 +8,7 @@ import { Card } from '../../../../components/ui/card';
 import { EmptyState } from '../../../../components/ui/empty-state';
 import { LockIcon, LogOutIcon } from '../../../../components/ui/icons';
 import { Skeleton } from '../../../../components/ui/skeleton';
+import { PageBand } from '../../../../components/ui/page-band';
 import styles from './page.module.css';
 
 export default function AccountPage() {
@@ -40,7 +41,9 @@ export default function AccountPage() {
 
   return (
     <div className={styles.wrap}>
-      <h1 className={styles.title}>{dict.account.title}</h1>
+      <PageBand>
+        <h1 className={styles.title}>{dict.account.title}</h1>
+      </PageBand>
       <Card className={styles.card}>
         <div className={styles.profile}>
           <span className={styles.avatar} aria-hidden="true">

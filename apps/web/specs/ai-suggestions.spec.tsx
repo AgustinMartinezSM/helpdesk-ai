@@ -152,7 +152,9 @@ describe('AI suggestions panel', () => {
     expect(
       await screen.findByRole('heading', { name: 'Cannot sign in' }),
     ).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: /AI assistance/ })).toBeNull();
+    expect(
+      screen.queryByRole('heading', { name: /Help from Helpi/ }),
+    ).toBeNull();
     expect(screen.queryByRole('button', { name: /^Generate / })).toBeNull();
   });
 
@@ -162,7 +164,7 @@ describe('AI suggestions panel', () => {
     renderPage();
 
     expect(
-      await screen.findByRole('heading', { name: /AI assistance/ }),
+      await screen.findByRole('heading', { name: /Help from Helpi/ }),
     ).toBeTruthy();
 
     for (const label of ['Summary', 'Category', 'Priority', 'Reply draft']) {
@@ -261,7 +263,7 @@ describe('AI suggestions panel', () => {
 
     renderPage();
 
-    await screen.findByRole('heading', { name: /AI assistance/ });
+    await screen.findByRole('heading', { name: /Help from Helpi/ });
     fireEvent.click(screen.getByRole('button', { name: 'Generate summary' }));
 
     expect(
@@ -303,7 +305,7 @@ describe('AI suggestions panel', () => {
 
     renderPage();
 
-    await screen.findByRole('heading', { name: /AI assistance/ });
+    await screen.findByRole('heading', { name: /Help from Helpi/ });
     fireEvent.click(screen.getByRole('button', { name: 'Generate summary' }));
 
     expect(

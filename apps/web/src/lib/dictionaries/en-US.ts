@@ -489,6 +489,9 @@ export const enUS = {
     created: 'Created {when}',
     assigned: 'Assigned',
     unassigned: 'Unassigned',
+    progress: 'Progress',
+    /** Under a stage the request has not reached. */
+    stagePending: 'Not yet',
     changeStatus: 'Change status',
     confirmAndClose: 'Confirm fix and close',
     commentFailed: 'Comment failed',
@@ -535,7 +538,7 @@ export const enUS = {
       'A team that only covers certain branches can take this ticket only if it was filed under one of them.',
   },
   ai: {
-    heading: 'AI assistance',
+    heading: 'Help from Helpi',
     lead: 'Suggestions for you to review. Nothing here changes the ticket, and nothing runs until you ask for it.',
     generate: 'Generate',
     regenerate: 'Regenerate',
@@ -559,6 +562,8 @@ export const enUS = {
     noticeLocalLead: 'No language model is connected.',
     noticeLocalBody:
       ' Answers come from {model}, a deterministic keyword-and-template provider that ships with the service so this feature can be used and tested end to end. Treat the wording as a placeholder, not as a model’s opinion.',
+    noticeDemo:
+      'No model runs in this demo. These answers were prepared in advance for the example requests.',
     noticeRemote:
       'Answers come from {provider} using {model}. Every suggestion is reviewed by you before it reaches anyone.',
     pending: 'Asking the provider…',

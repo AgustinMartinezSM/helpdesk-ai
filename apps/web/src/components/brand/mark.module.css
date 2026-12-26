@@ -10,7 +10,7 @@
  * and the dark theme, which is why there is one mark rather than two.
  */
 .field {
-  fill: var(--brand);
+  fill: var(--mark-field);
 }
 
 .ink {

@@ -115,13 +115,13 @@ describe('Helpi hints are honest guidance, not a chatbot', () => {
   });
 
   it('says nothing about AI anywhere, in either language', () => {
-    // Helpi is not AI and does not speak for the AI capabilities. The panel
-    // on the ticket does that, with the provider named and a notice when no
-    // model is connected.
+    // Helpi signs two things: this fixed guide and the AI help on a request.
+    // The hints must never blur them. What is written with AI says so on the
+    // request itself, and the disclaimer below says the guide is not.
+    expect(HELPI_DISCLAIMER).toContain('sin IA');
     const everything = [
       ...ALL_ROUTES.map((r) => hintFor(r)?.message ?? ''),
       hintFor('/tickets/abc-123')?.message ?? '',
-      HELPI_DISCLAIMER,
     ]
       .join(' ')
       // The product's NAME contains the two letters, and Helpi is allowed to
@@ -224,15 +224,10 @@ describe('Helpi never looks like the thing it is not', () => {
     'utf8',
   );
 
-  it('uses the compass and never the sparkle', () => {
-    /**
-     * Orientation, not conversation. SparklesIcon is reserved for the AI
-     * capabilities, and Helpi carrying one would say the opposite of the
-     * constraint it exists under. The design system stated this rule with
-     * the same force as the not-a-chatbot rule; only the other one had a
-     * test, which is how a rule becomes a suggestion.
-     */
-    expect(SOURCE).toContain('CompassIcon');
+  it('wears its own face and never the sparkle', () => {
+    // The face is drawn from the logo's dot and stop, so Helpi reads as part
+    // of the product. The sparkle is what every other assistant wears.
+    expect(SOURCE).toContain('HelpiFace');
     expect(SOURCE).not.toContain('SparklesIcon');
   });
 

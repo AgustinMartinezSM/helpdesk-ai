@@ -36,6 +36,7 @@ import {
 } from '../../../../lib/people';
 import { ImportPanel } from './import-panel';
 import { MemberAdmin, statusLabel } from './member-admin';
+import { PageBand } from '../../../../components/ui/page-band';
 import styles from './page.module.css';
 
 function RowSkeletons({ label }: { label: string }) {
@@ -285,7 +286,7 @@ export default function PeoplePage() {
         {note}
       </p>
 
-      <header className={styles.header}>
+      <PageBand>
         <h1 className={styles.title}>{dict.people.title}</h1>
         {people ? (
           <span className={styles.count}>
@@ -297,7 +298,7 @@ export default function PeoplePage() {
             )}
           </span>
         ) : null}
-      </header>
+      </PageBand>
 
       {canInvite ? (
         <Card className={styles.inviteCard}>
