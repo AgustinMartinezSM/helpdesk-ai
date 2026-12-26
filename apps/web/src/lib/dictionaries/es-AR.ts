@@ -589,6 +589,12 @@ export const esAR: ProductDictionary = {
     actionLabel: '{action} {task}',
     failed: 'No se pudo generar la sugerencia',
     unavailable: 'La asistencia con IA no está disponible',
+    limitPerson:
+      'Por ahora usaste todas tus consultas a Helpi. Vas a poder pedirle de nuevo en {wait}.',
+    limitOrganization:
+      'Tu empresa ya usó todas las consultas a Helpi de hoy. Se renuevan en {wait}.',
+    limitUnavailable:
+      'Helpi no puede responder en este momento. El pedido sigue funcionando igual; probá de nuevo en un rato.',
     taskSummary: 'Resumen',
     taskClassification: 'Categoría',
     taskPriority: 'Prioridad',

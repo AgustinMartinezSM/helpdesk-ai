@@ -9,6 +9,7 @@ import {
   ProviderOutputError,
   ProviderUnavailableError,
   TicketNotFoundError,
+  UsageLimitReachedError,
 } from '../../domain/errors';
 import type { SuggestionTask } from '../../domain/suggestion';
 import {
@@ -24,6 +25,7 @@ import {
   FakeClock,
   FakeSuggestionRepository,
   FakeTicketSource,
+  FakeUsageLimiter,
   RecordingEventPublisher,
   ScriptedAiProvider,
 } from '../testing/fakes';
@@ -118,6 +120,7 @@ interface Harness {
   provider: ScriptedAiProvider;
   suggestions: FakeSuggestionRepository;
   events: RecordingEventPublisher;
+  usage: FakeUsageLimiter;
 }
 
 function harness(source: SourceTicketSnapshot = snapshot()): Harness {
@@ -125,7 +128,9 @@ function harness(source: SourceTicketSnapshot = snapshot()): Harness {
   const provider = new ScriptedAiProvider({ ...VALID_OUTPUTS });
   const suggestions = new FakeSuggestionRepository();
   const events = new RecordingEventPublisher();
+  const usage = new FakeUsageLimiter();
   return {
+    usage,
     tickets,
     provider,
     suggestions,
@@ -136,6 +141,7 @@ function harness(source: SourceTicketSnapshot = snapshot()): Harness {
       suggestions,
       events,
       new FakeClock(),
+      usage,
     ),
     list: new ListSuggestionsUseCase(suggestions),
     history: new GetSuggestionHistoryUseCase(suggestions),
@@ -358,8 +364,38 @@ describe('GenerateSuggestionUseCase', () => {
     ).rejects.toThrow('rate limited');
   });
 
-  it('does not call the provider when the ticket cannot be read', async () => {
-    const { generate, tickets, provider } = harness();
+  it('counts one use for the person and the organization asking', async () => {
+    const { generate, usage } = harness();
+
+    await generate.execute(staff, {
+      ticketId: TICKET_ID,
+      task: 'summary',
+      accessToken: 'token',
+    });
+
+    expect(usage.consumed).toEqual([
+      { organizationId: TEST_ORGANIZATION, userId: staff.id },
+    ]);
+  });
+
+  it('does not call the provider when there are no uses left', async () => {
+    const { generate, usage, provider, suggestions } = harness();
+    usage.failure = new UsageLimitReachedError('person', 60);
+
+    await expect(
+      generate.execute(staff, {
+        ticketId: TICKET_ID,
+        task: 'summary',
+        accessToken: 'token',
+      }),
+    ).rejects.toBe(usage.failure);
+
+    expect(provider.requests).toHaveLength(0);
+    expect(suggestions.rows).toHaveLength(0);
+  });
+
+  it('neither counts a use nor calls the provider when the ticket cannot be read', async () => {
+    const { generate, tickets, provider, usage } = harness();
     tickets.failure = new TicketNotFoundError();
 
     await expect(
@@ -370,6 +406,7 @@ describe('GenerateSuggestionUseCase', () => {
       }),
     ).rejects.toBeInstanceOf(TicketNotFoundError);
 
+    expect(usage.consumed).toHaveLength(0);
     expect(provider.requests).toHaveLength(0);
   });
 

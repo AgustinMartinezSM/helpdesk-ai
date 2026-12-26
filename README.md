@@ -60,10 +60,13 @@ the example requests, and the screen says so.
   ([threat model](docs/architecture/tenancy-threat-model.md)).
 - **An AI provider behind a port**: a deterministic one for tests and Google
   Gemini for real answers ([decision records](docs/adr)).
+- **Limits on AI use** per person and per company, counted in Redis. With
+  Redis down the help is refused, not left without a limit
+  ([ADR 0027](docs/adr/0027-ai-usage-limits.md)).
 - **Sessions** with rotating refresh tokens in an httpOnly cookie, and login
   limits per account.
 - **CI** with formatting, lint, types, unit tests, builds, and integration
-  suites against real PostgreSQL and RabbitMQ.
+  suites against real PostgreSQL, RabbitMQ and Redis.
 
 ## What is missing
 
@@ -72,7 +75,8 @@ the example requests, and the screen says so.
   a query that forgot to would have nothing behind it.
 - Notifications and metrics have an API but no screen.
 - Repeated requests are spotted by the words they share, not by meaning.
-- Before exposing the AI help publicly it needs usage ceilings and rate limits.
+- The AI limits count requests, not money: there is no monthly budget. Outside
+  the AI and the login, no endpoint has a rate limit.
 - The product pages other than the landing are only in English.
 
 ## How the services talk

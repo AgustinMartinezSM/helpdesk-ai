@@ -8,7 +8,7 @@
  */
 
 import type { LocaleSegment } from './locale';
-import { ApiError, apiFetch, readErrorMessage } from './api-error';
+import { ApiError, apiFetch } from './api-error';
 
 const BFF_URL = process.env.NEXT_PUBLIC_BFF_URL ?? 'http://localhost:3001';
 
@@ -64,7 +64,32 @@ export interface AiProviderInfo {
   model: string;
 }
 
-export class AiApiError extends ApiError {}
+export class AiApiError extends ApiError {
+  constructor(
+    message: string,
+    status: number,
+    /** The service's stable name for the failure, when it gave one. */
+    readonly code?: string,
+    /** How long until there are uses left again. Only on a reached limit. */
+    readonly retryAfterSeconds?: number,
+  ) {
+    super(message, status);
+  }
+}
+
+async function readFailure(response: Response): Promise<AiApiError> {
+  const body = (await response.json().catch(() => null)) as {
+    message?: string | string[];
+    code?: string;
+    retryAfterSeconds?: number;
+  } | null;
+  return new AiApiError(
+    [body?.message ?? ''].flat().join(', '),
+    response.status,
+    body?.code,
+    body?.retryAfterSeconds,
+  );
+}
 
 async function call<T>(
   accessToken: string,
@@ -82,7 +107,7 @@ async function call<T>(
   });
 
   if (!response.ok) {
-    throw new AiApiError(await readErrorMessage(response), response.status);
+    throw await readFailure(response);
   }
 
   return (await response.json()) as T;

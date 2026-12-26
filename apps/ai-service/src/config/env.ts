@@ -43,6 +43,18 @@ export const aiServiceEnvSchema = baseEnvSchema
         (value) => value.startsWith('amqp://') || value.startsWith('amqps://'),
         { message: 'must be an AMQP connection URL' },
       ),
+    // Counts AI uses (ADR 0027).
+    REDIS_URL: z
+      .string()
+      .min(1)
+      .refine(
+        (value) =>
+          value.startsWith('redis://') || value.startsWith('rediss://'),
+        { message: 'must be a Redis connection URL' },
+      ),
+    // Reading a whole ticket takes four uses, one per task.
+    AI_LIMIT_PER_PERSON_HOUR: z.coerce.number().int().min(1).default(40),
+    AI_LIMIT_PER_ORGANIZATION_DAY: z.coerce.number().int().min(1).default(200),
     // Must match auth-service's signing secret: this service only VERIFIES
     // access tokens, it never mints them.
     JWT_ACCESS_SECRET: z.string().min(32, 'must be at least 32 characters'),

@@ -13,6 +13,7 @@ import type {
   SourceTicketSnapshot,
   TicketSource,
 } from '../ports/ticket-source';
+import type { UsageLimiter, UsageSubject } from '../ports/usage-limiter';
 
 /**
  * In-memory doubles for the application ports. They enforce the same
@@ -160,5 +161,18 @@ export class FakeClock implements Clock {
     const current = this.monotonic;
     this.monotonic += this.step;
     return current;
+  }
+}
+
+/** Allows everything until told what to throw. */
+export class FakeUsageLimiter implements UsageLimiter {
+  readonly consumed: UsageSubject[] = [];
+  failure: Error | null = null;
+
+  async consume(subject: UsageSubject): Promise<void> {
+    if (this.failure) {
+      throw this.failure;
+    }
+    this.consumed.push(subject);
   }
 }

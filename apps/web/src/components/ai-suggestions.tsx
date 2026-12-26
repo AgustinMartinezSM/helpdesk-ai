@@ -3,6 +3,7 @@
 import { describeError } from '../lib/api-error';
 import { useCallback, useEffect, useState } from 'react';
 import {
+  AiApiError,
   generateSuggestion,
   getAiProvider,
   listSuggestions,
@@ -15,10 +16,16 @@ import {
   type SuggestionTask,
   type SummaryOutput,
 } from '../lib/ai';
-import { relativeTime } from '../lib/format';
+import { formatWait, relativeTime } from '../lib/format';
 import { useDictionary } from './dictionary-context';
 import { useLocale } from './locale-link';
-import { format, formatParts, taskHint, taskLabel } from '../lib/dictionaries';
+import {
+  format,
+  formatParts,
+  taskHint,
+  taskLabel,
+  type ProductDictionary,
+} from '../lib/dictionaries';
 import type { TicketPriority } from '../lib/tickets';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
@@ -53,6 +60,27 @@ interface TaskState {
 }
 
 const IDLE: TaskState = { loading: false, error: null };
+
+/** The sentence for a limit on Helpi's uses, or null for any other failure. */
+function describeLimit(dict: ProductDictionary, error: unknown): string | null {
+  if (!(error instanceof AiApiError)) {
+    return null;
+  }
+  const wait = formatWait(
+    error.retryAfterSeconds ?? 60,
+    dict.common.languageTag,
+  );
+  switch (error.code) {
+    case 'ai.usage_limit_person':
+      return format(dict.ai.limitPerson, { wait });
+    case 'ai.usage_limit_organization':
+      return format(dict.ai.limitOrganization, { wait });
+    case 'ai.usage_limit_unavailable':
+      return dict.ai.limitUnavailable;
+    default:
+      return null;
+  }
+}
 
 export function AiSuggestions({
   ticketId,
@@ -104,7 +132,9 @@ export function AiSuggestions({
     void load();
   }, [load]);
 
-  async function run(task: SuggestionTask) {
+  async function run(task: SuggestionTask, together = false) {
+    // An earlier limit may be over, and two sentences would contradict.
+    setPanelError(null);
     setStates((current) => ({
       ...current,
       [task]: { loading: true, error: null },
@@ -119,14 +149,25 @@ export function AiSuggestions({
       setSuggestions((current) => ({ ...current, [task]: suggestion }));
       setStates((current) => ({ ...current, [task]: IDLE }));
     } catch (error) {
+      const limit = describeLimit(dict, error);
+      if (limit && together) {
+        // Said once beside the button, not again under every task.
+        setPanelError(limit);
+        setStates((current) => ({ ...current, [task]: IDLE }));
+        return;
+      }
       setStates((current) => ({
         ...current,
         [task]: {
           loading: false,
-          error: describeError(dict, error, dict.ai.failed),
+          error: limit ?? describeError(dict, error, dict.ai.failed),
         },
       }));
     }
+  }
+
+  function readAll() {
+    missing.forEach((task) => void run(task, true));
   }
 
   const missing = SUGGESTION_TASKS.filter((task) => !suggestions[task]);
@@ -143,10 +184,7 @@ export function AiSuggestions({
         {provider ? <ProviderNotice provider={provider} /> : null}
         {provider && missing.length > 1 ? (
           <div className={styles.readAll}>
-            <Button
-              loading={reading}
-              onClick={() => missing.forEach((task) => void run(task))}
-            >
+            <Button loading={reading} onClick={readAll}>
               {dict.ai.readAll}
             </Button>
             <p className={styles.taskHint}>{dict.ai.readAllNote}</p>

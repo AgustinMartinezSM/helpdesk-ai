@@ -17,14 +17,20 @@ import {
   SUGGESTION_REPOSITORY,
 } from '../../application/ports/suggestion.repository';
 import { TICKET_SOURCE } from '../../application/ports/ticket-source';
+import { USAGE_LIMITER } from '../../application/ports/usage-limiter';
 import {
   FakeClock,
   FakeSuggestionRepository,
   FakeTicketSource,
+  FakeUsageLimiter,
   RecordingEventPublisher,
 } from '../../application/testing/fakes';
 import { aiServiceEnvSchema } from '../../config/env';
-import { TicketNotFoundError } from '../../domain/errors';
+import {
+  TicketNotFoundError,
+  UsageLimitReachedError,
+  UsageLimitUnavailableError,
+} from '../../domain/errors';
 import { LocalHeuristicProvider } from '../../infrastructure/providers/local.provider';
 import { AppModule } from '../app.module';
 
@@ -35,6 +41,7 @@ const TEST_ENV = {
   LOG_LEVEL: 'fatal',
   DATABASE_URL: 'postgresql://nobody:nothing@127.0.0.1:59999/unreachable',
   RABBITMQ_URL: 'amqp://nobody:nothing@127.0.0.1:59998',
+  REDIS_URL: 'redis://127.0.0.1:59997',
   JWT_ACCESS_SECRET: 'test-secret-0123456789abcdef0123456789abcdef',
   TICKETS_SERVICE_URL: 'http://tickets.invalid',
 };
@@ -72,6 +79,7 @@ describe('AI HTTP API (fakes, real JWT verification)', () => {
   let tickets: FakeTicketSource;
   let provider: SwitchableProvider;
   let events: RecordingEventPublisher;
+  let usage: FakeUsageLimiter;
 
   beforeAll(async () => {
     const env = validateEnv(aiServiceEnvSchema, TEST_ENV);
@@ -97,6 +105,7 @@ describe('AI HTTP API (fakes, real JWT verification)', () => {
     });
     provider = new SwitchableProvider();
     events = new RecordingEventPublisher();
+    usage = new FakeUsageLimiter();
 
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule.forRoot(env)],
@@ -109,6 +118,8 @@ describe('AI HTTP API (fakes, real JWT verification)', () => {
       .useValue(new FakeSuggestionRepository())
       .overrideProvider(EVENT_PUBLISHER)
       .useValue(events)
+      .overrideProvider(USAGE_LIMITER)
+      .useValue(usage)
       .overrideProvider(CLOCK)
       .useValue(new FakeClock())
       // Replacing the client keeps the suite broker-free: the real one owns
@@ -292,6 +303,36 @@ describe('AI HTTP API (fakes, real JWT verification)', () => {
       .get(`/ai/tickets/${TICKET}/suggestions/summary?limit=999`)
       .set('authorization', `Bearer ${agentToken}`)
       .expect(400);
+  });
+
+  it('answers 429 with the wait, in the header and in the body', async () => {
+    usage.failure = new UsageLimitReachedError('organization', 5400);
+
+    const response = await request(app.getHttpServer())
+      .post(`/ai/tickets/${TICKET}/suggestions`)
+      .set('authorization', `Bearer ${agentToken}`)
+      .send({ task: 'summary' })
+      .expect(429)
+      .expect('Retry-After', '5400');
+
+    expect(response.body).toMatchObject({
+      code: 'ai.usage_limit_organization',
+      retryAfterSeconds: 5400,
+    });
+    usage.failure = null;
+  });
+
+  it('answers 503 when the uses cannot be counted', async () => {
+    usage.failure = new UsageLimitUnavailableError('connection refused');
+
+    const response = await request(app.getHttpServer())
+      .post(`/ai/tickets/${TICKET}/suggestions`)
+      .set('authorization', `Bearer ${agentToken}`)
+      .send({ task: 'summary' })
+      .expect(503);
+
+    expect(response.body.code).toBe('ai.usage_limit_unavailable');
+    usage.failure = null;
   });
 
   it('answers 404 when the ticket cannot be read, without confirming it exists', async () => {

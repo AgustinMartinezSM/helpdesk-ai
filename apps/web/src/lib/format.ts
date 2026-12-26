@@ -82,6 +82,18 @@ function write(
   }).format(date);
 }
 
+/** "12 minutos", "3 hours": a wait, rounded up so it is never too short. */
+export function formatWait(seconds: number, languageTag: string): string {
+  const minutes = Math.max(1, Math.ceil(seconds / 60));
+  const [value, unit] =
+    minutes < 60 ? [minutes, 'minute'] : [Math.ceil(minutes / 60), 'hour'];
+  return new Intl.NumberFormat(languageTag, {
+    style: 'unit',
+    unit,
+    unitDisplay: 'long',
+  }).format(value);
+}
+
 /** "sábado, 26 de diciembre, 10:20": the date over the day's work. */
 export function formatToday(languageTag: string, now = new Date()): string {
   return write(now.toISOString(), languageTag, {

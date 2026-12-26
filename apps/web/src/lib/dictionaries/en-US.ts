@@ -604,6 +604,12 @@ export const enUS = {
     actionLabel: '{action} {task}',
     failed: 'The suggestion could not be generated',
     unavailable: 'AI assistance is unavailable',
+    limitPerson:
+      'You have used all your questions to Helpi for now. You can ask again in {wait}.',
+    limitOrganization:
+      'Your company has used all its questions to Helpi for today. They renew in {wait}.',
+    limitUnavailable:
+      'Helpi cannot answer right now. The ticket still works as usual; try again in a while.',
     taskSummary: 'Summary',
     taskClassification: 'Category',
     taskPriority: 'Priority',

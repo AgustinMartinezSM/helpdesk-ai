@@ -13,18 +13,22 @@ import {
   TicketAccessUnauthorizedError,
   TicketNotFoundError,
   TicketSourceUnavailableError,
+  UsageLimitReachedError,
+  UsageLimitUnavailableError,
 } from '../../domain/errors';
 
 interface JsonResponse {
-  status(code: number): { json(body: unknown): void };
+  status(code: number): JsonResponse;
+  setHeader(name: string, value: string): void;
+  json(body: unknown): void;
 }
 
 /**
  * Maps AI domain errors to HTTP.
  *
  * The distinctions are the point: a caller needs to know whether to fix
- * their request (403/404), refresh their session (401), retry later (503)
- * or report a defect (502). Collapsing them into 500 would make every
+ * their request (403/404), refresh their session (401), wait (429), retry
+ * later (503) or report a defect (502). Collapsing them into 500 would make every
  * failure look like the same outage.
  *
  * NoOrganizationContextError comes from @helpdesk-ai/security (the shared
@@ -41,6 +45,14 @@ export class AiDomainErrorFilter implements ExceptionFilter {
     const response = host.switchToHttp().getResponse<JsonResponse>();
     const { status, error } = classify(exception);
 
+    const retryAfterSeconds =
+      exception instanceof UsageLimitReachedError
+        ? exception.retryAfterSeconds
+        : undefined;
+    if (retryAfterSeconds !== undefined) {
+      response.setHeader('Retry-After', String(retryAfterSeconds));
+    }
+
     response.status(status).json({
       statusCode: status,
       error,
@@ -50,6 +62,8 @@ export class AiDomainErrorFilter implements ExceptionFilter {
       // message is what it falls back to when it does not know the code.
       code: exception.code,
       message: exception.message,
+      // In the body too: the BFF forwards bodies, not headers.
+      ...(retryAfterSeconds === undefined ? {} : { retryAfterSeconds }),
     });
   }
 }
@@ -72,11 +86,18 @@ function classify(exception: AiDomainError | NoOrganizationContextError): {
   }
   if (
     exception instanceof TicketSourceUnavailableError ||
-    exception instanceof ProviderUnavailableError
+    exception instanceof ProviderUnavailableError ||
+    exception instanceof UsageLimitUnavailableError
   ) {
     return {
       status: HttpStatus.SERVICE_UNAVAILABLE,
       error: 'Service Unavailable',
+    };
+  }
+  if (exception instanceof UsageLimitReachedError) {
+    return {
+      status: HttpStatus.TOO_MANY_REQUESTS,
+      error: 'Too Many Requests',
     };
   }
   if (exception instanceof ProviderOutputError) {

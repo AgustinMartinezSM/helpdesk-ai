@@ -121,7 +121,8 @@
           "cwd": "apps/ai-service",
           "env": {
             "DATABASE_URL": "postgresql://ai_service:helpdesk_local_only_ai@localhost:5433/helpdesk_ai_test",
-            "RABBITMQ_URL": "amqp://helpdesk:helpdesk_local_only_rabbit@localhost:5672"
+            "RABBITMQ_URL": "amqp://helpdesk:helpdesk_local_only_rabbit@localhost:5672",
+            "REDIS_URL": "redis://:helpdesk_local_only_redis@localhost:6379"
           }
         }
       }
@@ -142,6 +143,7 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "helmet": "^8.3.0",
+    "ioredis": "^6.2.0",
     "reflect-metadata": "^0.2.0",
     "rxjs": "^7.8.0",
     "tslib": "^2.3.0"

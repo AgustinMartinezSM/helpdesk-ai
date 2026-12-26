@@ -4,6 +4,7 @@ import { aiServiceEnvSchema } from './env';
 const BASE = {
   DATABASE_URL: 'postgresql://ai_service:secret@localhost:5433/helpdesk_ai',
   RABBITMQ_URL: 'amqp://helpdesk:secret@localhost:5672',
+  REDIS_URL: 'redis://:secret@localhost:6379',
   JWT_ACCESS_SECRET: 'test-secret-0123456789abcdef0123456789abcdef',
 };
 
@@ -52,6 +53,20 @@ describe('ai-service environment', () => {
     expect(() => parse({ AI_PROVIDER: 'gemini', GEMINI_API_KEY: '' })).toThrow(
       /GEMINI_API_KEY/,
     );
+  });
+
+  it('limits AI uses unless told otherwise, and never to nothing', () => {
+    const env = parse();
+    expect(env.AI_LIMIT_PER_PERSON_HOUR).toBe(40);
+    expect(env.AI_LIMIT_PER_ORGANIZATION_DAY).toBe(200);
+    expect(() => parse({ AI_LIMIT_PER_PERSON_HOUR: '0' })).toThrow(
+      /AI_LIMIT_PER_PERSON_HOUR/,
+    );
+  });
+
+  it('refuses to start without a Redis URL', () => {
+    expect(() => parse({ REDIS_URL: undefined })).toThrow(/REDIS_URL/);
+    expect(() => parse({ REDIS_URL: 'localhost:6379' })).toThrow(/REDIS_URL/);
   });
 
   it('ignores variables it does not declare', () => {

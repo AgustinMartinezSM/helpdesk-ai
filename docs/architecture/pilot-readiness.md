@@ -129,6 +129,9 @@ there is nothing to project or reconcile (ADR 0022's Sprint 9.16 amendment).
 **Severity: high. Carried from Sprint 9.0, still true, and 9.15 widened the
 surface.**
 
+_Update, 2026-12-26: AI requests now have a limit per person and per
+organization (ADR 0027). The rest of this section still holds._
+
 There is no rate limiting anywhere in the platform, and no usage ceiling on the
 AI endpoints — the Sprint 9.0 outcome record named all three (ceilings, key
 rotation, rate limiting) as the work that would earn the AI feature the

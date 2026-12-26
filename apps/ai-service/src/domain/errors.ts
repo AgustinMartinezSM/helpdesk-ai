@@ -88,6 +88,38 @@ export class TicketAccessUnauthorizedError extends AiDomainError {
   }
 }
 
+export type UsageLimitScope = 'person' | 'organization';
+
+/**
+ * No uses left for now. Says whose limit it was and how long it lasts,
+ * because "try again later" is not something a person can plan around.
+ */
+export class UsageLimitReachedError extends AiDomainError {
+  readonly code: string;
+
+  constructor(
+    scope: UsageLimitScope,
+    readonly retryAfterSeconds: number,
+  ) {
+    super(
+      `the ${scope} has no AI uses left; retry in ${retryAfterSeconds} seconds`,
+    );
+    this.code = `ai.usage_limit_${scope}`;
+  }
+}
+
+/**
+ * The uses could not be counted. The request is refused rather than let
+ * through: an uncounted request is unlimited spend (ADR 0027).
+ */
+export class UsageLimitUnavailableError extends AiDomainError {
+  readonly code = 'ai.usage_limit_unavailable';
+
+  constructor(detail: string) {
+    super(`AI uses cannot be counted right now (${detail})`);
+  }
+}
+
 /** The provider failed, timed out, or is misconfigured. */
 export class ProviderUnavailableError extends AiDomainError {
   readonly code = 'ai.provider_unavailable';

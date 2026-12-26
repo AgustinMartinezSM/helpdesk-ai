@@ -172,13 +172,13 @@ signatures _before_ the permission model, not after.
 
 ## T16 — Cache key collision
 
-|                      |                                                                                                                                           |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| **Boundary**         | Any future cache                                                                                                                          |
-| **Current exposure** | **None, and pleasantly so.** Redis is configured in compose and connected to nothing; there is no in-memory cache. Zero cache keys exist. |
-| **Expected control** | The first cache key written must include the organization. A convention documented before the first cache exists, not after.              |
-| **Tests**            | n/a until a cache exists.                                                                                                                 |
-| **Stage**            | Whenever caching is introduced — record it now so it is not discovered later.                                                             |
+|                      |                                                                                                                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Boundary**         | Redis, which only ai-service uses                                                                                                                                                     |
+| **Current exposure** | **Low.** The only keys are the AI usage counters (ADR 0027): `ai:usage:person:<organization>:<person>` and `ai:usage:organization:<organization>`. They hold a number, never content. |
+| **Expected control** | Every key includes the organization, taken from the verified token. The same applies to the first real cache.                                                                         |
+| **Tests**            | `redis-usage-limiter.int.spec.ts`: one company using up its limit, or the same person in two companies, does not affect the other.                                                    |
+| **Stage**            | Done for the counters; to be repeated for any cache.                                                                                                                                  |
 
 ## T17 — Cross-tenant export
 

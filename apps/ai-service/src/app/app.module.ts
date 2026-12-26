@@ -20,6 +20,10 @@ import {
   TICKET_SOURCE,
   type TicketSource,
 } from '../application/ports/ticket-source';
+import {
+  USAGE_LIMITER,
+  type UsageLimiter,
+} from '../application/ports/usage-limiter';
 import { GenerateSuggestionUseCase } from '../application/use-cases/generate-suggestion';
 import {
   GetSuggestionHistoryUseCase,
@@ -32,6 +36,8 @@ import { RabbitMqEventPublisher } from '../infrastructure/messaging/rabbitmq-eve
 import { PrismaSuggestionRepository } from '../infrastructure/prisma/prisma-suggestion.repository';
 import { PrismaService } from '../infrastructure/prisma/prisma.service';
 import { createAiProvider } from '../infrastructure/providers/provider.factory';
+import { createRedis } from '../infrastructure/redis/create-redis';
+import { RedisUsageLimiter } from '../infrastructure/redis/redis-usage-limiter';
 import { HealthController } from './health/health.controller';
 import { SuggestionsController } from './suggestions/suggestions.controller';
 
@@ -104,6 +110,15 @@ export class AppModule {
           inject: [MessagingClient, Logger],
         },
         {
+          provide: USAGE_LIMITER,
+          useFactory: (logger: Logger) =>
+            new RedisUsageLimiter(createRedis(env.REDIS_URL, logger), {
+              perPersonPerHour: env.AI_LIMIT_PER_PERSON_HOUR,
+              perOrganizationPerDay: env.AI_LIMIT_PER_ORGANIZATION_DAY,
+            }),
+          inject: [Logger],
+        },
+        {
           provide: GenerateSuggestionUseCase,
           useFactory: (
             tickets: TicketSource,
@@ -111,6 +126,7 @@ export class AppModule {
             suggestions: SuggestionRepository,
             events: EventPublisher,
             clock: Clock,
+            usage: UsageLimiter,
           ) =>
             new GenerateSuggestionUseCase(
               tickets,
@@ -118,6 +134,7 @@ export class AppModule {
               suggestions,
               events,
               clock,
+              usage,
             ),
           inject: [
             TICKET_SOURCE,
@@ -125,6 +142,7 @@ export class AppModule {
             SUGGESTION_REPOSITORY,
             EVENT_PUBLISHER,
             CLOCK,
+            USAGE_LIMITER,
           ],
         },
         {

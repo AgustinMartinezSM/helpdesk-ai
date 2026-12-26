@@ -197,3 +197,6 @@ rotation and rate limiting are unbuilt, and they are the work standing
 between `api-ready` and `available` (ADR 0009). One model serves all four
 tasks today; per-task model selection is still open, and a summary and a
 reply draft plausibly do not want the same one.
+
+_Update, 2026-12-26: usage ceilings are built, see
+[ADR 0027](0027-ai-usage-limits.md). Key rotation is still open._

@@ -428,13 +428,14 @@ export const PROJECT_STATUS: ProjectStatusGroup[] = [
       'Design system, dark mode and accessible product UI',
       'Public product experience — this site',
       'AI service: summaries, classification, priorities and reply drafts behind a provider port, with a deterministic local provider and Google Gemini',
+      'Limits on AI requests per person and per company, counted in Redis',
     ],
   },
   {
     title: 'Planned',
     items: [
       'Duplicate detection by meaning, which needs embeddings and similarity search',
-      'Usage ceilings, key rotation and rate limiting, which the AI provider needs before a public deployment',
+      'A monthly budget and key rotation for the AI provider, and rate limits beyond login and AI requests',
       'Notifications and analytics product UI',
       'Transactional outbox for event publishing',
     ],

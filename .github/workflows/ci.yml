@@ -47,6 +47,17 @@ jobs:
           --health-interval 10s
           --health-timeout 10s
           --health-retries 10
+      # The compose image, without its password: a service container cannot be
+      # given a command. The limiter reads whatever REDIS_URL says.
+      redis:
+        image: redis:8-alpine
+        ports:
+          - '6379:6379'
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
 
     steps:
       - uses: actions/checkout@v5
@@ -95,7 +106,7 @@ jobs:
             -c "CREATE ROLE organizations_service LOGIN PASSWORD 'helpdesk_local_only_organizations' CREATEDB;" \
             -c "CREATE DATABASE helpdesk_organizations_test OWNER organizations_service;"
 
-      - name: Integration tests (real PostgreSQL and RabbitMQ)
+      - name: Integration tests (real PostgreSQL, RabbitMQ and Redis)
         run: |
           pnpm nx run @helpdesk-ai/messaging:test-integration
           pnpm nx run @helpdesk-ai/auth-service:test-integration

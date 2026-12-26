@@ -28,6 +28,7 @@ import type {
   SuggestionRepository,
 } from '../ports/suggestion.repository';
 import type { CorrelationHeaders, TicketSource } from '../ports/ticket-source';
+import type { UsageLimiter } from '../ports/usage-limiter';
 
 export interface GenerateSuggestionInput {
   ticketId: string;
@@ -66,6 +67,7 @@ export class GenerateSuggestionUseCase {
     private readonly suggestions: SuggestionRepository,
     private readonly events: EventPublisher,
     private readonly clock: Clock,
+    private readonly usage: UsageLimiter,
   ) {}
 
   async execute(
@@ -92,6 +94,10 @@ export class GenerateSuggestionUseCase {
       input.correlation,
     );
     const context = buildTicketContext(snapshot);
+
+    // After the ticket read, so a ticket the caller cannot see costs them
+    // nothing. A provider that fails still counts: it may have been paid.
+    await this.usage.consume({ organizationId, userId: actor.id });
 
     const startedAt = this.clock.monotonicMs();
     const answer = await this.ask(input.task, context, input.language ?? 'en');

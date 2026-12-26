@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { AuthProvider } from '../src/components/auth-context';
 import TicketDetailPage from '../src/app/[lang]/(app)/tickets/[id]/page';
 
@@ -384,6 +384,46 @@ describe('AI suggestions panel', () => {
       4,
     );
   });
+
+  const limitReached = (code: string, retryAfterSeconds?: number): Route => ({
+    method: 'POST',
+    pattern: /\/ai\/tickets\/t1\/suggestions$/,
+    status: retryAfterSeconds ? 429 : 503,
+    body: { message: 'no uses left', code, retryAfterSeconds },
+  });
+
+  it.each([
+    [
+      limitReached('ai.usage_limit_person', 61),
+      'You have used all your questions to Helpi for now. You can ask again in 2 minutes.',
+    ],
+    [
+      limitReached('ai.usage_limit_organization', 3 * 3600),
+      'Your company has used all its questions to Helpi for today. They renew in 3 hours.',
+    ],
+    [
+      limitReached('ai.usage_limit_unavailable'),
+      'Helpi cannot answer right now. The ticket still works as usual; try again in a while.',
+    ],
+  ])(
+    'explains a usage limit once, and when it ends (%#)',
+    async (route, text) => {
+      mockFetch([...baseRoutes(AGENT_SESSION), route]);
+      renderPage();
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Have Helpi read it' }),
+      );
+      expect(await screen.findAllByText(text)).toHaveLength(1);
+      expect(screen.getAllByText('Not generated yet.')).toHaveLength(4);
+
+      // Asking for one task moves the sentence there; it is never there twice.
+      fireEvent.click(screen.getByRole('button', { name: 'Generate summary' }));
+      await waitFor(() =>
+        expect(screen.getAllByText('Not generated yet.')).toHaveLength(3),
+      );
+      expect(await screen.findAllByText(text)).toHaveLength(1);
+    },
+  );
 
   it('reports an unreachable service once, for the whole panel', async () => {
     mockFetch([
