@@ -45,7 +45,9 @@ const CREDENTIAL_LIMIT = { default: { limit: 5, ttl: 60_000 } };
 // A whole branch can sit behind one address, so sign-in allows more per IP
 // and leaves the tight limit to accountThrottler (address + email).
 const LOGIN_IP_LIMIT = { default: { limit: 30, ttl: 60_000 } };
-const REFRESH_LIMIT = { default: { limit: 20, ttl: 60_000 } };
+// Every page load renews the session, and a whole branch can share one address.
+// The token is a random secret, so this bounds load, not guessing.
+const REFRESH_LIMIT = { default: { limit: 300, ttl: 60_000 } };
 // Switching is a normal client operation, but it also answers 404 for any
 // organization the caller does not hold — so it is bounded rather than left
 // open to somebody walking ids looking for a 200.

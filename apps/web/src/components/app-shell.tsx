@@ -95,7 +95,7 @@ function SessionArea() {
  * data they should not see.
  */
 function AppNav() {
-  const { session } = useAuth();
+  const { status, session } = useAuth();
   const dict = useDictionary();
   // An array from the third entry on: two hardcoded links were fine, three
   // is the point where adding a fourth should not mean editing markup.
@@ -120,7 +120,11 @@ function AppNav() {
   ];
 
   return (
-    <nav className={styles.nav} aria-label={dict.shell.mainNav}>
+    <nav
+      className={styles.nav}
+      aria-label={dict.shell.mainNav}
+      data-session={status}
+    >
       {entries
         .filter((entry) => entry.visible)
         .map((entry) => (

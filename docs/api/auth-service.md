@@ -21,7 +21,7 @@ Exchanges credentials for a session. Body: `{ "email", "password" }`.
 
 - `200` → session (below)
 - `401` invalid credentials (identical for unknown email and wrong password)
-- `429` throttled (5/min per IP)
+- `429` throttled (5/min per account and address, 30/min per address)
 
 Session shape:
 
@@ -45,7 +45,7 @@ Rotates the refresh token. Body: `{ "refreshToken" }`.
 
 - `200` → a fresh session; the presented token is revoked and linked to its replacement
 - `401` invalid/expired token — or a **reused** (already-rotated) token, which additionally revokes every session of the user
-- `429` throttled (20/min per IP)
+- `429` throttled (300/min per IP)
 
 ### POST /auth/logout
 

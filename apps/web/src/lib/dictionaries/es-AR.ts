@@ -574,7 +574,7 @@ export const esAR: ProductDictionary = {
   },
   ticketHistoryDetail: {
     toTeam: 'a un equipo de soporte',
-    fromTeam: 'ya sin equipo de soporte',
+    fromTeam: 'sin equipo de soporte',
     toPerson: 'a una persona',
     fromPerson: 'sin responsable',
     internal: 'nota interna',

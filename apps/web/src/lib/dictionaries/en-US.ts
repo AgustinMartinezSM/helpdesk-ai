@@ -587,7 +587,7 @@ export const enUS = {
   },
   ticketHistoryDetail: {
     toTeam: 'to a support team',
-    fromTeam: 'removed from its support team',
+    fromTeam: 'no support team',
     toPerson: 'to a person',
     fromPerson: 'nobody',
     internal: 'internal note',
