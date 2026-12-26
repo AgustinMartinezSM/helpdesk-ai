@@ -1,6 +1,8 @@
 'use client';
 
 import { LocaleLink, useBarePathname } from './locale-link';
+import { DEMO } from '../lib/demo/config';
+import { DemoBar } from './demo/demo-bar';
 import { Mark } from './brand/mark';
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { useAuth } from './auth-context';
@@ -152,6 +154,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <a href="#main" className={styles.skipLink}>
         {dict.shell.skipToContent}
       </a>
+      {DEMO ? <DemoBar /> : null}
       <header className={styles.header} data-surface="brand">
         <div className={styles.headerInner}>
           <LocaleLink href="/" className={styles.wordmark}>

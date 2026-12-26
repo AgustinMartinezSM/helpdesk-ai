@@ -1,0 +1,62 @@
+.bar {
+  background: var(--surface-cta);
+  color: var(--text);
+  font-size: 0.8125rem;
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  flex-wrap: wrap;
+  max-width: 64rem;
+  min-height: 2.75rem;
+  margin: 0 auto;
+  padding: 0.25rem 1.5rem;
+}
+
+.notice {
+  margin-right: auto;
+  font-weight: 600;
+}
+
+.role {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.role select {
+  height: 2.25rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface-cta);
+  color: var(--text);
+  font: inherit;
+}
+
+.reset {
+  height: 2.25rem;
+  padding: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .inner {
+    padding: 0.5rem 1rem;
+  }
+
+  .notice {
+    flex-basis: 100%;
+  }
+
+  .role {
+    margin-right: auto;
+  }
+}

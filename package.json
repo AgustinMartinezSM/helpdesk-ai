@@ -15,6 +15,7 @@
     "test": "nx run-many -t test",
     "build": "nx run-many -t build",
     "typecheck": "nx run-many -t typecheck",
+    "demo": "nx run @helpdesk-ai/web:demo",
     "dev:web": "nx dev @helpdesk-ai/web",
     "dev:bff": "nx serve @helpdesk-ai/web-bff",
     "dev:gateway": "nx serve @helpdesk-ai/api-gateway",

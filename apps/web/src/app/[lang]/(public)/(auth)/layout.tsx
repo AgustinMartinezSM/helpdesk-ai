@@ -1,5 +1,7 @@
 import { notFound } from 'next/navigation';
+import { DemoGate } from '../../../../components/demo/demo-gate';
 import { DictionaryProvider } from '../../../../components/dictionary-context';
+import { DEMO } from '../../../../lib/demo/config';
 import { getProductDictionary } from '../../../../lib/dictionaries';
 import { isLocaleSegment } from '../../../../lib/locale';
 
@@ -29,7 +31,7 @@ export default async function AuthLayout({
 
   return (
     <DictionaryProvider dictionary={getProductDictionary(lang)}>
-      {children}
+      {DEMO ? <DemoGate /> : children}
     </DictionaryProvider>
   );
 }

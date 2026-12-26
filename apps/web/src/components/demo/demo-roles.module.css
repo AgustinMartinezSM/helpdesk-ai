@@ -1,0 +1,53 @@
+.roles {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.role {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.875rem 1.125rem 1rem;
+  border-radius: var(--radius-card);
+  background: #1a1a17;
+  color: #faf9f5;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.role:hover,
+.role[aria-busy] {
+  background: #3a3833;
+}
+
+.role strong {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.role span {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+@media (min-width: 720px) {
+  .roles {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .role {
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+
+  .role:active {
+    transform: scale(0.98);
+  }
+}

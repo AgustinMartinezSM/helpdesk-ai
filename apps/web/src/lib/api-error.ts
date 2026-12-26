@@ -1,3 +1,4 @@
+import { DEMO } from './demo/config';
 import type { ProductDictionary } from './dictionaries/en-US';
 
 /**
@@ -25,6 +26,11 @@ export async function apiFetch(
   init?: RequestInit,
 ): Promise<Response> {
   try {
+    if (DEMO) {
+      // Loaded on demand so a normal build never downloads the example data.
+      const { demoFetch } = await import('./demo/backend');
+      return await demoFetch(url, init);
+    }
     return await fetch(url, init);
   } catch {
     throw new ApiError('', 0);

@@ -14,6 +14,32 @@
         "dependsOn": [
           "^build"
         ]
+      },
+      "demo": {
+        "executor": "nx:run-commands",
+        "dependsOn": [
+          "^build"
+        ],
+        "options": {
+          "cwd": "apps/web",
+          "command": "next dev -p 3000",
+          "env": {
+            "NEXT_PUBLIC_DEMO": "1"
+          }
+        }
+      },
+      "build-demo": {
+        "executor": "nx:run-commands",
+        "dependsOn": [
+          "^build"
+        ],
+        "options": {
+          "cwd": "apps/web",
+          "command": "next build",
+          "env": {
+            "NEXT_PUBLIC_DEMO": "1"
+          }
+        }
       }
     }
   },
