@@ -2,8 +2,6 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  background: color-mix(in srgb, var(--bg) 80%, transparent);
-  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
 
@@ -75,12 +73,6 @@
   font-weight: 600;
 }
 
-/*
- * The marker is BRAND yellow, because marking where you are is the yellow's
- * job in this system. It is not the only signal — the weight changes and
- * aria-current says it out loud — so the colour carries nothing on its own,
- * which is what keeps a 1.12:1 hue legal here.
- */
 .navLinkActive::after {
   content: '';
   position: absolute;
@@ -88,8 +80,7 @@
   right: 0.75rem;
   bottom: 0.0625rem;
   height: 3px;
-  border-radius: var(--radius-pill);
-  background: var(--brand);
+  background: var(--action);
 }
 
 .actions {
@@ -97,6 +88,17 @@
   align-items: center;
   gap: 0.5rem;
   margin-left: auto;
+}
+
+.language {
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--radius-control);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.language:hover {
+  background: var(--surface-2);
 }
 
 .desktopActions {

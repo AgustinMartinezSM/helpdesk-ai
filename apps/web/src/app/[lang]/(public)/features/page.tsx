@@ -5,7 +5,10 @@ import { Section } from '../../../../components/public/section';
 import { StatusPill } from '../../../../components/public/status-pill';
 import { ButtonLink } from '../../../../components/ui/button';
 import type { SectionTone } from '../../../../components/public/section';
-import { CAPABILITY_AREAS } from '../../../../lib/product-status';
+import {
+  CAPABILITY_AREAS,
+  PROJECT_STATUS,
+} from '../../../../lib/product-status';
 import styles from './page.module.css';
 
 /** Cycled per area so five consecutive sections never look identical. */
@@ -57,6 +60,24 @@ export default function FeaturesPage() {
           </div>
         </Section>
       ))}
+
+      <Section
+        title="Where the project stands"
+        lead="Derived from the repository and updated as the project moves."
+      >
+        <div className={styles.statusGrid}>
+          {PROJECT_STATUS.map((group) => (
+            <div key={group.title}>
+              <h3>{group.title}</h3>
+              <ul className={styles.statusList}>
+                {group.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </Section>
 
       <div className={styles.ctaBand}>
         <p className={styles.ctaText}>

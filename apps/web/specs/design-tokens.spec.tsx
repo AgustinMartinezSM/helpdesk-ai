@@ -444,7 +444,7 @@ describe('section bands are separable where they actually meet', () => {
       });
   }
 
-  const PAGES_WITH_BANDS = ['', 'how-it-works', 'features'];
+  const PAGES_WITH_BANDS = ['how-it-works', 'features'];
 
   const TONE_TOKEN: Record<string, string> = {
     default: '--bg',

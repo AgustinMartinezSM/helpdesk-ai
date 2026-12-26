@@ -2,14 +2,17 @@
 
 import { LocaleLink } from '../locale-link';
 import { Mark } from '../brand/mark';
-import { useBarePathname } from '../locale-link';
+import { useBarePathname, useLocale } from '../locale-link';
 import {
   useEffect,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
-import { PUBLIC_NAV_LINKS } from '../../lib/site-config';
+import { DEMO } from '../../lib/demo/config';
+import { getPublicDictionary } from '../../lib/dictionaries/public';
+import { withLocale } from '../../lib/locale';
+import { PUBLIC_ROUTES } from '../../lib/site-config';
 import { useAuth } from '../auth-context';
 import { ThemeToggle } from '../theme-toggle';
 import { ButtonLink } from '../ui/button';
@@ -33,26 +36,29 @@ function reachableFocusables(root: HTMLElement): HTMLElement[] {
 /** Session-aware call-to-action cluster, shared by desktop and mobile. */
 function NavActions({ mobile = false }: { mobile?: boolean }) {
   const { status } = useAuth();
+  const copy = getPublicDictionary(useLocale());
 
   if (status === 'authenticated') {
     return (
       <ButtonLink href="/tickets" size={mobile ? 'md' : 'sm'}>
-        Open app
+        {copy.openApp}
       </ButtonLink>
     );
   }
 
-  // One CTA, not two pointing at the same route: the app needs the local
-  // stack running, so "Sign in" is the honest label for it.
+  // One way in, not two buttons pointing at the same route.
   return (
     <ButtonLink href="/login" size={mobile ? 'md' : 'sm'}>
-      Sign in
+      {DEMO ? copy.tryDemo : copy.signIn}
     </ButtonLink>
   );
 }
 
 export function PublicNav() {
   const pathname = useBarePathname();
+  const locale = useLocale();
+  const copy = getPublicDictionary(locale);
+  const otherLocale = locale === 'es' ? 'en' : 'es';
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -129,11 +135,10 @@ export function PublicNav() {
   }
 
   return (
-    // The panel is a sibling of <header>, never a descendant: the header's
-    // backdrop-filter would otherwise become the containing block for a
-    // position: fixed panel and collapse it to the header's own height.
+    // The panel is a sibling of <header>, so nothing the header does to its
+    // own box can become the frame of a position: fixed panel.
     <div ref={rootRef} onKeyDown={handleKeyDown}>
-      <header className={styles.header}>
+      <header className={styles.header} data-surface="brand">
         <div className={styles.inner}>
           <LocaleLink href="/" className={styles.wordmark}>
             <Mark size={26} />
@@ -144,24 +149,37 @@ export function PublicNav() {
 
           {/* Hidden by CSS below the desktop breakpoint; marked inert while
               the panel is open so it never joins the focus cycle. */}
-          <nav className={styles.desktopNav} aria-label="Main" inert={open}>
-            {PUBLIC_NAV_LINKS.map((link) => (
+          <nav
+            className={styles.desktopNav}
+            aria-label={copy.mainNav}
+            inert={open}
+          >
+            {PUBLIC_ROUTES.map((href) => (
               <LocaleLink
-                key={link.href}
-                href={link.href}
+                key={href}
+                href={href}
                 className={
-                  pathname === link.href
+                  pathname === href
                     ? `${styles.navLink} ${styles.navLinkActive}`
                     : styles.navLink
                 }
-                aria-current={pathname === link.href ? 'page' : undefined}
+                aria-current={pathname === href ? 'page' : undefined}
               >
-                {link.label}
+                {copy.nav[href]}
               </LocaleLink>
             ))}
           </nav>
 
           <div className={styles.actions}>
+            {/* A plain link: changing language swaps the whole document. */}
+            <a
+              href={withLocale(pathname, otherLocale)}
+              hrefLang={otherLocale}
+              lang={otherLocale}
+              className={styles.language}
+            >
+              {copy.otherLanguage}
+            </a>
             <ThemeToggle />
             <div className={styles.desktopActions} inert={open}>
               <NavActions />
@@ -172,7 +190,7 @@ export function PublicNav() {
               className={styles.menuToggle}
               aria-expanded={open}
               aria-controls="public-mobile-menu"
-              aria-label={open ? 'Close menu' : 'Open menu'}
+              aria-label={open ? copy.closeMenu : copy.openMenu}
               onClick={() => (open ? closeAndRefocus() : setOpen(true))}
             >
               {open ? <XIcon size={20} /> : <MenuIcon size={20} />}
@@ -190,24 +208,24 @@ export function PublicNav() {
           // announce itself as one.
           role="dialog"
           aria-modal="true"
-          aria-label="Site menu"
+          aria-label={copy.menu}
         >
-          <nav className={styles.mobileNav} aria-label="Main menu">
-            {PUBLIC_NAV_LINKS.map((link) => (
+          <nav className={styles.mobileNav} aria-label={copy.menu}>
+            {PUBLIC_ROUTES.map((href) => (
               <LocaleLink
-                key={link.href}
-                href={link.href}
+                key={href}
+                href={href}
                 className={
-                  pathname === link.href
+                  pathname === href
                     ? `${styles.mobileLink} ${styles.mobileLinkActive}`
                     : styles.mobileLink
                 }
-                aria-current={pathname === link.href ? 'page' : undefined}
+                aria-current={pathname === href ? 'page' : undefined}
                 // Same-route links do not trigger a navigation, so close
                 // here too — and restore focus, exactly like Escape.
                 onClick={closeAndRefocus}
               >
-                {link.label}
+                {copy.nav[href]}
               </LocaleLink>
             ))}
           </nav>

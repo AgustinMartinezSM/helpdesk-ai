@@ -371,25 +371,6 @@ export const CAPABILITY_AREAS: CapabilityArea[] = [
   },
 ];
 
-/** Curated subset shown on the landing page capability grid. */
-export const LANDING_CAPABILITIES: Capability[] = [
-  pick('support-operations', 'Ticket lifecycle'),
-  pick('collaboration', 'Permission-based access'),
-  pick('security-governance', 'Tenant isolation'),
-  pick('support-operations', 'Where the request came from'),
-  pick('collaboration', 'Support teams'),
-  pick('support-operations', 'Internal notes'),
-  pick('support-operations', 'Ticket history'),
-  pick('ai-assistance', 'Summarization'),
-  pick('ai-assistance', 'Classification'),
-  pick('ai-assistance', 'Priority suggestion'),
-  pick('ai-assistance', 'Suggested replies'),
-  pick('ai-assistance', 'Duplicate detection'),
-  pick('collaboration', 'Notifications'),
-  pick('analytics-observability', 'Ticket metrics'),
-  pick('security-governance', 'Auditability'),
-];
-
 /**
  * Look a capability up by area and name. Exported so a page that needs one
  * capability's status — a workflow step, an illustration label — renders it

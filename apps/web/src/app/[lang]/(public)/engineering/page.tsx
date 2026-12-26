@@ -11,6 +11,7 @@ import {
   ServerIcon,
   ZapIcon,
 } from '../../../../components/ui/icons';
+import { DEMO } from '../../../../lib/demo/config';
 import { siteConfig } from '../../../../lib/site-config';
 import styles from './page.module.css';
 
@@ -310,8 +311,10 @@ export default function EngineeringPage() {
           Honest status: the pipeline runs on GitHub Actions, and its last
           remote run was green — format, lint, types, unit tests and build
           across every project, then nine integration suites against real
-          PostgreSQL and RabbitMQ service containers. What is still missing is a
-          deployment: nothing is hosted yet.
+          PostgreSQL and RabbitMQ service containers.{' '}
+          {DEMO
+            ? 'What is hosted is a demo that answers from the browser; the platform itself is not deployed.'
+            : 'What is still missing is a deployment: nothing is hosted yet.'}
         </p>
         <div className={styles.actions}>
           {siteConfig.githubUrl ? (

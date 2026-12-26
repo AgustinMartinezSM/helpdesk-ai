@@ -11,7 +11,7 @@ import { PublicNav } from '../src/components/public/public-nav';
 
 let currentPath = '/';
 jest.mock('next/navigation', () => ({
-  usePathname: () => currentPath,
+  usePathname: () => `/en${currentPath === '/' ? '' : currentPath}`,
 }));
 
 const SESSION = {
@@ -55,7 +55,7 @@ describe('PublicNav', () => {
     expect(screen.getByRole('link', { name: 'HelpDesk AI' })).toBeTruthy();
     const nav = screen.getByRole('navigation', { name: 'Main' });
     for (const label of [
-      'Product',
+      'Home',
       'How it works',
       'Features',
       'Security',
@@ -169,7 +169,7 @@ describe('PublicNav', () => {
 
     // Activating the current-page link performs no navigation, so the
     // component itself must close and hand focus back.
-    fireEvent.click(within(panel).getByRole('link', { name: 'Product' }));
+    fireEvent.click(within(panel).getByRole('link', { name: 'Home' }));
 
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(
@@ -183,7 +183,7 @@ describe('PublicNav', () => {
     const signIn = await screen.findAllByRole('link', { name: 'Sign in' });
     expect(signIn.length).toBeGreaterThan(0);
     for (const link of signIn) {
-      expect(link.getAttribute('href')).toBe('/es/login');
+      expect(link.getAttribute('href')).toBe('/en/login');
     }
     // No CTA promising a demo that does not exist.
     expect(
@@ -196,7 +196,7 @@ describe('PublicNav', () => {
     renderNav();
 
     const openApp = await screen.findAllByRole('link', { name: 'Open app' });
-    expect(openApp[0].getAttribute('href')).toBe('/es/tickets');
+    expect(openApp[0].getAttribute('href')).toBe('/en/tickets');
     expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull();
   });
 });
