@@ -137,8 +137,8 @@
     "@nestjs/jwt": "^11.0.2",
     "@nestjs/platform-express": "^11.0.0",
     "@nestjs/swagger": "^11.4.6",
-    "@prisma/adapter-pg": "7.9.1",
-    "@prisma/client": "7.9.1",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "helmet": "^8.3.0",
@@ -149,6 +149,6 @@
   "devDependencies": {
     "@nestjs/testing": "^11.0.0",
     "amqplib": "^2.0.1",
-    "prisma": "7.9.1"
+    "prisma": "7.10.1"
   }
 }
