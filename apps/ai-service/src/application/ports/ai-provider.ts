@@ -1,4 +1,5 @@
 import type {
+  AnswerLanguage,
   SuggestionTask,
   TicketContext,
   TokenUsage,
@@ -20,6 +21,8 @@ export interface AiTaskRequest {
   readonly task: SuggestionTask;
   /** Already truncated, with internal notes removed. */
   readonly context: TicketContext;
+  /** The language of the technician who asked, not the ticket's. */
+  readonly language: AnswerLanguage;
   readonly limits: AiTaskLimits;
 }
 

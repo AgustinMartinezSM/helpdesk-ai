@@ -21,10 +21,12 @@ const provider = new LocalHeuristicProvider();
 async function answer(
   task: 'summary' | 'classification' | 'priority' | 'reply',
   ctx: TicketContext,
+  language: 'en' | 'es' = 'en',
 ) {
   const result = await provider.run({
     task,
     context: ctx,
+    language,
     limits: { timeoutMs: 20_000, maxOutputTokens: 700 },
   });
   return result;
@@ -206,5 +208,44 @@ describe('LocalHeuristicProvider', () => {
       .data as { body: string };
 
     expect(result.body).toContain('confirm and close');
+  });
+
+  describe('in Spanish', () => {
+    const posnet = context({
+      title: 'El posnet de la caja 2 no conecta',
+      description:
+        'Dice “sin conexion” desde que abrimos y nadie puede pagar con tarjeta.',
+    });
+
+    it('reads what people write, with or without accents', async () => {
+      const kind = (await answer('classification', posnet, 'es')).data;
+      expect(kind).toMatchObject({
+        category: 'network',
+        rationale: expect.stringContaining('conexión'),
+      });
+      const urgency = (await answer('priority', posnet, 'es')).data;
+      expect(urgency).toMatchObject({
+        priority: 'urgent',
+        rationale: expect.stringContaining('nadie puede'),
+      });
+    });
+
+    it('does not take "no es urgente" for urgency', async () => {
+      const { data } = await answer(
+        'priority',
+        context({ description: 'No es urgente, cuando puedas.' }),
+        'es',
+      );
+      expect(data).toMatchObject({ priority: 'low' });
+    });
+
+    it('answers without a word of English', async () => {
+      for (const task of ['summary', 'classification', 'priority', 'reply']) {
+        const { data } = await answer(task as 'summary', posnet, 'es');
+        expect(JSON.stringify(Object.values(data as object))).not.toMatch(
+          /\b(the|status|requester|currently|thanks|open)\b/i,
+        );
+      }
+    });
   });
 });

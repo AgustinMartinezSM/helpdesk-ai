@@ -1,5 +1,6 @@
 import type { AiProvider } from '../../application/ports/ai-provider';
 import {
+  ANSWER_LANGUAGES,
   SUGGESTION_TASKS,
   type SuggestionTask,
   type TicketContext,
@@ -120,11 +121,18 @@ export async function checkAiProviderContract(
   }
 
   for (const { name, context } of CONTRACT_CONTEXTS) {
-    for (const task of SUGGESTION_TASKS) {
+    for (const [index, task] of SUGGESTION_TASKS.entries()) {
+      // Alternated, not multiplied: a live run spends quota on every call.
+      const language = ANSWER_LANGUAGES[index % ANSWER_LANGUAGES.length];
       const frozen = JSON.stringify(context);
       let answer;
       try {
-        answer = await provider.run({ task, context, limits: LIMITS });
+        answer = await provider.run({
+          task,
+          context,
+          language,
+          limits: LIMITS,
+        });
       } catch (error) {
         violations.push({
           check: `answers ${task} for ${name}`,

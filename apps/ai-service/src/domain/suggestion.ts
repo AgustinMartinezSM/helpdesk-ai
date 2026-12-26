@@ -51,6 +51,10 @@ export const TICKET_STATUSES = [
 ] as const;
 export type TicketStatus = (typeof TICKET_STATUSES)[number];
 
+/** The languages the product speaks, and so the ones an answer can come in. */
+export const ANSWER_LANGUAGES = ['en', 'es'] as const;
+export type AnswerLanguage = (typeof ANSWER_LANGUAGES)[number];
+
 /** One message of the public thread, as the provider will see it. */
 export interface TicketContextMessage {
   readonly authorRole: 'requester' | 'staff';

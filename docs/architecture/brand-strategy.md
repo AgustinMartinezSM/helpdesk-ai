@@ -713,7 +713,8 @@ who commented, who assigned, who resolved.
 
 AI's contribution is bounded and should always be described the same way: it
 reads the repetitive part — summarising a long thread, proposing a category or a
-priority, drafting a reply — and a person decides. It never changes the request.
+priority, drafting a reply — and a person decides. It never changes the request
+by itself.
 
 ### What "resolution" promises, and what it must not
 
@@ -861,7 +862,7 @@ product today and are the standard.
 | A membership change         | "A membership change applies the next time they sign in or their session refreshes — up to fifteen minutes."                                   | "Un cambio de rol o de estado se aplica la próxima vez que inicien sesión o se renueve la sesión — hasta quince minutos."                                            |
 | Empty support teams         | "No support teams yet. Create one for each group that resolves tickets — one central team is enough to start, and it will serve every branch." | "Todavía no hay equipos de soporte. Creá uno por cada grupo que resuelve tickets — con un equipo central alcanza para empezar, y va a atender todas las sucursales." |
 | Refusal                     | "You do not manage people here. Ask an administrator of your organization if you need access to the directory."                                | "Acá no administrás personas. Pedile acceso al directorio a un administrador de tu organización."                                                                    |
-| AI panel                    | "Suggestions for you to review. Nothing here changes the ticket, and nothing runs until you ask for it."                                       | "Sugerencias para que revises. Nada de esto cambia el ticket, y nada se ejecuta hasta que lo pidas."                                                                 |
+| AI panel                    | "Suggestions for you to review. Nothing changes on the ticket until you decide it."                                                            | "Sugerencias para que revises. Nada cambia en el pedido hasta que lo decidas vos."                                                                                   |
 
 ## Claims
 

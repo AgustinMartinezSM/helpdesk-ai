@@ -157,6 +157,7 @@ export class SuggestionsController {
     const suggestion = await this.generate.execute(actorOf(req), {
       ticketId,
       task: dto.task,
+      language: dto.language,
       accessToken: accessTokenOf(req),
       correlation: correlationOf(req),
     });

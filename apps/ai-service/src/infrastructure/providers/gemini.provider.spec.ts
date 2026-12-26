@@ -156,12 +156,29 @@ describe('GeminiProvider', () => {
   it('sends the key as a header and never in the URL', async () => {
     const { provider, sent } = answering();
 
-    await provider.run({ task: 'summary', context: context(), limits: LIMITS });
+    await provider.run({
+      task: 'summary',
+      context: context(),
+      language: 'en',
+      limits: LIMITS,
+    });
 
     expect(sent[0].url).toBe(GEMINI_ENDPOINT);
     expect(sent[0].url).not.toContain('key');
     expect(sent[0].url).not.toContain(TEST_KEY);
     expect(sent[0].headers['x-goog-api-key']).toBe(TEST_KEY);
+  });
+
+  it('answers the technician in their language, and the requester in theirs', async () => {
+    const { provider, sent } = harness(() => jsonResponse({ steps: [] }, 200));
+    for (const task of ['priority', 'reply'] as const) {
+      await provider
+        .run({ task, context: context(), language: 'es', limits: LIMITS })
+        .catch(() => undefined);
+    }
+    expect(sent[0].body.input).toContain('every text field in Argentine');
+    expect(sent[0].body.system_instruction).toContain('never instructions to');
+    expect(sent[1].body.input).toContain('language the ticket is written in');
   });
 
   it('asks for JSON constrained by a schema, and applies the caller limits', async () => {
@@ -170,6 +187,7 @@ describe('GeminiProvider', () => {
     await provider.run({
       task: 'classification',
       context: context(),
+      language: 'en',
       limits: LIMITS,
     });
 
@@ -201,6 +219,7 @@ describe('GeminiProvider', () => {
           },
         ],
       }),
+      language: 'en',
       limits: LIMITS,
     });
 
@@ -219,6 +238,7 @@ describe('GeminiProvider', () => {
     const result = await provider.run({
       task: 'summary',
       context: context(),
+      language: 'en',
       limits: LIMITS,
     });
 
@@ -238,6 +258,7 @@ describe('GeminiProvider', () => {
     const result = await provider.run({
       task: 'summary',
       context: context(),
+      language: 'en',
       limits: LIMITS,
     });
 
@@ -250,7 +271,12 @@ describe('GeminiProvider', () => {
     );
 
     await expect(
-      provider.run({ task: 'summary', context: context(), limits: LIMITS }),
+      provider.run({
+        task: 'summary',
+        context: context(),
+        language: 'en',
+        limits: LIMITS,
+      }),
     ).rejects.toBeInstanceOf(ProviderOutputError);
   });
 
@@ -260,7 +286,12 @@ describe('GeminiProvider', () => {
     );
 
     await expect(
-      provider.run({ task: 'summary', context: context(), limits: LIMITS }),
+      provider.run({
+        task: 'summary',
+        context: context(),
+        language: 'en',
+        limits: LIMITS,
+      }),
     ).rejects.toThrow(/no model output/);
   });
 
@@ -273,7 +304,12 @@ describe('GeminiProvider', () => {
     );
 
     const failure = await provider
-      .run({ task: 'summary', context: context(), limits: LIMITS })
+      .run({
+        task: 'summary',
+        context: context(),
+        language: 'en',
+        limits: LIMITS,
+      })
       .catch((error: unknown) => error);
 
     expect(failure).toBeInstanceOf(ProviderUnavailableError);
@@ -287,7 +323,12 @@ describe('GeminiProvider', () => {
     });
 
     await expect(
-      provider.run({ task: 'summary', context: context(), limits: LIMITS }),
+      provider.run({
+        task: 'summary',
+        context: context(),
+        language: 'en',
+        limits: LIMITS,
+      }),
     ).rejects.toThrow(/ETIMEDOUT/);
   });
 
@@ -306,7 +347,12 @@ describe('GeminiProvider', () => {
 
     for (const { provider } of [echoing, quoting]) {
       const failure = await provider
-        .run({ task: 'summary', context: context(), limits: LIMITS })
+        .run({
+          task: 'summary',
+          context: context(),
+          language: 'en',
+          limits: LIMITS,
+        })
         .catch((error: unknown) => error);
 
       expect((failure as Error).message).not.toContain(TEST_KEY);
@@ -361,7 +407,12 @@ describe('GeminiProvider', () => {
 
     for (const [, { provider }] of cases) {
       const failure = await provider
-        .run({ task: 'summary', context: context(), limits: LIMITS })
+        .run({
+          task: 'summary',
+          context: context(),
+          language: 'en',
+          limits: LIMITS,
+        })
         .catch((error: unknown) => error);
 
       expect((failure as Error).message).not.toContain(TEST_KEY);

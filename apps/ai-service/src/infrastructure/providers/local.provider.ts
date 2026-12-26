@@ -10,6 +10,7 @@ import {
   type TicketContext,
   type TicketPriority,
 } from '../../domain/suggestion';
+import { PHRASES, type Phrases } from './local.phrases';
 import { OUTPUT_LIMITS } from '../../domain/suggestion-outputs';
 
 /**
@@ -51,6 +52,15 @@ const CATEGORY_SIGNALS: Record<SuggestionCategory, readonly string[]> = {
     'credential',
     'reset',
     'account',
+    'contraseña',
+    'clave',
+    'no puedo entrar',
+    'no me deja entrar',
+    'iniciar sesión',
+    'usuario',
+    'permiso',
+    'bloquead',
+    'mi cuenta',
   ],
   hardware: [
     'laptop',
@@ -67,6 +77,18 @@ const CATEGORY_SIGNALS: Record<SuggestionCategory, readonly string[]> = {
     'disk',
     'hardware',
     'charger',
+    'impresora',
+    'imprime',
+    'tóner',
+    'pantalla',
+    'teclado',
+    'batería',
+    'cargador',
+    'posnet',
+    'lector de códigos',
+    'computadora',
+    'notebook',
+    'balanza',
   ],
   software: [
     'install',
@@ -85,6 +107,14 @@ const CATEGORY_SIGNALS: Record<SuggestionCategory, readonly string[]> = {
     'software',
     'version',
     'plugin',
+    'instalar',
+    'actualizar',
+    'programa',
+    'sistema',
+    'se cuelga',
+    'se tilda',
+    'licencia',
+    'planilla',
   ],
   network: [
     'wifi',
@@ -99,6 +129,14 @@ const CATEGORY_SIGNALS: Record<SuggestionCategory, readonly string[]> = {
     'offline',
     'timeout',
     'unreachable',
+    'conexión',
+    'no conecta',
+    'la red',
+    'sin red',
+    'sin internet',
+    'repetidor',
+    'router',
+    'cable de red',
   ],
   billing: [
     'invoice',
@@ -110,6 +148,13 @@ const CATEGORY_SIGNALS: Record<SuggestionCategory, readonly string[]> = {
     'purchase order',
     'quote',
     'renewal',
+    'factura',
+    'facturación',
+    'reintegro',
+    'suscripción',
+    'presupuesto',
+    'vencimiento',
+    'abono',
   ],
   // Never matched directly: 'other' is what no evidence resolves to.
   other: [],
@@ -125,6 +170,13 @@ const CRITICAL_SIGNALS = [
   'nobody can',
   'everyone is',
   'whole team',
+  'nadie puede',
+  'no podemos cobrar',
+  'no podemos vender',
+  'no podemos trabajar',
+  'todas las cajas',
+  'todo el local',
+  'se perdieron datos',
 ] as const;
 
 const URGENT_SIGNALS = [
@@ -137,6 +189,13 @@ const URGENT_SIGNALS = [
   'can not work',
   "can't work",
   'deadline',
+  'urgente',
+  'cuanto antes',
+  'lo antes posible',
+  'no puedo trabajar',
+  'no puedo cobrar',
+  'estoy parad',
+  'para hoy',
   'today',
 ] as const;
 
@@ -147,33 +206,13 @@ const RELAXED_SIGNALS = [
   'low priority',
   'not urgent',
   'nice to have',
+  'no hay apuro',
+  'sin apuro',
+  'no es urgente',
+  'cuando puedas',
+  'cuando puedan',
+  'cuando tengan tiempo',
 ] as const;
-
-/** One clarifying question per category — the thing a technician would ask
- * first if the thread does not already answer it. */
-const FOLLOW_UP_QUESTIONS: Record<SuggestionCategory, string> = {
-  access:
-    'What exact message appears when you try to sign in, and when did it start?',
-  hardware:
-    'Which device and model is affected, and does the problem also happen undocked?',
-  software:
-    'Which version of the application are you on, and does the error happen every time?',
-  network:
-    'Are you on Wi-Fi, VPN or a cable, and does it affect other sites as well?',
-  billing:
-    'Which invoice or subscription number should we look at, and what amount do you see?',
-  other:
-    'Could you add one example of what you expected to happen and what happened instead?',
-};
-
-const CATEGORY_LABELS: Record<SuggestionCategory, string> = {
-  access: 'account access',
-  hardware: 'hardware',
-  software: 'software',
-  network: 'network or connectivity',
-  billing: 'billing',
-  other: 'general support',
-};
 
 export class LocalHeuristicProvider implements AiProvider {
   readonly id = 'local';
@@ -181,14 +220,15 @@ export class LocalHeuristicProvider implements AiProvider {
 
   async run(request: AiTaskRequest): Promise<AiProviderOutput> {
     const { task, context } = request;
+    const say = PHRASES[request.language];
     const data =
       task === 'summary'
-        ? summarize(context)
+        ? summarize(context, say)
         : task === 'classification'
-          ? classify(context)
+          ? classify(context, say)
           : task === 'priority'
-            ? suggestPriority(context)
-            : draftReply(context);
+            ? suggestPriority(context, say)
+            : draftReply(context, say);
 
     // No tokens were spent, and saying otherwise would corrupt the cost
     // reporting this field exists for.
@@ -200,45 +240,49 @@ export class LocalHeuristicProvider implements AiProvider {
 // Tasks
 // ---------------------------------------------------------------------------
 
-function summarize(context: TicketContext) {
+function summarize(context: TicketContext, say: Phrases) {
   const { category } = scoreCategories(context);
-  const opening = firstSentence(context.description);
+  const label = say.categories[category];
+  const status = say.statuses[context.status];
+  const priority = say.priorities[context.currentPriority];
+  const opening = firstSentence(context.description) || say.noDescription;
   const requesterMessages = context.messages.filter(
     (message) => message.authorRole === 'requester',
   ).length;
-  const staffMessages = context.messages.length - requesterMessages;
+  const latest = context.messages.at(-1);
 
   const text = clamp(
     [
       `${context.title.replace(/\.$/, '')}: ${opening}`,
-      // Phrased without an article so no label needs "a" vs "an" handling.
-      `Currently ${readableStatus(context.status)} with ${context.currentPriority} priority; the wording points to ${CATEGORY_LABELS[category]}.`,
-      context.messages.length === 0
-        ? 'No replies yet.'
-        : `The thread has ${requesterMessages} message(s) from the requester and ${staffMessages} from staff; the latest is from the ${context.messages.at(-1)?.authorRole}.`,
+      say.standing(status, priority, label),
+      latest
+        ? say.thread(
+            requesterMessages,
+            context.messages.length - requesterMessages,
+            say.roles[latest.authorRole],
+          )
+        : say.noReplies,
     ].join(' '),
     OUTPUT_LIMITS.summaryText,
   );
 
   const bullets = [
-    `Reported: ${clamp(opening, OUTPUT_LIMITS.bullet - 12)}`,
-    `Status: ${readableStatus(context.status)}, priority ${context.currentPriority}`,
-    `Reads as: ${CATEGORY_LABELS[category]}`,
-    context.messages.length > 0
-      ? `Latest message (${context.messages.at(-1)?.authorRole}): ${clamp(
-          firstSentence(context.messages.at(-1)?.body ?? ''),
-          OUTPUT_LIMITS.bullet - 30,
-        )}`
-      : 'No replies on the thread yet',
-    context.truncated
-      ? 'Long ticket: this summary saw only the most recent part of the thread'
-      : '',
+    say.reported(clamp(opening, OUTPUT_LIMITS.bullet - 12)),
+    say.statusLine(status, priority),
+    say.readsAs(label),
+    latest
+      ? say.latest(
+          say.roles[latest.authorRole],
+          clamp(firstSentence(latest.body), OUTPUT_LIMITS.bullet - 40),
+        )
+      : say.noRepliesYet,
+    context.truncated ? say.truncated : '',
   ].filter((bullet) => bullet.length > 0);
 
   return { text, bullets: bullets.slice(0, OUTPUT_LIMITS.bullets) };
 }
 
-function classify(context: TicketContext) {
+function classify(context: TicketContext, say: Phrases) {
   const { category, top, total, matched } = scoreCategories(context);
 
   // A share-of-evidence score, not a probability. It is reported as the
@@ -250,8 +294,8 @@ function classify(context: TicketContext) {
 
   const rationale =
     matched.length === 0
-      ? 'No category keywords matched, so this falls back to general support.'
-      : `Matched ${CATEGORY_LABELS[category]} keywords: ${matched.slice(0, 4).join(', ')}.`;
+      ? say.noKeywords
+      : say.keywords(say.categories[category], matched.slice(0, 4).join(', '));
 
   return {
     category,
@@ -260,20 +304,23 @@ function classify(context: TicketContext) {
   };
 }
 
-function suggestPriority(context: TicketContext) {
+function suggestPriority(context: TicketContext, say: Phrases) {
   const haystack = haystackOf(context);
-  const critical = CRITICAL_SIGNALS.filter((signal) =>
-    haystack.includes(signal),
+  const found = (signals: readonly string[]) =>
+    signals.filter((signal) => haystack.includes(plain(signal)));
+  const critical = found(CRITICAL_SIGNALS);
+  const relaxed = found(RELAXED_SIGNALS);
+  // "Not urgent" and "no es urgente" contain the opposite signal.
+  const urgent = found(URGENT_SIGNALS).filter(
+    (signal) => !relaxed.some((phrase) => phrase.includes(signal)),
   );
-  const urgent = URGENT_SIGNALS.filter((signal) => haystack.includes(signal));
-  const relaxed = RELAXED_SIGNALS.filter((signal) => haystack.includes(signal));
 
   if (critical.length > 0) {
     return {
       priority: 'urgent' as TicketPriority,
       confidence: 0.65,
       rationale: clamp(
-        `Wording suggests work is stopped for more than one person: ${critical.join(', ')}.`,
+        say.stopped(critical.join(', ')),
         OUTPUT_LIMITS.rationale,
       ),
     };
@@ -284,7 +331,10 @@ function suggestPriority(context: TicketContext) {
       priority: raise(context.currentPriority),
       confidence: 0.5,
       rationale: clamp(
-        `Urgency wording (${urgent.slice(0, 3).join(', ')}) suggests one step above the current ${context.currentPriority} priority.`,
+        say.urgentWording(
+          urgent.slice(0, 3).join(', '),
+          say.priorities[context.currentPriority],
+        ),
         OUTPUT_LIMITS.rationale,
       ),
     };
@@ -295,7 +345,7 @@ function suggestPriority(context: TicketContext) {
       priority: lower(context.currentPriority),
       confidence: 0.45,
       rationale: clamp(
-        `The requester signals it can wait (${relaxed.slice(0, 3).join(', ')}).`,
+        say.canWait(relaxed.slice(0, 3).join(', ')),
         OUTPUT_LIMITS.rationale,
       ),
     };
@@ -304,12 +354,11 @@ function suggestPriority(context: TicketContext) {
   return {
     priority: context.currentPriority,
     confidence: 0.3,
-    rationale:
-      'No urgency or patience signals in the text, so the current priority stands.',
+    rationale: say.noSignals,
   };
 }
 
-function draftReply(context: TicketContext) {
+function draftReply(context: TicketContext, say: Phrases) {
   const { category } = scoreCategories(context);
   const staffMessages = context.messages.filter(
     (message) => message.authorRole === 'staff',
@@ -320,17 +369,15 @@ function draftReply(context: TicketContext) {
   // title is someone else's words and rarely fits a template grammatically.
   const acknowledgement =
     staffMessages === 0
-      ? `Thanks for reporting this. I have your report about “${clamp(firstSentence(context.title), 120)}”.`
-      : 'Thanks for the extra detail.';
-
+      ? say.thanks(clamp(firstSentence(context.title), 120))
+      : say.thanksAgain;
   const nextStep =
     context.status === 'resolved'
-      ? 'I have marked this as resolved. If it is working on your side, you can confirm and close the ticket; if not, reopening it brings it straight back to me.'
+      ? say.resolved
       : context.status === 'in_progress'
-        ? 'I am working on it now and will update this ticket as soon as I have something concrete.'
-        : 'I am picking this up now and will keep this ticket updated as I go.';
-
-  const question = conversationUnderway ? null : FOLLOW_UP_QUESTIONS[category];
+        ? say.working
+        : say.pickingUp;
+  const question = conversationUnderway ? null : say.questions[category];
 
   return {
     body: clamp(
@@ -364,7 +411,7 @@ function scoreCategories(context: TicketContext): CategoryScore {
 
   for (const category of SUGGESTION_CATEGORIES) {
     const matches = CATEGORY_SIGNALS[category].filter((signal) =>
-      haystack.includes(signal),
+      haystack.includes(plain(signal)),
     );
     total += matches.length;
     // Strictly greater keeps the first category in vocabulary order on a
@@ -384,24 +431,28 @@ function scoreCategories(context: TicketContext): CategoryScore {
 }
 
 function haystackOf(context: TicketContext): string {
-  return [
-    context.title,
-    context.description,
-    ...context.messages.map((message) => message.body),
-  ]
-    .join(' \n ')
-    .toLowerCase();
+  return plain(
+    [
+      context.title,
+      context.description,
+      ...context.messages.map((message) => message.body),
+    ].join(' \n '),
+  );
+}
+
+/** Lower case and no accents: people in a hurry write "conexion". */
+function plain(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '');
 }
 
 function firstSentence(text: string): string {
   const trimmed = text.trim();
   const match = /^(.*?[.!?])(\s|$)/s.exec(trimmed);
   const sentence = (match?.[1] ?? trimmed).replace(/\s+/g, ' ');
-  return sentence.length > 0 ? sentence : 'no description was provided';
-}
-
-function readableStatus(status: TicketContext['status']): string {
-  return status.replace('_', ' ');
+  return sentence;
 }
 
 function raise(priority: TicketPriority): TicketPriority {

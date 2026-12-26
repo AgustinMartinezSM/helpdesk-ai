@@ -14,6 +14,7 @@ import {
 } from '../../domain/errors';
 import { describeExternalError } from '../../domain/redaction';
 import type {
+  AnswerLanguage,
   Suggestion,
   SuggestionTask,
   TicketContext,
@@ -31,6 +32,8 @@ import type { CorrelationHeaders, TicketSource } from '../ports/ticket-source';
 export interface GenerateSuggestionInput {
   ticketId: string;
   task: SuggestionTask;
+  /** English when the caller does not say. */
+  language?: AnswerLanguage;
   /**
    * The caller's raw access token. Forwarded to tickets-service so
    * authorization is inherited rather than re-implemented (ADR 0011).
@@ -91,7 +94,7 @@ export class GenerateSuggestionUseCase {
     const context = buildTicketContext(snapshot);
 
     const startedAt = this.clock.monotonicMs();
-    const answer = await this.ask(input.task, context);
+    const answer = await this.ask(input.task, context, input.language ?? 'en');
     const latencyMs = Math.max(
       0,
       Math.round(this.clock.monotonicMs() - startedAt),
@@ -147,11 +150,16 @@ export class GenerateSuggestionUseCase {
     return suggestion;
   }
 
-  private async ask(task: SuggestionTask, context: TicketContext) {
+  private async ask(
+    task: SuggestionTask,
+    context: TicketContext,
+    language: AnswerLanguage,
+  ) {
     try {
       return await this.provider.run({
         task,
         context,
+        language,
         limits: {
           timeoutMs: PROVIDER_TIMEOUT_MS,
           maxOutputTokens: MAX_OUTPUT_TOKENS,
