@@ -72,6 +72,18 @@ describe('BFF AI passthrough (stub gateway)', () => {
     );
   });
 
+  it('gives an answer longer to arrive than the rest', async () => {
+    const timeout = jest.spyOn(AbortSignal, 'timeout');
+
+    await request(app.getHttpServer())
+      .post('/ai/tickets/t1/suggestions')
+      .send({ task: 'summary' });
+    await request(app.getHttpServer()).get('/ai/tickets/t1/suggestions');
+
+    expect(timeout.mock.calls).toEqual([[30_000], [5_000]]);
+    timeout.mockRestore();
+  });
+
   it('forwards a generate request with the bearer token and returns the answer', async () => {
     nextResponse = {
       status: 201,

@@ -35,6 +35,8 @@ export class GatewayClient {
       authorization?: string;
       /** Address of the browser, for limits applied per client upstream. */
       clientIp?: string;
+      /** For the few routes that are slow by nature. */
+      timeoutMs?: number;
     },
   ): Promise<UpstreamResponse> {
     return this.execute(method, path, options);
@@ -49,6 +51,8 @@ export class GatewayClient {
       authorization?: string;
       /** Address of the browser, for limits applied per client upstream. */
       clientIp?: string;
+      /** For the few routes that are slow by nature. */
+      timeoutMs?: number;
     },
   ): Promise<UpstreamResponse> {
     const headers: Record<string, string> = { ...options.correlation };
@@ -70,7 +74,7 @@ export class GatewayClient {
         headers,
         body:
           options.body !== undefined ? JSON.stringify(options.body) : undefined,
-        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+        signal: AbortSignal.timeout(options.timeoutMs ?? UPSTREAM_TIMEOUT_MS),
       });
     } catch {
       // The message must fit every route this client serves — sessions,

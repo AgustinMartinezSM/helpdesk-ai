@@ -20,6 +20,9 @@ interface BrowserRequest {
   headers: Record<string, string | undefined>;
 }
 
+/** Above the 20 s ai-service gives a model, so its answer arrives first. */
+const GENERATION_TIMEOUT_MS = 30_000;
+
 /**
  * Browser-facing AI endpoints: thin pass-through to the gateway.
  *
@@ -61,6 +64,7 @@ export class AiController {
       'POST',
       `/api/ai/tickets/${encodeURIComponent(ticketId)}/suggestions`,
       body,
+      GENERATION_TIMEOUT_MS,
     );
   }
 
@@ -82,6 +86,7 @@ export class AiController {
     method: 'GET' | 'POST',
     path: string,
     body?: unknown,
+    timeoutMs?: number,
   ): Promise<unknown> {
     const upstream: UpstreamResponse = await this.gateway.request(
       method,
@@ -90,6 +95,7 @@ export class AiController {
         correlation: correlationOf(req),
         authorization: req.headers.authorization,
         body,
+        timeoutMs,
       },
     );
     if (upstream.status < 200 || upstream.status >= 300) {
