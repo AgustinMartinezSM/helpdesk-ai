@@ -237,3 +237,17 @@
     width: 100%;
   }
 }
+
+/*
+ * In the authenticated app a phone has no empty margin to float in: the
+ * launcher sat on top of ticket rows and history entries. There it stops
+ * floating and closes the page instead, after the footer.
+ */
+@media (max-width: 640px) {
+  .left {
+    position: static;
+    align-items: center;
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    overflow-anchor: none;
+  }
+}
