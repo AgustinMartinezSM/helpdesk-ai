@@ -103,7 +103,7 @@ const es = {
       'En la demo sus respuestas ya están preparadas. En la plataforma completa las escribe el modelo que conectes.',
     builtTitle: 'Cómo está hecho',
     builtText:
-      'Diez aplicaciones en NestJS y una web en Next.js, con PostgreSQL, RabbitMQ y Redis. Cada servicio tiene su base de datos, y la propia base impide que una empresa vea los datos de otra.',
+      'Diez aplicaciones en NestJS y una web en Next.js, con PostgreSQL, RabbitMQ y Redis. Cada servicio tiene su base de datos, y filtra los datos por la empresa de quien inició sesión.',
     code: 'Ver el código en GitHub',
     engineering: 'Leer las decisiones técnicas',
     engineeringNote: 'en inglés',
@@ -209,7 +209,7 @@ const en: PublicDictionary = {
       'In the demo its answers were prepared in advance. On the full platform, the model you connect writes them.',
     builtTitle: 'How it is built',
     builtText:
-      'Ten NestJS applications and a Next.js web app, with PostgreSQL, RabbitMQ and Redis. Each service owns its database, and the database itself stops one company from reading another’s data.',
+      'Ten NestJS applications and a Next.js web app, with PostgreSQL, RabbitMQ and Redis. Each service owns its database, and limits what it returns to the company of whoever signed in.',
     code: 'See the code on GitHub',
     engineering: 'Read the technical decisions',
     engineeringNote: '',

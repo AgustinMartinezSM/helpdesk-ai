@@ -261,8 +261,8 @@ export default function HowItWorksPage() {
           second location makes “which one?” a real question.
         </p>
         <p className={styles.structureNote}>
-          Each organization&apos;s data is separated in the database itself, so
-          one organization cannot read another&apos;s — see the{' '}
+          Every request is limited to the organization of the person who is
+          signed in, so one cannot read another&apos;s data — see the{' '}
           <LocaleLink href="/security" className={styles.inlineLink}>
             security page
           </LocaleLink>{' '}

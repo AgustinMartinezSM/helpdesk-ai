@@ -44,8 +44,9 @@ the example requests, and the screen says so.
 - **Helpi, the AI help.** It sums up a request, suggests a category and a
   priority, and drafts a reply, in the language of whoever asks. A person applies
   the priority or takes the draft with one tap; nothing is sent by itself.
-- **More than one company.** Each organization is isolated by PostgreSQL
-  row-level security, not only by application code.
+- **More than one company.** Every read and write is limited to the
+  organization in the caller's token, and the database rejects a row without
+  one.
 - **Spanish and English, light and dark, phone and desktop.**
 
 ![The request list on a computer](docs/images/requests.png)
@@ -54,7 +55,8 @@ the example requests, and the screen says so.
 
 - **Ten NestJS applications and one Next.js web app** in an Nx monorepo. Each
   service owns its database and publishes domain events through RabbitMQ.
-- **Tenant isolation in the database**
+- **Tenant isolation**: the organization comes from the token, never from the
+  request, and tests check that one company can't reach another's data
   ([threat model](docs/architecture/tenancy-threat-model.md)).
 - **An AI provider behind a port**: a deterministic one for tests and Google
   Gemini for real answers ([decision records](docs/adr)).
@@ -66,6 +68,8 @@ the example requests, and the screen says so.
 ## What is missing
 
 - The full platform is not deployed anywhere.
+- PostgreSQL row-level security. Today the services filter by organization, so
+  a query that forgot to would have nothing behind it.
 - Notifications and metrics have an API but no screen.
 - Repeated requests are spotted by the words they share, not by meaning.
 - Before exposing the AI help publicly it needs usage ceilings and rate limits.

@@ -289,9 +289,9 @@ export const CAPABILITY_AREAS: CapabilityArea[] = [
       {
         name: 'Tenant isolation',
         description:
-          'One organization can never read another. The database itself refuses a row that does not say which organization it belongs to.',
+          'Every read and write is limited to the organization in the caller’s token. The database refuses a row that does not say which organization it belongs to.',
         status: 'available',
-        note: 'Enforced in the schema rather than in application code, and applied before any permission is evaluated — so a mistake in permissions can widen a read inside one organization and never across two.',
+        note: 'The services filter by organization separately from permissions, so a mistake in permissions can widen a read inside one organization and never across two. Row-level security in the database, as a second barrier, is not built yet.',
       },
       {
         name: 'Authorization',
