@@ -1,6 +1,7 @@
 import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import request from 'supertest';
 import { validateEnv } from '@helpdesk-ai/configuration';
@@ -71,7 +72,10 @@ async function buildApp(options: { disableThrottling: boolean }): Promise<{
   }
 
   const moduleRef = await builder.compile();
-  const app = moduleRef.createNestApplication({ logger: false });
+  const app = moduleRef.createNestApplication<NestExpressApplication>({
+    logger: false,
+  });
+  app.set('trust proxy', 1);
   // Mirror main.ts so validation behavior is what production gets.
   app.useGlobalPipes(
     new ValidationPipe({
@@ -416,5 +420,48 @@ describe('Auth throttling', () => {
       .post('/auth/login')
       .send({ email: 'brute@example.com', password: 'wrong-password-x' })
       .expect(429);
+  });
+
+  describe('when somebody has used up their attempts', () => {
+    const attempt = (email: string, ip: string) =>
+      request(app.getHttpServer())
+        .post('/auth/login')
+        .set('x-forwarded-for', ip)
+        .send({ email, password: 'wrong-password-x' });
+
+    beforeAll(async () => {
+      for (let count = 0; count < 5; count += 1) {
+        await attempt('typo@example.com', '203.0.113.7').expect(401);
+      }
+      await attempt('typo@example.com', '203.0.113.7').expect(429);
+    });
+
+    it('lets a colleague at the same address sign in', async () => {
+      await attempt('colleague@example.com', '203.0.113.7').expect(401);
+    });
+
+    it('lets the same account sign in from another address', async () => {
+      await attempt('typo@example.com', '198.51.100.4').expect(401);
+    });
+
+    it('treats another spelling of the email as the same account', async () => {
+      await attempt('TYPO@example.com', '203.0.113.7').expect(429);
+    });
+  });
+
+  it('stops one address that tries many accounts', async () => {
+    const statuses: number[] = [];
+    for (let count = 0; count < 31; count += 1) {
+      const response = await request(app.getHttpServer())
+        .post('/auth/login')
+        .set('x-forwarded-for', '192.0.2.50')
+        .send({
+          email: `person${count}@example.com`,
+          password: 'wrong-password-x',
+        });
+      statuses.push(response.status);
+    }
+    expect(statuses.slice(0, 30).every((status) => status === 401)).toBe(true);
+    expect(statuses[30]).toBe(429);
   });
 });

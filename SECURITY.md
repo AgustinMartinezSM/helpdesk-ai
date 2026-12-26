@@ -38,7 +38,7 @@ Do not test vulnerabilities against anything other than a local development envi
 - **Refresh tokens**: opaque `<id>.<secret>` credentials. Only sha256(secret) is stored — a database leak yields no usable refresh tokens. Tokens rotate on every use.
 - **Reuse detection**: presenting an already-rotated refresh token is treated as theft — every session of that user is revoked immediately.
 - **Account-enumeration resistance**: login failures return an identical 401 body for unknown email and wrong password, and unknown-email attempts burn comparable hashing time so response timing does not reveal account existence.
-- **Brute-force mitigation**: per-IP throttling on credential endpoints (5/min on register and login, 20/min on refresh) returning 429.
+- **Brute-force mitigation**: throttling on credential endpoints returning 429. Sign-in allows 5/min per account and address, and 30/min per address; register allows 5/min and refresh 20/min per address. The address is the browser's: web-bff records it, the gateway relays it, and auth-service trusts exactly one hop. Behind a hosting proxy, set `TRUST_PROXY_HOPS` on web-bff.
 - **DTO validation**: global `ValidationPipe` with `whitelist`, `forbidNonWhitelisted` and `transform` — unknown fields are rejected, not stripped.
 - **Security events**: registrations, login successes/failures and refresh-reuse detections are logged as structured events with user ids only — never emails or passwords.
 

@@ -151,6 +151,19 @@ describe('Session endpoints (stub gateway)', () => {
     expect(gateway.requests[0].url).toBe('/api/auth/login');
   });
 
+  it('reports the address it saw, not the one the browser claims', async () => {
+    gateway.respond('POST /api/auth/login', 200, SESSION_BODY);
+
+    await request(app.getHttpServer())
+      .post('/session/login')
+      .set('x-forwarded-for', '203.0.113.99')
+      .send({ email: 'a@b.com', password: 'pw' })
+      .expect(200);
+
+    const sent = gateway.requests.at(-1)?.headers['x-forwarded-for'];
+    expect(sent).toMatch(/127\.0\.0\.1$/);
+  });
+
   it('login keeps Max-Age normally and drops it on a shared workstation', async () => {
     gateway.respond('POST /api/auth/login', 200, SESSION_BODY);
 

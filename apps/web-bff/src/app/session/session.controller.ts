@@ -47,6 +47,7 @@ export const ORGANIZATION_COOKIE = 'helpdesk_org';
 
 interface BrowserRequest {
   headers: Record<string, string | undefined>;
+  ip?: string;
 }
 
 interface CookieResponse {
@@ -103,6 +104,7 @@ export class SessionController {
   ): Promise<unknown> {
     const upstream = await this.gateway.request('POST', '/api/auth/register', {
       correlation: correlationOf(req),
+      clientIp: req.ip,
       body: dto,
     });
     if (upstream.status < 200 || upstream.status >= 300) {
@@ -123,6 +125,7 @@ export class SessionController {
   ): Promise<unknown> {
     const upstream = await this.gateway.request('POST', '/api/auth/login', {
       correlation: correlationOf(req),
+      clientIp: req.ip,
       body: dto,
     });
     const session = this.expectSession(upstream);
@@ -158,6 +161,7 @@ export class SessionController {
 
     const upstream = await this.gateway.request('POST', '/api/auth/refresh', {
       correlation: correlationOf(req),
+      clientIp: req.ip,
       body: { refreshToken, ...(organizationId ? { organizationId } : {}) },
     });
     if (upstream.status === 401) {
@@ -197,6 +201,7 @@ export class SessionController {
       '/api/auth/session/organization',
       {
         correlation: correlationOf(req),
+        clientIp: req.ip,
         authorization: req.headers.authorization,
         body: { organizationId: dto.organizationId },
       },
@@ -230,6 +235,7 @@ export class SessionController {
       // and auth-side logout is idempotent anyway.
       await this.gateway.request('POST', '/api/auth/logout', {
         correlation: correlationOf(req),
+        clientIp: req.ip,
         body: { refreshToken },
       });
     }
@@ -241,6 +247,7 @@ export class SessionController {
   async me(@Req() req: BrowserRequest): Promise<unknown> {
     const upstream = await this.gateway.request('GET', '/api/auth/me', {
       correlation: correlationOf(req),
+      clientIp: req.ip,
       authorization: req.headers.authorization,
     });
     if (upstream.status !== 200) {

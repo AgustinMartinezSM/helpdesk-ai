@@ -1,5 +1,6 @@
 import helmet from 'helmet';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { validateEnv } from '@helpdesk-ai/configuration';
 import { createValidationPipe } from '@helpdesk-ai/configuration/http';
@@ -16,11 +17,17 @@ async function bootstrap(): Promise<void> {
   // module wiring, with an error that names each offending variable.
   const env = validateEnv(authServiceEnvSchema, process.env);
 
-  const app = await NestFactory.create(AppModule.forRoot(env), {
-    // Hold Nest's own bootstrap logs until the pino logger takes over.
-    bufferLogs: true,
-  });
+  const app = await NestFactory.create<NestExpressApplication>(
+    AppModule.forRoot(env),
+    {
+      // Hold Nest's own bootstrap logs until the pino logger takes over.
+      bufferLogs: true,
+    },
+  );
 
+  // One hop: the api-gateway, the only caller. It relays the browser address
+  // the BFF recorded, which is what the per-IP limits must count.
+  app.set('trust proxy', 1);
   app.useLogger(app.get(Logger));
   app.useGlobalInterceptors(new LoggerErrorInterceptor());
   app.use(correlationMiddleware);

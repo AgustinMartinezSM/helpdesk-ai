@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import type { DynamicModule } from '@nestjs/common';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { accountThrottler } from './auth/account-throttler';
 import { MessagingClient } from '@helpdesk-ai/messaging';
 import { Logger, ObservabilityModule } from '@helpdesk-ai/observability';
 import { CLOCK, SystemClock, type Clock } from '../application/ports/clock';
@@ -77,7 +78,10 @@ export class AppModule {
         // Generous service-wide ceiling; credential endpoints declare much
         // tighter limits on the controller.
         ThrottlerModule.forRoot({
-          throttlers: [{ ttl: 60_000, limit: 60 }],
+          throttlers: [
+            { name: 'default', ttl: 60_000, limit: 60 },
+            accountThrottler,
+          ],
         }),
       ],
       controllers: [HealthController, AuthController],

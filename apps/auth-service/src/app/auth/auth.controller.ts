@@ -42,6 +42,9 @@ import { RegisterDto } from './dto/register.dto';
 // Credential endpoints get tight per-IP limits (brute-force mitigation);
 // refresh is a normal client operation and gets a looser one.
 const CREDENTIAL_LIMIT = { default: { limit: 5, ttl: 60_000 } };
+// A whole branch can sit behind one address, so sign-in allows more per IP
+// and leaves the tight limit to accountThrottler (address + email).
+const LOGIN_IP_LIMIT = { default: { limit: 30, ttl: 60_000 } };
 const REFRESH_LIMIT = { default: { limit: 20, ttl: 60_000 } };
 // Switching is a normal client operation, but it also answers 404 for any
 // organization the caller does not hold — so it is bounded rather than left
@@ -91,7 +94,7 @@ export class AuthController {
 
   @Post('login')
   @HttpCode(200)
-  @Throttle(CREDENTIAL_LIMIT)
+  @Throttle(LOGIN_IP_LIMIT)
   @ApiOperation({ summary: 'Exchange credentials for a session' })
   async login(@Body() dto: LoginDto): Promise<Session> {
     try {

@@ -33,6 +33,8 @@ export class GatewayClient {
       correlation: CorrelationHeaders;
       body?: unknown;
       authorization?: string;
+      /** Address of the browser, for limits applied per client upstream. */
+      clientIp?: string;
     },
   ): Promise<UpstreamResponse> {
     return this.execute(method, path, options);
@@ -45,6 +47,8 @@ export class GatewayClient {
       correlation: CorrelationHeaders;
       body?: unknown;
       authorization?: string;
+      /** Address of the browser, for limits applied per client upstream. */
+      clientIp?: string;
     },
   ): Promise<UpstreamResponse> {
     const headers: Record<string, string> = { ...options.correlation };
@@ -53,6 +57,10 @@ export class GatewayClient {
     }
     if (options.authorization) {
       headers['authorization'] = options.authorization;
+    }
+    if (options.clientIp) {
+      // Written here, never copied from the browser's own header.
+      headers['x-forwarded-for'] = options.clientIp;
     }
 
     let response: Response;

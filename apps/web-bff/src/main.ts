@@ -1,6 +1,7 @@
 import helmet from 'helmet';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { validateEnv } from '@helpdesk-ai/configuration';
 import {
   correlationMiddleware,
@@ -15,11 +16,15 @@ async function bootstrap(): Promise<void> {
   // module wiring, with an error that names each offending variable.
   const env = validateEnv(webBffEnvSchema, process.env);
 
-  const app = await NestFactory.create(AppModule.forRoot(env), {
-    // Hold Nest's own bootstrap logs until the pino logger takes over.
-    bufferLogs: true,
-  });
+  const app = await NestFactory.create<NestExpressApplication>(
+    AppModule.forRoot(env),
+    {
+      // Hold Nest's own bootstrap logs until the pino logger takes over.
+      bufferLogs: true,
+    },
+  );
 
+  app.set('trust proxy', env.TRUST_PROXY_HOPS);
   app.useLogger(app.get(Logger));
   app.useGlobalInterceptors(new LoggerErrorInterceptor());
   app.use(correlationMiddleware);

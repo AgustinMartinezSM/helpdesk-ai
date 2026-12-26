@@ -34,6 +34,10 @@ export const webBffEnvSchema = baseEnvSchema.extend({
     .int()
     .min(3600)
     .default(1209600),
+  // Reverse proxies in front of this BFF (a hosting platform usually adds
+  // one). 0 means the browser connects directly, and any x-forwarded-for it
+  // sends is ignored. Set it too high and a caller can invent its address.
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
 });
 
 export type WebBffEnv = z.infer<typeof webBffEnvSchema>;
