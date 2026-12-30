@@ -17,13 +17,31 @@ export const APP_ENV = Symbol('AI_SERVICE_ENV');
  * required only when that provider is the selected one, so an unused
  * credential never becomes a mandatory variable.
  */
-export const AI_PROVIDERS = ['local', 'gemini'] as const;
+export const AI_PROVIDERS = ['local', 'gemini', 'anthropic'] as const;
 export type AiProviderId = (typeof AI_PROVIDERS)[number];
 
 /** Default Gemini model: free of charge on the free tier per
  * https://ai.google.dev/gemini-api/docs/pricing (checked 2026-07-30), and the
  * cheapest stable option for four short structured outputs. */
 const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+
+/** The cheapest current Claude model, enough for four short answers:
+ * https://platform.claude.com/docs/en/about-claude/pricing (checked
+ * 2026-12-30). Unlike Gemini, Anthropic has no free tier. */
+const DEFAULT_ANTHROPIC_MODEL = 'claude-haiku-5-5';
+
+/** Optional, and blank counts as absent: .env.example ships the names empty,
+ * and copying it has to leave a service that starts. */
+const optionalKey = z
+  .string()
+  .optional()
+  .transform((value) => value?.trim() || undefined);
+
+/** The credential each remote provider cannot work without. */
+const REQUIRED_KEYS = {
+  gemini: 'GEMINI_API_KEY',
+  anthropic: 'ANTHROPIC_API_KEY',
+} as const;
 
 export const aiServiceEnvSchema = baseEnvSchema
   .extend({
@@ -66,16 +84,22 @@ export const aiServiceEnvSchema = baseEnvSchema
       .default('http://localhost:3004')
       .transform((value) => value.replace(/\/+$/, '')),
     AI_PROVIDER: z.enum(AI_PROVIDERS).default('local'),
-    // Required by the superRefine below when AI_PROVIDER is gemini.
-    GEMINI_API_KEY: z.string().min(1).optional(),
+    // Each key is required by the superRefine below for its own provider only.
+    GEMINI_API_KEY: optionalKey,
     GEMINI_MODEL: z.string().min(1).default(DEFAULT_GEMINI_MODEL),
+    ANTHROPIC_API_KEY: optionalKey,
+    ANTHROPIC_MODEL: z.string().min(1).default(DEFAULT_ANTHROPIC_MODEL),
   })
   .superRefine((env, ctx) => {
-    if (env.AI_PROVIDER === 'gemini' && !env.GEMINI_API_KEY) {
+    if (env.AI_PROVIDER === 'local') {
+      return;
+    }
+    const key = REQUIRED_KEYS[env.AI_PROVIDER];
+    if (!env[key]) {
       ctx.addIssue({
         code: 'custom',
-        path: ['GEMINI_API_KEY'],
-        message: 'is required when AI_PROVIDER is "gemini"',
+        path: [key],
+        message: `is required when AI_PROVIDER is "${env.AI_PROVIDER}"`,
       });
     }
   });

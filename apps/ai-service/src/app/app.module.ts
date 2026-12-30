@@ -53,12 +53,13 @@ import { SuggestionsController } from './suggestions/suggestions.controller';
 export class AppModule {
   static forRoot(env: AiServiceEnv): DynamicModule {
     // Before anything can fail: from here on, every domain error built
-    // anywhere in the service has the configured key stripped out of its
+    // anywhere in the service has the configured keys stripped out of its
     // message, including on paths that never touch the provider adapter
     // (`domain/redaction.ts`). Every entry point — main and the integration
     // tests — goes through this method, so there is no second place to
     // remember.
     registerSecret(env.GEMINI_API_KEY);
+    registerSecret(env.ANTHROPIC_API_KEY);
 
     return {
       module: AppModule,

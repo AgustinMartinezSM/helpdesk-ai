@@ -69,6 +69,9 @@ const RULES: readonly RedactionRule[] = [
   { pattern: /AIza[0-9A-Za-z_-]{10,}/g, replacement: REDACTED },
   { pattern: /ya29\.[0-9A-Za-z_-]{10,}/g, replacement: REDACTED },
 
+  // Anthropic keys, equally self-identifying.
+  { pattern: /sk-ant-[0-9A-Za-z_-]{10,}/g, replacement: REDACTED },
+
   // `Bearer <token>` anywhere, including inside a serialized header bag.
   // Runs before the named-carrier rule below so that an authorization value
   // is already tokenless if that rule stops at whitespace.

@@ -122,7 +122,7 @@ export const CAPABILITY_AREAS: CapabilityArea[] = [
     key: 'ai-assistance',
     title: 'AI assistance',
     description:
-      'AI as an assistant, never an authority: suggestions are reviewed by people, and every final action stays human. Gemini provider integration is implemented and verified locally. Each deployment must configure its own provider credentials before enabling these capabilities; without them the service answers from a deterministic local provider that connects to nothing.',
+      'AI as an assistant, never an authority: suggestions are reviewed by people, and every final action stays human. Gemini provider integration is implemented and verified locally; an Anthropic one is implemented and tested with simulated responses. Each deployment must configure its own provider credentials before enabling these capabilities; without them the service answers from a deterministic local provider that connects to nothing.',
     capabilities: [
       {
         name: 'Summarization',
@@ -427,7 +427,7 @@ export const PROJECT_STATUS: ProjectStatusGroup[] = [
       'API gateway and web BFF with an httpOnly session cookie',
       'Design system, dark mode and accessible product UI',
       'Public product experience — this site',
-      'AI service: summaries, classification, priorities and reply drafts behind a provider port, with a deterministic local provider and Google Gemini',
+      'AI service: summaries, classification, priorities and reply drafts behind a provider port, with a deterministic local provider, Google Gemini and Anthropic',
       'Limits on AI requests per person and per company, counted in Redis',
     ],
   },

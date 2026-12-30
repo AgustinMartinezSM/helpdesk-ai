@@ -58,8 +58,9 @@ the example requests, and the screen says so.
 - **Tenant isolation**: the organization comes from the token, never from the
   request, and tests check that one company can't reach another's data
   ([threat model](docs/architecture/tenancy-threat-model.md)).
-- **An AI provider behind a port**: a deterministic one for tests and Google
-  Gemini for real answers ([decision records](docs/adr)).
+- **An AI provider behind a port**: a deterministic one for tests, Google Gemini
+  and Anthropic's Claude, chosen with one variable
+  ([decision record](docs/adr/0010-ai-provider-abstraction.md)).
 - **Limits on AI use** per person and per company, counted in Redis. With
   Redis down the help is refused, not left without a limit
   ([ADR 0027](docs/adr/0027-ai-usage-limits.md)).
@@ -75,6 +76,8 @@ the example requests, and the screen says so.
   a query that forgot to would have nothing behind it.
 - Notifications and metrics have an API but no screen.
 - Repeated requests are spotted by the words they share, not by meaning.
+- The Claude adapter is tested against simulated responses, not yet against the
+  real API.
 - The AI limits count requests, not money: there is no monthly budget. Outside
   the AI and the login, no endpoint has a rate limit.
 - The product pages other than the landing are only in English.

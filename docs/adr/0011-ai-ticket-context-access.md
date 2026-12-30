@@ -135,6 +135,9 @@ what `ai-service` may _read_ and never had to say where that text _goes_.
 With `AI_PROVIDER=gemini` it goes to a third party, and that deserves to
 be stated plainly rather than left as an inference.
 
+_Update, 2026-12-30: with `AI_PROVIDER=anthropic` the same text goes to
+Anthropic instead._
+
 **Sent to Google** when a suggestion is generated: the ticket title, the
 description, the public thread with each message's author role, the
 current status, priority and category, and a note when the thread was

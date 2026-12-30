@@ -348,11 +348,11 @@ export default function HowItWorksPage() {
           />
           : the service that produces them runs behind the gateway, and staff
           see them as a panel on the ticket. The Google Gemini integration is
-          implemented and verified locally, but each deployment configures its
-          own provider credentials before enabling it — without them a
-          deterministic local provider answers instead, and the panel names
-          whichever one produced what you are reading. Duplicate detection is
-          still{' '}
+          implemented and verified locally, and an Anthropic one is tested with
+          simulated responses, but each deployment configures its own provider
+          credentials before enabling it — without them a deterministic local
+          provider answers instead, and the panel names whichever one produced
+          what you are reading. Duplicate detection is still{' '}
           <StatusPill
             status={capability('ai-assistance', 'Duplicate detection').status}
           />

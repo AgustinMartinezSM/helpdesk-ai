@@ -1,5 +1,6 @@
 import type { AiProvider } from '../../application/ports/ai-provider';
 import type { AiServiceEnv } from '../../config/env';
+import { AnthropicProvider } from './anthropic.provider';
 import { GeminiProvider } from './gemini.provider';
 import { LocalHeuristicProvider } from './local.provider';
 
@@ -36,6 +37,17 @@ export function createAiProvider(env: AiServiceEnv): AiProvider {
       return new GeminiProvider({
         apiKey: env.GEMINI_API_KEY,
         model: env.GEMINI_MODEL,
+      });
+    }
+    case 'anthropic': {
+      if (!env.ANTHROPIC_API_KEY) {
+        throw new Error(
+          'ANTHROPIC_API_KEY is required when AI_PROVIDER is "anthropic"',
+        );
+      }
+      return new AnthropicProvider({
+        apiKey: env.ANTHROPIC_API_KEY,
+        model: env.ANTHROPIC_MODEL,
       });
     }
     default: {

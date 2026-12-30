@@ -48,11 +48,29 @@ describe('ai-service environment', () => {
     expect(() => parse({ AI_PROVIDER: 'gpt-9' })).toThrow(/AI_PROVIDER/);
   });
 
-  it('rejects an empty Gemini key instead of treating it as absent', () => {
-    // A pasted-but-empty placeholder is a configuration mistake, not a choice.
+  it('does not accept an empty key for the provider that needs it', () => {
     expect(() => parse({ AI_PROVIDER: 'gemini', GEMINI_API_KEY: '' })).toThrow(
       /GEMINI_API_KEY/,
     );
+  });
+
+  it('starts from a copy of .env.example, where the keys are empty', () => {
+    const env = parse({ GEMINI_API_KEY: '', ANTHROPIC_API_KEY: '' });
+
+    expect(env.GEMINI_API_KEY).toBeUndefined();
+    expect(env.ANTHROPIC_API_KEY).toBeUndefined();
+  });
+
+  it('asks for the Anthropic key only when Anthropic answers', () => {
+    expect(() =>
+      parse({ AI_PROVIDER: 'anthropic', GEMINI_API_KEY: 'another-key' }),
+    ).toThrow(/ANTHROPIC_API_KEY/);
+
+    const env = parse({
+      AI_PROVIDER: 'anthropic',
+      ANTHROPIC_API_KEY: 'not-a-real-key',
+    });
+    expect(env.ANTHROPIC_MODEL).toBe('claude-haiku-5-5');
   });
 
   it('limits AI uses unless told otherwise, and never to nothing', () => {

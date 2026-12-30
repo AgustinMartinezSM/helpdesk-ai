@@ -35,6 +35,12 @@ describe('redactSecrets', () => {
     expect(output).toContain('[redacted]');
   });
 
+  it('removes an Anthropic key from its shape alone', () => {
+    const output = redactSecrets('invalid key sk-ant-FAKE0000000000000 sent');
+
+    expect(output).toBe('invalid key [redacted] sent');
+  });
+
   it('removes a credential nobody registered, from its shape alone', () => {
     // The path that protects code which never sees the key.
     const output = redactSecrets(`API key not valid: ${GOOGLE_SHAPED_KEY}`);

@@ -198,5 +198,22 @@ between `api-ready` and `available` (ADR 0009). One model serves all four
 tasks today; per-task model selection is still open, and a summary and a
 reply draft plausibly do not want the same one.
 
+## Update, 2026-12-30: Anthropic
+
+`AI_PROVIDER=anthropic` answers with Claude (`claude-haiku-5-5` by default). As
+with Gemini, nothing changed in the domain, the use cases, the controller, the
+BFF or the UI.
+
+- **The instructions moved out of the Gemini adapter** to `ticket-prompt.ts`.
+  This ADR said prompts belong next to each adapter. With two language models
+  that would have meant two copies of the same rules, so only the request
+  format stays in the adapter.
+- **It uses the official SDK**, where Gemini uses plain `fetch`. It turns the
+  domain schemas into the JSON Schema the API accepts, so there is no second
+  copy to maintain, at the cost of a dependency. Its retries and logs are off.
+- **A declined or cut answer is a failure**, even though it arrives as HTTP 200.
+- **Not verified against the real API yet.** The specs simulate its responses.
+  Running `checkAiProviderContract` with a real key is what is missing.
+
 _Update, 2026-12-26: usage ceilings are built, see
 [ADR 0027](0027-ai-usage-limits.md). Key rotation is still open._
